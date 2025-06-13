@@ -7,6 +7,16 @@ import type { NextConfig } from 'next';
 
 let nextConfig: NextConfig = withToolbar(withLogging(config));
 
+// Add Turbopack configuration
+nextConfig.experimental = {
+  ...nextConfig.experimental,
+  turbo: {
+    rules: {
+      // Add your Turbopack rules here
+    },
+  },
+};
+
 nextConfig.images?.remotePatterns?.push({
   protocol: 'https',
   hostname: 'assets.basehub.com',
