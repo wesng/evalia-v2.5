@@ -7,13 +7,15 @@ This document tracks conscious technical and architectural trade-offs made for t
 ## ✅ RESOLVED DEBTS
 
 ### ~~1. PDF Parsing Architecture Crisis~~ ✅ **RESOLVED**
-- **Resolution Date:** 2025-06-14
+- **Resolution Date:** 2025-06-14 (Updated)
 - **What Was Done:** 
-  - Created centralized PDF parser in `@repo/ai` package
-  - Removed duplicate implementations (Vercel Function + Next.js route)
-  - Implemented graceful fallback system for development
-  - Cleaned up root-level PDF dependencies
-- **Impact:** Consistent PDF parsing across environments, no more runtime crashes
+  - **Actually fixed PDF parsing** - Previous resolution was incomplete
+  - Cleaned up all conflicting PDF libraries (pdf-parse, pdfjs-dist, node-poppler, pdfreader)
+  - Implemented working pdf2json solution with pure JavaScript (no system dependencies)
+  - Added comprehensive error handling and debugging
+  - Tested end-to-end functionality with Playwright browser automation
+  - Removed all runtime crashes and constructor errors
+- **Impact:** PDF parsing now **actually works** - can extract text from real PDFs and proceed to AI analysis
 
 ### ~~2. Storage Abstraction Leakage~~ ✅ **RESOLVED**  
 - **Resolution Date:** 2025-06-14
@@ -44,7 +46,23 @@ This document tracks conscious technical and architectural trade-offs made for t
 
 ## ⚠️ HIGH-PRIORITY DEBTS
 
-### 2. Environment Configuration Chaos
+### 2. TypeScript Type Safety Compromise
+**Severity:** 🟠 **High** - Code maintainability risk
+
+- **What:** Multiple `@ts-ignore` statements in PDF parser to handle complex pdf2json dynamic imports
+- **Why It Was Done:** pdf2json library has complex/incomplete type definitions that prevented proper TypeScript compilation
+- **Immediate Impact:** 
+  - 6 TypeScript type safety bypasses in `packages/ai/lib/pdf-parser.ts`
+  - Reduced IDE intellisense and compile-time error detection
+  - Potential runtime errors from untyped dynamic imports
+- **Resolution Path:**
+  1. Create custom type definitions for pdf2json library
+  2. Implement proper type guards for dynamic import handling
+  3. Consider switching to a library with better TypeScript support
+- **Affected Files:** `packages/ai/lib/pdf-parser.ts` (lines 35, 38, 48, 50, 52, 54)
+- **Revisit Milestone:** Next code quality sprint
+
+### 3. Environment Configuration Chaos
 **Severity:** 🟠 **High** - Causes runtime failures
 
 - **What:** 13 different `.env` files across workspace with duplicate environment variable definitions
@@ -71,7 +89,7 @@ This document tracks conscious technical and architectural trade-offs made for t
   ```
 - **Revisit Milestone:** Next development iteration
 
-### 3. AI Service Reliability Issues
+### 4. AI Service Reliability Issues
 **Severity:** 🟠 **High** - Production stability risk
 
 - **What:** AI service has multiple reliability issues
@@ -94,7 +112,48 @@ This document tracks conscious technical and architectural trade-offs made for t
 
 ## 🟡 MEDIUM-PRIORITY DEBTS
 
-### 4. Monorepo Architecture Inconsistencies
+### 5. PDF Content Validation Too Restrictive
+**Severity:** 🟡 **Medium** - User experience issue
+
+- **What:** Current 50-character minimum threshold for PDF text extraction may reject valid short documents
+- **Why It Was Done:** Quick filtering to avoid processing scanned/empty documents
+- **Immediate Impact:** Legitimate short documents (certificates, simple agreements) may be rejected
+- **Resolution Path:**
+  1. Implement smarter content validation (check for document structure patterns)
+  2. Lower threshold and add content quality scoring
+  3. Add user option to override validation for trusted documents
+- **Affected Files:** `packages/ai/lib/pdf-parser.ts` (line 109)
+- **Revisit Milestone:** User feedback iteration
+
+### 6. Development Information Disclosure
+**Severity:** 🟡 **Medium** - Security concern
+
+- **What:** Detailed system information exposed in development error messages
+- **Current Issues:**
+  - Node.js version, platform, working directory exposed
+  - Document URLs visible in error messages
+  - Internal system paths and debugging info
+- **Immediate Impact:** Potential information leakage in development mode
+- **Resolution Path:**
+  1. Sanitize error messages for production
+  2. Add configurable debug levels
+  3. Implement secure error reporting
+- **Affected Files:** `packages/ai/lib/pdf-parser.ts` (lines 156-190)
+- **Revisit Milestone:** Security review
+
+### 7. No OCR Support for Scanned Documents
+**Severity:** 🟡 **Medium** - Feature limitation
+
+- **What:** System cannot process scanned documents (image-based PDFs)
+- **Why It Was Done:** OCR integration complexity and cost considerations
+- **Immediate Impact:** Users with scanned documents cannot use the service
+- **Resolution Path:**
+  1. Integrate OCR service (Tesseract.js or cloud OCR)
+  2. Add document type detection
+  3. Implement hybrid text + image processing pipeline
+- **Revisit Milestone:** Feature enhancement phase
+
+### 8. Monorepo Architecture Inconsistencies
 **Severity:** 🟡 **Medium** - Maintenance burden
 
 - **What:** Package boundaries not consistently respected
@@ -110,7 +169,7 @@ This document tracks conscious technical and architectural trade-offs made for t
   4. Add linting rules for architecture compliance
 - **Revisit Milestone:** Code quality sprint
 
-### 5. Development vs Production Parity
+### 9. Development vs Production Parity
 **Severity:** 🟡 **Medium** - Deployment risk
 
 - **What:** Different behavior between development and production environments
