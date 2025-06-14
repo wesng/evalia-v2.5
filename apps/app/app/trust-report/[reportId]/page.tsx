@@ -1,39 +1,72 @@
-import { type FinalReport } from '@repo/ai';
 import { Badge } from '@repo/design-system/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/design-system/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/design-system/components/ui/table';
-import { Circle, AlertTriangle, CheckCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, XCircle, Clock, FileText, BarChart3 } from 'lucide-react';
 
 interface TrustReportPageProps {
   params: { reportId: string };
   searchParams: { url?: string };
 }
 
-async function getReportData(url: string): Promise<FinalReport | null> {
+interface FlaggedClause {
+  clause: string;
+  risk: 'Low' | 'Medium' | 'High';
+  explanation: string;
+  pageReference?: number;
+  confidence?: number;
+}
+
+interface TrustReport {
+  overallRisk: 'Low' | 'Medium' | 'High';
+  summary: string;
+  flaggedClauses: FlaggedClause[];
+  trustScore: number;
+  documentMetadata?: {
+    totalPages: number;
+    charactersAnalyzed: number;
+    analysisTimestamp: string;
+  };
+}
+
+async function getReportData(url: string): Promise<TrustReport | null> {
   try {
-    const response = await fetch(url, { cache: 'no-store' }); // Don't cache the report
-    if (!response.ok) {
-      console.error('Failed to fetch report:', response.statusText);
-      return null;
-    }
+    const response = await fetch(url);
+    if (!response.ok) return null;
     return await response.json();
-  } catch (error) {
-    console.error('Error fetching or parsing report data:', error);
+  } catch {
     return null;
   }
 }
 
-function getRiskIcon(risk: 'Low' | 'Medium' | 'High') {
+function getRiskIcon(risk: string) {
   switch (risk) {
     case 'High':
-      return <AlertTriangle className="h-5 w-5 text-red-500" />;
+      return <XCircle className="w-4 h-4" />;
     case 'Medium':
-      return <Circle className="h-5 w-5 text-yellow-500" />;
+      return <AlertTriangle className="w-4 h-4" />;
     case 'Low':
-      return <CheckCircle className="h-5 w-5 text-green-500" />;
+      return <CheckCircle className="w-4 h-4" />;
     default:
-      return null;
+      return <AlertTriangle className="w-4 h-4" />;
   }
+}
+
+function getConfidenceBadge(confidence?: number) {
+  if (!confidence) return null;
+  
+  const percentage = Math.round(confidence * 100);
+  const variant = confidence >= 0.8 ? 'default' : confidence >= 0.6 ? 'secondary' : 'outline';
+  
+  return (
+    <Badge variant={variant} className="ml-2">
+      {percentage}% confident
+    </Badge>
+  );
+}
+
+function formatAnalysisDate(timestamp?: string) {
+  if (!timestamp) return 'Unknown';
+  return new Date(timestamp).toLocaleString();
 }
 
 export default async function TrustReportPage({ params, searchParams }: TrustReportPageProps) {
@@ -50,56 +83,127 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
   const scoreColor = report.trustScore >= 80 ? 'text-green-600' : report.trustScore >= 60 ? 'text-yellow-600' : 'text-red-600';
 
   return (
-    <div className="container mx-auto max-w-4xl p-4">
+    <div className="container mx-auto max-w-4xl p-4 space-y-6">
+      {/* Header */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Vendor Trust Report</CardTitle>
+          <CardTitle className="text-2xl flex items-center gap-2">
+            <FileText className="w-6 h-6" />
+            Vendor Trust Report
+          </CardTitle>
           <CardDescription>Report ID: {params.reportId}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Trust Score</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className={`text-7xl font-bold ${scoreColor}`}>{report.trustScore}</p>
-              <p className="text-muted-foreground">{report.summary}</p>
-            </CardContent>
-          </Card>
+      </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Flagged Clauses</CardTitle>
-              <CardDescription>The following items were flagged during the automated analysis.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">Risk</TableHead>
-                    <TableHead>Clause</TableHead>
-                    <TableHead>Explanation</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {report.flaggedClauses.map((item, index) => (
-                    <TableRow key={index}>
-                      <TableCell>
-                        <Badge variant={item.risk === 'High' ? 'destructive' : 'secondary'} className="flex items-center gap-2">
-                          {getRiskIcon(item.risk)}
-                          {item.risk}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{item.clause}</TableCell>
-                      <TableCell>{item.explanation}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+      {/* Trust Score */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5" />
+            Trust Score
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className={`text-7xl font-bold ${scoreColor}`}>{report.trustScore}</p>
+          <p className="text-muted-foreground mt-2">{report.summary}</p>
         </CardContent>
       </Card>
+
+      {/* Document Metadata */}
+      {report.documentMetadata && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5" />
+              Analysis Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <p className="text-sm font-medium">Pages Analyzed</p>
+                <p className="text-2xl font-bold">{report.documentMetadata.totalPages}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium">Characters Processed</p>
+                <p className="text-2xl font-bold">{report.documentMetadata.charactersAnalyzed.toLocaleString()}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium">Analysis Completed</p>
+                <p className="text-sm text-muted-foreground">{formatAnalysisDate(report.documentMetadata.analysisTimestamp)}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Flagged Clauses */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Flagged Clauses</CardTitle>
+          <CardDescription>
+            The following items were identified during the automated analysis.
+            {report.flaggedClauses.some(clause => clause.confidence !== undefined) && 
+              " Confidence scores indicate how certain the AI is about each finding."
+            }
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[100px]">Risk</TableHead>
+                <TableHead>Clause</TableHead>
+                <TableHead>Explanation</TableHead>
+                <TableHead className="w-[120px]">Page</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {report.flaggedClauses.map((item, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <Badge variant={item.risk === 'High' ? 'destructive' : item.risk === 'Medium' ? 'secondary' : 'default'} 
+                             className="flex items-center gap-2 w-fit">
+                        {getRiskIcon(item.risk)}
+                        {item.risk}
+                      </Badge>
+                      {getConfidenceBadge(item.confidence)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-medium">{item.clause}</TableCell>
+                  <TableCell>{item.explanation}</TableCell>
+                  <TableCell>
+                    {item.pageReference ? (
+                      <Badge variant="outline">Page {item.pageReference}</Badge>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Analysis Quality Notice */}
+      {report.flaggedClauses.some(clause => clause.clause.includes('MOCK') || clause.clause.includes('DEVELOPMENT FALLBACK')) && (
+        <Card className="border-yellow-200 bg-yellow-50">
+          <CardHeader>
+            <CardTitle className="text-yellow-800 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" />
+              Development Mode Notice
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-yellow-800">
+              This report contains mock data because the AI analysis service encountered an error. 
+              In production, this would show real analysis results from your uploaded document.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 } 

@@ -1,19 +1,52 @@
 ```mermaid
 sequenceDiagram
     participant User
-    participant TrustUploadPage (Client)
-    participant TrustScanAPI (/api/trust-scan)
-    participant StorageService (@repo/storage)
-    participant BlobStore (Vercel Blob)
+    participant TrustUploadPage as Trust Upload Page
+    participant TrustScanAPI as /api/trust-scan
+    participant StorageService as @repo/storage
+    participant BlobStore as Vercel Blob
+    participant PDFParser as @repo/ai/pdf-parser
+    participant pdf2json as pdf2json Library
+    participant AIScanner as @repo/ai/scanner
+    participant OpenAI as OpenAI API
+    participant TrustReportPage as Trust Report Page
 
-    User->>TrustUploadPage (Client): 1. Selects file from their machine
-    TrustUploadPage (Client)->>User: 2. Enables the 'Upload and Scan' button
-    User->>TrustUploadPage (Client): 3. Clicks 'Upload and Scan'
-    TrustUploadPage (Client)->>TrustScanAPI: 4. POST request with file FormData
-    TrustScanAPI->>StorageService: 5. Calls internal upload(file) function
-    StorageService->>BlobStore: 6. Streams file via put(filename, file)
-    BlobStore-->>StorageService: 7. Returns blob object { url }
-    StorageService-->>TrustScanAPI: 8. Returns { url }
-    Note over TrustScanAPI: Future steps: <br/>- Trigger AI analysis<br/>- Generate report<br/>- Save report.json
-    TrustScanAPI-->>TrustUploadPage (Client): 9. Returns JSON { reportId, blobUrl }
+    User->>TrustUploadPage: 1. Selects PDF file
+    TrustUploadPage->>User: 2. Enables 'Upload and Scan' button
+    User->>TrustUploadPage: 3. Clicks 'Upload and Scan'
+    TrustUploadPage->>TrustScanAPI: 4. POST FormData with file
+    
+    TrustScanAPI->>StorageService: 5. upload(file, reportId)
+    StorageService->>BlobStore: 6. put(filename, buffer)
+    BlobStore-->>StorageService: 7. Returns { url }
+    StorageService-->>TrustScanAPI: 8. Returns { url: documentUrl }
+    
+    TrustScanAPI->>PDFParser: 9. parsePDFWithFallback(documentUrl)
+    PDFParser->>BlobStore: 10. fetch(documentUrl)
+    BlobStore-->>PDFParser: 11. Returns PDF buffer
+    PDFParser->>pdf2json: 12. parseBuffer(buffer)
+    pdf2json-->>PDFParser: 13. Returns parsed text data
+    PDFParser-->>TrustScanAPI: 14. Returns { text, pages, source: 'extracted' }
+    
+    alt PDF parsing successful
+        TrustScanAPI->>AIScanner: 15. analyzeDocumentText(text, pageContents)
+        AIScanner->>OpenAI: 16. GPT-4o-mini analysis request
+        OpenAI-->>AIScanner: 17. Returns risk analysis JSON
+        AIScanner-->>TrustScanAPI: 18. Returns analysis report
+        
+        TrustScanAPI->>TrustScanAPI: 19. calculateTrustScore(report)
+        TrustScanAPI->>StorageService: 20. upload(finalReport.json)
+        StorageService->>BlobStore: 21. put(reportId/report.json)
+        BlobStore-->>StorageService: 22. Returns report URL
+        
+        TrustScanAPI-->>TrustUploadPage: 23. Returns { reportId, success }
+        TrustUploadPage->>TrustReportPage: 24. Navigate to /trust-report/[reportId]
+        TrustReportPage->>BlobStore: 25. Fetch and display report
+    else PDF parsing failed
+        TrustScanAPI-->>TrustUploadPage: 26. Returns detailed error with debugging info
+        TrustUploadPage->>User: 27. Shows comprehensive error message
+    end
+
+    Note over PDFParser: Uses pdf2json (pure JavaScript)<br/>No system dependencies required<br/>Works on all platforms
+    Note over AIScanner: Retry logic with exponential backoff<br/>Structured JSON output validation<br/>Confidence scoring
 ``` 
