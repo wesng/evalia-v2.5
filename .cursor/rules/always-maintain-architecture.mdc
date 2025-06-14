@@ -1,0 +1,61 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# RULES.md — Architecture Diagram Rules for LLM-Assisted Development (C4 + Mermaid)
+
+## 🎯 Purpose
+
+This document defines how we use Mermaid + Cursor to generate and maintain architectural diagrams. The goal is to build a **living visual map** of our system that evolves with code changes.
+
+Diagrams must help us:
+- Understand control flow, dependencies, and data lineage
+- Communicate architectural intent across features
+- Accelerate onboarding and debugging
+- Support C4 architecture modeling (Context, Containers, Components, Code)
+
+---
+
+## ✅ When to Create or Update a Diagram
+
+Cursor (or the engineer) **must generate/update diagrams** when any of the following occurs:
+- A new route, feature, or API is added
+- A service, container, or domain boundary is modified
+- Auth, data access, or core flows are refactored
+- Any new abstraction layer is introduced (e.g. middleware, proxy, adapter)
+
+---
+
+## 🧱 Diagram Types (use Mermaid syntax)
+
+| C4 Level | Mermaid Type | File Naming Convention | Description |
+|----------|--------------|------------------------|-------------|
+| Level 1 (System Context) | `graph TD` | `system-context.mmd` | Overview of users, external systems, and our product |
+| Level 2 (Container) | `graph TD` | `container-<domain>.mmd` | Apps, DBs, services inside our system |
+| Level 3 (Component) | `classDiagram` or `graph TD` | `component-<feature>.mmd` | Internals of services, feature flows |
+| Level 4 (Code-level flow) | `flowchart TD` or `sequenceDiagram` | `flow-<function>.mmd` | Detailed request/data flow, function behavior |
+
+---
+
+## 🧠 Prompting Cursor Effectively
+
+Use these prompt formats in Cursor when developing or reviewing code:
+
+- **Structure:**  
+  `"Generate a container-level Mermaid diagram for this service's dependencies and interfaces."`
+
+- **Flow control:**  
+  `"Draw a flowchart of how a request flows from controller to database for [feature]."`
+
+- **Data lineage:**  
+  `"Trace the lifecycle of [variable/input] and diagram it with Mermaid."`
+
+- **Component internals:**  
+  `"Give me a classDiagram of the core classes or functions in this module."`
+
+---
+
+## 🗂 File Structure & Storage
+
+All architecture diagrams must be stored in:

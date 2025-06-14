@@ -1,0 +1,19 @@
+```mermaid
+sequenceDiagram
+    participant User
+    participant TrustUploadPage (Client)
+    participant TrustScanAPI (/api/trust-scan)
+    participant StorageService (@repo/storage)
+    participant BlobStore (Vercel Blob)
+
+    User->>TrustUploadPage (Client): 1. Selects file from their machine
+    TrustUploadPage (Client)->>User: 2. Enables the 'Upload and Scan' button
+    User->>TrustUploadPage (Client): 3. Clicks 'Upload and Scan'
+    TrustUploadPage (Client)->>TrustScanAPI: 4. POST request with file FormData
+    TrustScanAPI->>StorageService: 5. Calls internal upload(file) function
+    StorageService->>BlobStore: 6. Streams file via put(filename, file)
+    BlobStore-->>StorageService: 7. Returns blob object { url }
+    StorageService-->>TrustScanAPI: 8. Returns { url }
+    Note over TrustScanAPI: Future steps: <br/>- Trigger AI analysis<br/>- Generate report<br/>- Save report.json
+    TrustScanAPI-->>TrustUploadPage (Client): 9. Returns JSON { reportId, blobUrl }
+``` 
