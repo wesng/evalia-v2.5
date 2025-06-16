@@ -3,6 +3,56 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { randomUUID } from 'crypto';
 
+// Custom TypeScript definitions for pdf2json library
+interface PDFTextRun {
+  T: string;
+  S?: number;
+  TS?: [number, number, number, number];
+}
+
+interface PDFText {
+  x: number;
+  y: number;
+  w: number;
+  sw?: number;
+  A?: string;
+  R: PDFTextRun[];
+}
+
+interface PDFPage {
+  Width: number;
+  Height: number;
+  HLines?: any[];
+  VLines?: any[];
+  Fills?: any[];
+  Texts: PDFText[];
+  Fields?: any[];
+  Boxsets?: any[];
+}
+
+interface PDFData {
+  Pages: PDFPage[];
+  Height?: number;
+  Width?: number;
+  Meta?: Record<string, any>;
+}
+
+interface PDFParserConstructor {
+  new(): PDFParserInstance;
+}
+
+interface PDFParserInstance {
+  on(event: 'pdfParser_dataReady', callback: (data: PDFData) => void): void;
+  on(event: 'pdfParser_dataError', callback: (error: any) => void): void;
+  parseBuffer(buffer: Buffer): void;
+}
+
+interface PDFParserModule {
+  default?: PDFParserConstructor;
+  PDFParser?: PDFParserConstructor;
+  [key: string]: any;
+}
+
 interface PDFParseResult {
   text: string;
   pages: number;
@@ -11,6 +61,58 @@ interface PDFParseResult {
     pageNumber: number;
     text: string;
   }>;
+}
+
+// Error sanitization utility
+function sanitizeErrorForProduction(error: unknown, documentUrl: string): string {
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  
+  if (process.env.NODE_ENV === 'production') {
+    // Sanitized error message for production - no system info disclosure
+    return `PDF parsing failed. The document may be scanned, password-protected, or corrupted. Please try a different document with selectable text.`;
+  }
+  
+  // Development mode with limited debugging info (no sensitive system details)
+  return `DEVELOPMENT ERROR - PDF PARSING FAILED
+
+Error: ${errorMessage}
+
+Common causes:
+- Scanned documents (images instead of text)
+- Password-protected or encrypted PDFs
+- Corrupted or incomplete files
+- Complex formatting or unusual encoding
+
+Try uploading a PDF with selectable text content.`;
+}
+
+// Type guard for PDF parser module
+function isPDFParserConstructor(obj: any): obj is PDFParserConstructor {
+  return typeof obj === 'function';
+}
+
+// Safe dynamic import with proper typing
+async function importPDFParser(): Promise<PDFParserConstructor> {
+  try {
+    const module = await import('pdf2json') as PDFParserModule;
+    
+    // Handle different export patterns with type safety
+    if (isPDFParserConstructor(module.default)) {
+      return module.default;
+    }
+    
+    if (isPDFParserConstructor(module.PDFParser)) {
+      return module.PDFParser;
+    }
+    
+    if (isPDFParserConstructor(module)) {
+      return module as PDFParserConstructor;
+    }
+    
+    throw new Error('pdf2json module does not export a valid constructor');
+  } catch (importError) {
+    throw new Error(`Failed to import pdf2json library: ${importError instanceof Error ? importError.message : 'Unknown import error'}`);
+  }
 }
 
 /**
@@ -32,41 +134,26 @@ export async function parsePDFFromUrl(documentUrl: string): Promise<PDFParseResu
     
     console.log('[PDF Parser] Importing pdf2json library...');
     
-    // Import pdf2json with proper error handling
-    // @ts-ignore - pdf2json has complex type definitions
-    const PDFParser = await import('pdf2json').then(module => {
-      // Handle different export formats
-      // @ts-ignore - dynamic module resolution
-      return module.default || module.PDFParser || module;
-    });
+    // Import pdf2json with proper typing
+    const PDFParserConstructor = await importPDFParser();
     
     console.log('[PDF Parser] Creating PDF parser instance...');
     
     return new Promise<PDFParseResult>((resolve, reject) => {
-      // Create parser instance with different possible constructors
-      let pdfParser;
+      // Create parser instance with proper typing
+      let pdfParser: PDFParserInstance;
       try {
-        // @ts-ignore - dynamic constructor handling
-        if (typeof PDFParser === 'function') {
-          // @ts-ignore - dynamic constructor
-          pdfParser = new PDFParser();
-        // @ts-ignore - accessing default property dynamically
-        } else if (PDFParser.default && typeof PDFParser.default === 'function') {
-          // @ts-ignore - dynamic constructor
-          pdfParser = new PDFParser.default();
-        } else {
-          throw new Error('Unable to create PDFParser instance');
-        }
+        pdfParser = new PDFParserConstructor();
       } catch (constructorError) {
         console.error('[PDF Parser] Constructor error:', constructorError);
-        reject(new Error(`Failed to create PDF parser: ${constructorError}`));
+        reject(new Error(`Failed to create PDF parser: ${constructorError instanceof Error ? constructorError.message : 'Unknown constructor error'}`));
         return;
       }
       
       console.log('[PDF Parser] Setting up event handlers...');
       
-      // Success handler
-      pdfParser.on('pdfParser_dataReady', (pdfData: any) => {
+      // Success handler with proper typing
+      pdfParser.on('pdfParser_dataReady', (pdfData: PDFData) => {
         try {
           console.log('[PDF Parser] PDF parsing successful, processing data...');
           
@@ -79,17 +166,17 @@ export async function parsePDFFromUrl(documentUrl: string): Promise<PDFParseResu
           const pageContents: Array<{ pageNumber: number; text: string }> = [];
           let fullText = '';
           
-          // Extract text from each page
-          pdfData.Pages.forEach((page: any, pageIndex: number) => {
+          // Extract text from each page with proper typing
+          pdfData.Pages.forEach((page: PDFPage, pageIndex: number) => {
             const pageNum = pageIndex + 1;
             let pageText = '';
             
             if (page.Texts && Array.isArray(page.Texts)) {
               pageText = page.Texts
-                .map((textObj: any) => {
+                .map((textObj: PDFText) => {
                   if (textObj.R && Array.isArray(textObj.R)) {
                     return textObj.R
-                      .map((textRun: any) => decodeURIComponent(textRun.T || ''))
+                      .map((textRun: PDFTextRun) => decodeURIComponent(textRun.T || ''))
                       .join(' ');
                   }
                   return '';
@@ -128,14 +215,15 @@ export async function parsePDFFromUrl(documentUrl: string): Promise<PDFParseResu
           
         } catch (processingError) {
           console.error('[PDF Parser] Data processing error:', processingError);
-          reject(new Error(`Failed to process PDF data: ${processingError instanceof Error ? processingError.message : processingError}`));
+          reject(new Error(`Failed to process PDF data: ${processingError instanceof Error ? processingError.message : 'Unknown processing error'}`));
         }
       });
       
-      // Error handler
+      // Error handler with proper typing
       pdfParser.on('pdfParser_dataError', (errData: any) => {
         console.error('[PDF Parser] Parse error:', errData);
-        reject(new Error(`PDF parsing failed: ${errData.parserError || errData.toString()}`));
+        const errorMessage = errData?.parserError || errData?.toString() || 'Unknown parsing error';
+        reject(new Error(`PDF parsing failed: ${errorMessage}`));
       });
       
       console.log('[PDF Parser] Starting PDF parsing...');
@@ -145,7 +233,7 @@ export async function parsePDFFromUrl(documentUrl: string): Promise<PDFParseResu
         pdfParser.parseBuffer(buffer);
       } catch (parseError) {
         console.error('[PDF Parser] parseBuffer failed:', parseError);
-        reject(new Error(`Failed to start PDF parsing: ${parseError}`));
+        reject(new Error(`Failed to start PDF parsing: ${parseError instanceof Error ? parseError.message : 'Unknown parse error'}`));
       }
     });
     
@@ -156,7 +244,7 @@ export async function parsePDFFromUrl(documentUrl: string): Promise<PDFParseResu
 }
 
 /**
- * PDF parser with fallback - shows real errors in development
+ * PDF parser with fallback - sanitized error messages for security
  */
 export async function parsePDFWithFallback(documentUrl: string): Promise<PDFParseResult> {
   try {
@@ -173,56 +261,14 @@ export async function parsePDFWithFallback(documentUrl: string): Promise<PDFPars
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error('[PDF Parser] Real parsing failed:', errorMessage);
     
-    // In development, provide detailed error info - MAKE IT LONG AS REQUESTED
-    if (process.env.NODE_ENV === 'development') {
-      return {
-        text: `DEVELOPMENT ERROR - PDF PARSING FAILED
-
-FULL ERROR DETAILS:
-${errorMessage}
-
-DOCUMENT URL: 
-${documentUrl}
-
-DEBUGGING INFO:
-This error indicates the PDF could not be parsed. The most common causes are:
-
-1. SCANNED DOCUMENTS: The PDF contains only images/scans of text, not actual text data
-2. PASSWORD PROTECTION: The PDF is encrypted or password-protected
-3. CORRUPTED FILES: The PDF file is damaged or incomplete
-4. COMPLEX FORMATTING: The PDF uses unusual encoding or complex layouts
-5. LIBRARY IMPORT ISSUES: PDF parsing library failed to load correctly
-6. BUFFER PROCESSING: Issues with PDF buffer parsing
-7. MEMORY ISSUES: PDF too large for available memory
-8. NETWORK ISSUES: Download failed or was incomplete
-
-TECHNICAL DETAILS:
-- This implementation uses pdf2json (pure JavaScript)
-- No system dependencies required
-- Should work on all platforms (macOS, Linux, Windows)
-- Handles various PDF formats and encodings
-
-TROUBLESHOOTING STEPS:
-- Try uploading a different PDF with selectable text
-- Ensure the PDF is not password-protected
-- Try a smaller, simpler PDF file
-- Check if text can be selected/copied in a PDF viewer
-- Verify the PDF is not a scanned document
-
-SYSTEM INFO:
-- Node.js Environment: ${process.env.NODE_ENV}
-- Platform: ${process.platform}
-- Node Version: ${process.version}
-- Working Directory: ${process.cwd()}
-
-If this error persists with multiple PDFs that should contain text, there may be an issue with the PDF parsing library or the specific PDF format.`,
-        pages: 1,
-        source: 'fallback'
-      };
-    }
+    // Return sanitized error message
+    const sanitizedError = sanitizeErrorForProduction(error, documentUrl);
     
-    // In production, throw the real error
-    throw error;
+    return {
+      text: sanitizedError,
+      pages: 1,
+      source: 'fallback'
+    };
   }
 }
 
