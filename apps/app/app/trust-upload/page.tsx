@@ -2,89 +2,101 @@
 
 import { Button } from '@repo/design-system/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/design-system/components/ui/card';
-import { Input } from '@repo/design-system/components/ui/input';
-import { Label } from '@repo/design-system/components/ui/label';
-import { useState } from 'react';
+import { BarChart3, MessageCircle, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function TrustUploadPage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files && files.length > 0) {
-      setFile(files[0]);
-    }
+  const handleTrustAnalysis = () => {
+    router.push('/chat?mode=trust-analysis');
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!file) {
-      alert('Please select a file to upload.');
-      return;
-    }
+  const handleDocumentChat = () => {
+    router.push('/chat?mode=document-chat');
+  };
 
-    setIsLoading(true);
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const response = await fetch('/api/trust-scan', {
-        method: 'POST',
-        body: formData,
-      });
-
-      // Gracefully handle both JSON and non-JSON responses
-      const isJson = response.headers.get('content-type')?.includes('application/json');
-      
-      if (isJson) {
-        const result = await response.json();
-        if (response.ok) {
-          const reportUrl = encodeURIComponent(result.reportUrl);
-          window.location.href = `/trust-report/${result.reportId}?url=${reportUrl}`;
-        } else {
-          // This is a structured JSON error from our API
-          alert(`Upload failed: ${result.error || 'Unknown API error'}`);
-        }
-      } else {
-        // This is likely an unexpected server error (e.g., HTML error page)
-        const errorText = await response.text();
-        console.error('An unexpected, non-JSON response was received from the server:', errorText);
-        alert('Upload failed: The server returned an unexpected error. Please check the browser console for more details.');
-      }
-    } catch (error) {
-      console.error('A network or client-side error occurred during file upload:', error);
-      alert('An unexpected error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+  const handleUnifiedInterface = () => {
+    router.push('/chat');
   };
 
   return (
-    <div className="flex justify-center items-center h-full p-4">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <CardTitle>Vendor Document Upload</CardTitle>
+    <div className="flex justify-center items-center min-h-screen p-4">
+      <Card className="w-full max-w-2xl">
+        <CardHeader className="text-center">
+          <CardTitle>Document Analysis</CardTitle>
           <CardDescription>
-            Upload a vendor's security, compliance, or pricing documents to generate a Trust Score.
+            Choose how you'd like to analyze your vendor documents
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid w-full max-w-sm items-center gap-1.5">
-              <Label htmlFor="document">Vendor Document</Label>
-              <Input id="document" type="file" onChange={handleFileChange} />
+        <CardContent className="space-y-6">
+          
+          {/* Unified Interface - Primary Option */}
+          <Card className="border-2 border-blue-200 bg-blue-50">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-blue-100 rounded-lg">
+                  <MessageCircle className="w-6 h-6 text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">AI Document Assistant</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Upload documents and have natural conversations to analyze compliance, security, 
+                    privacy terms, and more. Ask specific questions or get comprehensive analysis.
+                  </p>
+                  <Button onClick={handleUnifiedInterface} className="w-full">
+                    Start Analysis
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Legacy Options */}
+          <div className="border-t pt-6">
+            <h4 className="text-sm font-medium text-muted-foreground mb-4 text-center">
+              Or use specialized tools
+            </h4>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Trust Score Analysis */}
+              <Card className="cursor-pointer hover:border-gray-300 transition-colors" onClick={handleTrustAnalysis}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <BarChart3 className="w-5 h-5 text-green-600" />
+                    <h4 className="font-medium">Trust Score</h4>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Generate automated trust scores and risk analysis reports.
+                  </p>
+                  <Button variant="outline" size="sm" className="w-full">
+                    Generate Report
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Document Chat */}
+              <Card className="cursor-pointer hover:border-gray-300 transition-colors" onClick={handleDocumentChat}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <MessageCircle className="w-5 h-5 text-blue-600" />
+                    <h4 className="font-medium">Ask Questions</h4>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Upload documents and ask specific questions about their contents.
+                  </p>
+                  <Button variant="outline" size="sm" className="w-full">
+                    Start Chat
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
-            {!file && (
-              <p className="text-sm text-muted-foreground">
-                Please select a file to enable the scan button.
-              </p>
-            )}
-            <Button type="submit" disabled={isLoading || !file} className="w-full">
-              {isLoading ? 'Scanning...' : 'Upload and Scan'}
-            </Button>
-          </form>
+          </div>
+
+          <div className="text-center text-xs text-muted-foreground pt-4 border-t">
+            All analysis tools support PDF documents and provide AI-powered insights
+          </div>
         </CardContent>
       </Card>
     </div>

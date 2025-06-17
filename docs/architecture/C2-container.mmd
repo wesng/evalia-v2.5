@@ -1,0 +1,21 @@
+# C2 – Container Diagram
+
+## Purpose
+Defines how the internal parts of your system (apps/services/modules) communicate and depend on each other.
+
+## When to Create or Update
+- New app/service/module added
+- Changed communication method (e.g., REST → gRPC)
+- Shift in app responsibilities (e.g., logic moves from frontend to backend)
+
+## Scope
+- Show all major apps/services (e.g., `apps/app`, `apps/api`, `apps/web`, `apps/docs`)
+- Include internal containers like database, Redis, message queues
+- Indicate communication protocols (HTTP, gRPC, WebSocket)
+
+## Best Practices
+- Match labels to **directory structure**
+- Use consistent protocol annotation (e.g., `(REST)`, `(gRPC)`)
+- Do not model individual classes or flows
+- Add tech stack info where useful (e.g., “Next.js”, “PostgreSQL”)
+- Group related containers visually

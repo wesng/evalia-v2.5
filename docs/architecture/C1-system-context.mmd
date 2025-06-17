@@ -1,0 +1,22 @@
+# C1 – System Context Diagram
+
+## Purpose
+High-level view of how the system interacts with external systems and users. It defines boundaries and integrations.
+
+## When to Create or Update
+- New external system added or removed
+- Major boundary changes (e.g., monolith to services)
+- Cross-org or external stakeholder collaboration
+
+## Scope
+- Show one central system (e.g., `apps/app`) and its interaction with:
+  - External systems (e.g., Auth0, Stripe, 3rd-party APIs)
+  - Users (end users, admins)
+  - Other organizations (if any)
+
+## Best Practices
+- Use **real-world labels** (e.g., "Customer", "Stripe API") not internal class names
+- Maximize **simplicity and clarity**
+- Include **primary responsibilities** of each system
+- Use **Mermaid** or **PlantUML** for maintainability
+- Add a **last reviewed** and **owner** section

@@ -84,7 +84,7 @@ const Pricing = () => (
           </div>
           {/* New Line */}
           <div className="col-span-3 px-3 py-4 lg:col-span-1 lg:px-6">
-            AI Assistant
+            Collaborative AI for Procurement
           </div>
           <div className="flex justify-center px-3 py-1 md:px-6 md:py-4">
             <Minus className="h-4 w-4 text-muted-foreground" />

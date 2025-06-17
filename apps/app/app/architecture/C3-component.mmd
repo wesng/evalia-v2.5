@@ -1,0 +1,150 @@
+# C3 – Component Diagram for `apps/app/app`
+
+## Purpose
+Shows internal structure of a container, highlighting components (logical groupings or services) and how they interact.
+
+## When to Create or Update
+- New major feature/component added
+- Components split/merged
+- Logic flows or internal dependencies evolve
+
+## Scope
+- Limit to **one app/service** per diagram
+- Focus on **functional responsibilities**, not files
+
+## Best Practices
+- Use language-agnostic labels (avoid `*.ts`)
+- Show interaction direction clearly
+- Optionally annotate responsibilities
+- Keep to 5–10 components max per diagram
+- Align with real modules/folders in codebase
+
+```mermaid
+graph TD
+    %% External Systems
+    User[("👤 User")]
+    OpenAI[("🤖 OpenAI API")]
+    ClerkAuth[("🔐 Clerk Auth")]
+    
+    %% Core App Components
+    ChatUI["💬 Chat Interface<br/><small>• Unified document + general chat<br/>• File upload handling<br/>• Message streaming UI</small>"]
+    
+    ChatAPI["🔗 Chat API<br/><small>• Message processing<br/>• Stream management<br/>• Context handling</small>"]
+    
+    DocAPI["📄 Document API<br/><small>• PDF upload processing<br/>• Text extraction<br/>• Document analysis</small>"]
+    
+    AuthLayer["🛡️ Authentication<br/><small>• Route protection<br/>• User session management<br/>• Permission checks</small>"]
+    
+    AIEngine["🧠 AI Engine<br/><small>• LLM integration<br/>• Context management<br/>• Response generation</small>"]
+    
+    PDFParser["📋 PDF Parser<br/><small>• Text extraction<br/>• Document structure<br/>• Error handling</small>"]
+    
+    SearchSystem["🔍 Search System<br/><small>• User discovery<br/>• Content indexing<br/>• Query processing</small>"]
+    
+    CollabSystem["👥 Collaboration<br/><small>• Real-time features<br/>• Multi-user support<br/>• Shared contexts</small>"]
+    
+    %% User Interactions
+    User -->|"uploads documents<br/>sends messages"| ChatUI
+    User -->|"searches users<br/>discovers content"| SearchSystem
+    
+    %% Authentication Flow
+    User -->|"authentication"| ClerkAuth
+    ClerkAuth -->|"session validation"| AuthLayer
+    AuthLayer -->|"protects routes"| ChatUI
+    AuthLayer -->|"validates requests"| ChatAPI
+    AuthLayer -->|"validates requests"| DocAPI
+    
+    %% Core Chat Flow
+    ChatUI -->|"general chat requests"| ChatAPI
+    ChatUI -->|"document + query"| DocAPI
+    ChatAPI -->|"process messages"| AIEngine
+    DocAPI -->|"extract text"| PDFParser
+    DocAPI -->|"analyze with context"| AIEngine
+    
+    %% AI Integration
+    AIEngine -->|"LLM requests"| OpenAI
+    AIEngine -->|"streaming responses"| ChatAPI
+    AIEngine -->|"analysis results"| DocAPI
+    
+    %% System Integration
+    ChatUI -->|"user search"| SearchSystem
+    ChatUI -->|"collaboration features"| CollabSystem
+    CollabSystem -->|"shared sessions"| ChatAPI
+    CollabSystem -->|"multi-user documents"| DocAPI
+    
+    %% Response Flow
+    ChatAPI -->|"streaming chat"| ChatUI
+    DocAPI -->|"analysis results"| ChatUI
+    
+    %% Styling
+    classDef userClass fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
+    classDef externalClass fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef coreClass fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+    classDef apiClass fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef serviceClass fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    
+    class User userClass
+    class OpenAI,ClerkAuth externalClass
+    class ChatUI,SearchSystem,CollabSystem coreClass
+    class ChatAPI,DocAPI,AuthLayer apiClass
+    class AIEngine,PDFParser serviceClass
+```
+
+## Component Responsibilities
+
+### Chat Interface (ChatUI)
+- **Primary**: Unified chat experience for document analysis and general conversation
+- **Secondary**: File upload management, message streaming, user interaction
+- **Dependencies**: Chat API, Document API, Search System, Collaboration System
+
+### Chat API (ChatAPI)  
+- **Primary**: Message processing and streaming for general conversations
+- **Secondary**: Context management, session handling
+- **Dependencies**: AI Engine, Authentication Layer
+
+### Document API (DocAPI)
+- **Primary**: PDF upload processing and document-aware conversation
+- **Secondary**: Text extraction coordination, analysis result formatting
+- **Dependencies**: PDF Parser, AI Engine, Authentication Layer
+
+### AI Engine (AIEngine)
+- **Primary**: LLM integration and response generation
+- **Secondary**: Context management, prompt engineering
+- **Dependencies**: OpenAI API
+
+### PDF Parser (PDFParser)
+- **Primary**: Text extraction from PDF documents
+- **Secondary**: Document structure analysis, error handling
+- **Dependencies**: None (self-contained)
+
+### Authentication Layer (AuthLayer)
+- **Primary**: Route protection and session validation
+- **Secondary**: Permission checks, user context
+- **Dependencies**: Clerk Auth Service
+
+### Search System (SearchSystem)
+- **Primary**: User discovery and content search
+- **Secondary**: Query processing, result ranking
+- **Dependencies**: Database, Authentication Layer
+
+### Collaboration System (CollabSystem)
+- **Primary**: Real-time multi-user features
+- **Secondary**: Shared contexts, concurrent editing
+- **Dependencies**: Liveblocks, Authentication Layer
+
+## Integration Points
+
+### Critical Dependencies
+- **OpenAI API**: Core LLM functionality - system fails without it
+- **Clerk Auth**: Authentication required for all protected routes
+- **PDF Parser**: Document analysis impossible without text extraction
+
+### Optional Dependencies  
+- **Search System**: Enhances UX but not required for core chat
+- **Collaboration**: Adds multi-user features but chat works without it
+
+### Data Flow Patterns
+- **Streaming**: Chat API → Chat UI (real-time responses)
+- **Upload**: Chat UI → Document API → PDF Parser → AI Engine
+- **Authentication**: All requests flow through Authentication Layer
+- **Context**: AI Engine maintains conversation context across requests
