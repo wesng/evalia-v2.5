@@ -44,6 +44,7 @@ import {
   FrameIcon,
   LifeBuoyIcon,
   MapIcon,
+  MessageCircleIcon,
   MoreHorizontalIcon,
   PieChartIcon,
   SendIcon,
@@ -67,6 +68,11 @@ const data = {
     avatar: '/avatars/shadcn.jpg',
   },
   navMain: [
+    {
+      title: 'Chatbot',
+      url: '/chat',
+      icon: MessageCircleIcon,
+    },
     {
       title: 'Playground',
       url: '#',

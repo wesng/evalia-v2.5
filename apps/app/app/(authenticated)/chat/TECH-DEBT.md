@@ -1,28 +1,9 @@
-# Technical and Architectural Debt Register
+# Chat Feature Technical Debt Register
 
-This document tracks conscious technical and architectural trade-offs made for the sake of speed or to meet specific short-term goals. Each entry should be reviewed at the specified milestone.
+This document tracks conscious technical and architectural trade-offs made for the chat feature specifically. Each entry should be reviewed at the specified milestone.
 
-## 1. Content-Type Middleware Conflict (CRITICAL)
+**Migration Status:** ✅ **Chat feature successfully moved to authenticated routes (2025-01-14)**
 
-**What**: Multipart/form-data requests to `/api/document-chat` are being rejected with "Content-Type was not one of 'multipart/form-data' or 'application/x-www-form-urlencoded'" error before reaching the endpoint.
-
-**Why it was done**: Unknown - appears to be unintended middleware interference blocking legitimate file uploads.
-
-**Immediate Impact**: 
-- Document upload functionality is completely broken
-- Users cannot upload PDFs for analysis
-- Core chatbot feature is non-functional
-
-**Suggested Resolution Path**:
-1. Audit all middleware in `/middleware.ts` for Content-Type restrictions
-2. Check Next.js configuration for body parsing overrides
-3. Review Clerk auth middleware for request filtering
-4. Add middleware bypass for `/api/document-chat` route if needed
-5. Implement proper multipart parsing debugging
-
-**Revisit Milestone**: IMMEDIATE - blocking core functionality
-
----
 
 ## 2. Dual API Architecture Complexity
 

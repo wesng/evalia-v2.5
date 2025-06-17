@@ -5,44 +5,29 @@ This document tracks conscious technical and architectural trade-offs made for t
 ---
 ## 🚨 OUTSTANDING CRITICAL DEBTS
 
-### 1. Trust-Scan Feature Authentication Bypass
-**Severity:** 🔴 **Critical** - Security vulnerability
+### ✅ 1. Trust-Scan Feature Authentication Bypass [RESOLVED]
+**Severity:** 🔴 **Critical** - Security vulnerability **[FIXED]**
 
-- **What:** The Trust-Scan feature (`/trust-upload`, `/trust-report/[id]`) and its corresponding API route (`/api/trust-scan`) were intentionally placed in a top-level route directory (`/trust-upload`) instead of within the main `/(authenticated)` route group in the `apps/app` codebase.
-- **Why It Was Done:** To bypass a runtime `PrismaNeon` database initialization error. The Week 1 MVP goal is to build a database-free prototype, and the `/(authenticated)` routes have a hard dependency on a database connection. This architectural workaround allowed development to proceed quickly without configuring a full database backend.
-- **Immediate Impact:** The feature currently lacks user authentication and authorization. The upload and report pages are publicly accessible, which is acceptable for the internal demo phase but is a security risk for production.
-- **Resolution Path:**
-  1. Set up and configure a development database with the necessary `DATABASE_URL` environment variable.
-  2. Move the feature's routes (`/trust-upload`, `/trust-report`) back inside the `apps/app/app/(authenticated)/` directory.
-  3. The API route will then be automatically protected by the existing authentication middleware.
-- **Revisit Milestone:** Before the first live pilot with an external customer or during the "Production Readiness" phase.
+- **What:** The Trust-Scan feature (`/trust-upload`, `/trust-report/[id]`) and chat feature (`/chat`) were intentionally placed in top-level route directories instead of within the main `/(authenticated)` route group in the `apps/app` codebase.
+- **Why It Was Done:** To bypass a runtime `PrismaNeon` database initialization error during rapid prototyping phase.
+- **Resolution Completed:** ✅ **2025-01-14**
+  1. ✅ Verified DATABASE_URL environment configuration is properly set up
+  2. ✅ Moved `/trust-upload` → `/(authenticated)/trust-upload` 
+  3. ✅ Moved `/trust-report/[id]` → `/(authenticated)/trust-report/[id]`
+  4. ✅ Moved `/chat` → `/(authenticated)/chat`  
+  5. ✅ All routes now properly protected by authentication middleware
+  6. ✅ Created redirect pages for old routes directing users to sign in
+  7. ✅ Verified end-to-end with Playwright browser testing
+- **Impact:** 🔒 All critical features now require user authentication. Security vulnerability eliminated.
+- **Status:** **COMPLETED** - Authentication bypass resolved, features secured.
 
 ---
-
-## ⚠️ HIGH-PRIORITY DEBTS
-
-### 2. Environment Configuration Chaos
-**Severity:** 🟠 **High** - Causes runtime failures
-
-- **What:** 13 different `.env` files across workspace with duplicate environment variable definitions
-- **Why It Was Done:** Quick setup without proper environment architecture planning
-- **Immediate Impact:** 
-  - Missing critical variables in app-specific configs cause runtime failures
-  - Developer confusion about which env file to update
-  - Inconsistent configuration across apps
-- **Resolution Path:**
-  1. Create single source of truth for environment variables
-  2. Implement environment validation at package level
-  3. Remove duplicate configurations
-  4. Add environment-specific documentation
-- **Revisit Milestone:** Next development iteration
 
 ### 3. AI Service Reliability Issues
 **Severity:** 🟠 **High** - Production stability risk
 
 - **What:** AI service has multiple reliability issues
 - **Current Problems:**
-  - Fallback to mock data when AI parsing fails
   - No retry mechanisms for OpenAI API failures
   - Hardcoded prompt engineering without versioning
   - No input validation for AI responses

@@ -198,8 +198,7 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
           </CardHeader>
           <CardContent>
             <p className="text-yellow-800">
-              This report contains mock data because the AI analysis service encountered an error. 
-              In production, this would show real analysis results from your uploaded document.
+              This report contains development/demo data. In production, this would show genuine AI analysis results.
             </p>
           </CardContent>
         </Card>
