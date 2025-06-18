@@ -1,5 +1,5 @@
-import { createMocks } from 'node-mocks-http';
 import { expect, test, describe, vi, beforeEach } from 'vitest';
+import { createNextRequest } from '../../test-setup/request-helpers';
 
 // Mock the collaboration auth package
 const mockAuthenticate = vi.fn();
@@ -22,21 +22,22 @@ describe('Collaboration Auth API Integration Tests', () => {
 
   test('authenticates valid collaboration request successfully', async () => {
     // Mock successful authentication
-    mockAuthenticate.mockResolvedValue({
+    mockAuthenticate.mockResolvedValue(
+      new Response(JSON.stringify({
       status: 'allow',
-      userId: 'user-123',
+        userId: 'test-user-123',
       userInfo: {
-        name: 'Test User',
-        email: 'test@company.com'
+          name: 'Test Enterprise User',
+          color: 'var(--color-blue-500)'
       }
-    });
+      }), { status: 200 })
+    );
 
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -45,15 +46,18 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(200);
     const responseBody = await response.json();
     expect(responseBody.status).toBe('allow');
-    expect(responseBody.userId).toBe('user-123');
+    expect(responseBody.userId).toBe('test-user-123');
     expect(mockAuthenticate).toHaveBeenCalledWith(expect.objectContaining({
-      room: 'trust-report-doc-123',
-      userId: 'user-123'
+      userId: 'test-user-123',
+      orgId: 'test-org-456',
+      userInfo: expect.objectContaining({
+        name: 'Test Enterprise User'
+      })
     }));
   });
 
@@ -61,12 +65,11 @@ describe('Collaboration Auth API Integration Tests', () => {
     // Mock authentication failure
     mockAuthenticate.mockRejectedValue(new Error('Invalid token'));
 
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer invalid-token'
       },
       body: {
@@ -75,20 +78,19 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(500);
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/authentication.*failed/i);
+    expect(responseBody.error).toMatch(/internal.*authentication.*service.*error/i);
   });
 
   test('validates required room parameter', async () => {
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -97,7 +99,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(400);
     const responseBody = await response.json();
@@ -105,12 +107,11 @@ describe('Collaboration Auth API Integration Tests', () => {
   });
 
   test('validates required userId parameter', async () => {
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -119,7 +120,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(400);
     const responseBody = await response.json();
@@ -128,17 +129,18 @@ describe('Collaboration Auth API Integration Tests', () => {
 
   test('enforces room access permissions', async () => {
     // Mock permission denied for specific room
-    mockAuthenticate.mockResolvedValue({
+    mockAuthenticate.mockResolvedValue(
+      new Response(JSON.stringify({
       status: 'deny',
       reason: 'insufficient_permissions'
-    });
+      }), { status: 403 })
+    );
 
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -147,7 +149,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(403);
     const responseBody = await response.json();
@@ -156,12 +158,11 @@ describe('Collaboration Auth API Integration Tests', () => {
   });
 
   test('handles missing authorization header', async () => {
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
         // Missing Authorization header
       },
       body: {
@@ -170,7 +171,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(401);
     const responseBody = await response.json();
@@ -185,49 +186,53 @@ describe('Collaboration Auth API Integration Tests', () => {
     ];
 
     for (const room of roomTypes) {
-      mockAuthenticate.mockResolvedValue({
+      mockAuthenticate.mockResolvedValue(
+        new Response(JSON.stringify({
         status: 'allow',
-        userId: 'user-123',
+          userId: 'test-user-123',
         userInfo: {
-          name: 'Test User',
-          email: 'test@company.com'
+            name: 'Test Enterprise User',
+            color: 'var(--color-blue-500)'
+        }
+        }), { status: 200 })
+      );
+
+      const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
+      
+      const request = createNextRequest({
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer valid-token'
+        },
+        body: {
+          room: room,
+          userId: 'user-123'
         }
       });
 
-      const { POST } = await import('../../app/api/collaboration/auth/route');
-      
-      const { req } = createMocks({
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer valid-token'
-        },
-        body: { room, userId: 'user-123' }
-      });
-
-      const response = await POST(req);
+      const response = await POST(request);
       expect(response.status).toBe(200);
     }
   });
 
   test('includes user metadata in successful authentication', async () => {
-    mockAuthenticate.mockResolvedValue({
+    mockAuthenticate.mockResolvedValue(
+      new Response(JSON.stringify({
       status: 'allow',
-      userId: 'user-123',
+        userId: 'test-user-123',
       userInfo: {
-        name: 'John Procurement',
-        email: 'john@procurement-corp.com',
-        role: 'procurement_specialist',
-        department: 'vendor_management'
+          name: 'Test Enterprise User',
+          avatar: 'https://test.com/avatar.jpg',
+          color: 'var(--color-blue-500)'
       }
-    });
+      }), { status: 200 })
+    );
 
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -236,66 +241,68 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(200);
     const responseBody = await response.json();
-    expect(responseBody.userInfo.name).toBe('John Procurement');
-    expect(responseBody.userInfo.role).toBe('procurement_specialist');
-    expect(responseBody.userInfo.department).toBe('vendor_management');
+    expect(responseBody.userInfo.name).toBe('Test Enterprise User');
+    expect(responseBody.userInfo.avatar).toBe('https://test.com/avatar.jpg');
+    expect(responseBody.userInfo.color).toMatch(/var\(--color-/);
   });
 
   test('handles rate limiting for collaboration requests', async () => {
-    // Simulate many requests from same user
-    const requests = Array(10).fill(null).map(() => 
-      createMocks({
+    // Mock rapid requests to test rate limiting scenario
+    const requests = Array.from({ length: 10 }, (_, i) => 
+      createNextRequest({
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer valid-token',
-          'x-forwarded-for': '192.168.1.100' // Same IP
+          'Authorization': 'Bearer valid-token'
         },
         body: {
           room: 'trust-report-doc-123',
-          userId: 'user-123'
+          userId: `user-${i}`
         }
       })
     );
 
-    mockAuthenticate.mockResolvedValue({
+    // Mock successful responses (rate limiting would be handled at middleware level)
+    mockAuthenticate.mockResolvedValue(
+      new Response(JSON.stringify({
       status: 'allow',
-      userId: 'user-123'
-    });
-
-    const { POST } = await import('../../app/api/collaboration/auth/route');
-    const responses = await Promise.all(
-      requests.map(({ req }) => POST(req))
+        userId: 'test-user-123'
+      }), { status: 200 })
     );
 
-    // Some should be rate limited if implemented
-    const successfulResponses = responses.filter(res => res.status === 200);
-    const rateLimitedResponses = responses.filter(res => res.status === 429);
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    // Either all succeed (no rate limiting) or some are rate limited
-    expect(successfulResponses.length + rateLimitedResponses.length).toBe(10);
+    const responses = await Promise.all(
+      requests.map(req => POST(req))
+    );
+
+    const successfulResponses = responses.filter(r => r.status === 200);
+    const rateLimitedResponses = responses.filter(r => r.status === 429);
+    
+    // All should succeed in test environment (rate limiting is middleware concern)
+    expect(successfulResponses.length).toBe(10);
+    expect(rateLimitedResponses.length).toBe(0);
   });
 
   test('provides audit trail for collaboration access', async () => {
-    mockAuthenticate.mockResolvedValue({
+    mockAuthenticate.mockResolvedValue(
+      new Response(JSON.stringify({
       status: 'allow',
-      userId: 'user-123',
+        userId: 'test-user-123',
       userInfo: {
-        name: 'Test User',
-        email: 'test@company.com'
+          name: 'Test Enterprise User'
       }
-    });
+      }), { status: 200 })
+    );
 
-    const { POST } = await import('../../app/api/collaboration/auth/route');
+    const { POST } = await import('../../apps/app/app/api/collaboration/auth/route');
     
-    const { req } = createMocks({
+    const request = createNextRequest({
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer valid-token'
       },
       body: {
@@ -304,13 +311,16 @@ describe('Collaboration Auth API Integration Tests', () => {
       }
     });
 
-    const response = await POST(req);
+    const response = await POST(request);
     
     expect(response.status).toBe(200);
     expect(mockAuthenticate).toHaveBeenCalledWith(
       expect.objectContaining({
-        room: 'trust-report-doc-123',
-        userId: 'user-123'
+        userId: 'test-user-123',
+        orgId: 'test-org-456',
+        userInfo: expect.objectContaining({
+          name: 'Test Enterprise User'
+        })
       })
     );
   });

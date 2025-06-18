@@ -5,9 +5,10 @@ export default defineConfig({
   test: {
     name: 'integration',
     environment: 'node',
-    include: ['**/*.integration.test.{ts,tsx}', '**/__tests__/integration/**/*.{ts,tsx}'],
+    globals: true,
+    include: ['**/*.integration.test.{ts,tsx}', '**/__tests__/integration/**/*.{ts,tsx}', '../../__tests__/integration/**/*.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/*.unit.test.{ts,tsx}', '**/*.e2e.test.{ts,tsx}'],
-    setupFiles: ['./test-setup/integration.setup.ts'],
+    setupFiles: ['../../test-setup/integration.setup.ts'],
     testTimeout: 30000,
     hookTimeout: 30000,
     coverage: {

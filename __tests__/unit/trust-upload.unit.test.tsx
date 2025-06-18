@@ -1,16 +1,35 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { expect, test, describe, vi } from 'vitest';
-import TrustUploadPage from '@/app/(authenticated)/trust-upload/page';
+import { expect, test, describe, vi, beforeEach } from 'vitest';
+import TrustUploadPage from '../../apps/app/app/(authenticated)/trust-upload/page.tsx';
 
-// Mock the router
+// Mock router functions for testing navigation
 const mockPush = vi.fn();
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
+const mockRouter = {
     push: mockPush,
-  }),
-}));
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+};
+
+// Override the global Next.js navigation mock for this test suite
+vi.mock('next/navigation', async () => {
+  return {
+    useRouter: () => mockRouter,
+    usePathname: () => '/trust-upload',
+  useSearchParams: () => new URLSearchParams(),
+    useParams: () => ({}),
+    redirect: vi.fn(),
+    notFound: vi.fn(),
+  };
+});
 
 describe('TrustUploadPage - MVP Critical', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   test('renders main heading and description', () => {
     render(<TrustUploadPage />);
     

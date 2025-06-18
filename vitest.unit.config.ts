@@ -31,10 +31,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': resolve(__dirname, './'),
-      '@/app': resolve(__dirname, './app'),
-      '@/components': resolve(__dirname, './app/components'),
-      '@repo': resolve(__dirname, '../../packages'),
+      '@': resolve(__dirname, './apps/app'),
+      '@/app': resolve(__dirname, './apps/app/app'),
+      '@/components': resolve(__dirname, './apps/app/app/components'),
+      '@repo': resolve(__dirname, './packages'),
     },
   },
 }); 

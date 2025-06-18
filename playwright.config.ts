@@ -51,10 +51,11 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npm run dev',
+    command: 'cd apps/app && npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000, // 2 minutes for startup
+    cwd: process.cwd(), // Ensure we're in the right directory
   },
 
   /* Global test settings */
@@ -65,4 +66,13 @@ export default defineConfig({
 
   /* Output directory for test artifacts */
   outputDir: 'test-results/artifacts',
+  
+  /* Ignore Vitest test files to prevent conflicts */
+  testIgnore: [
+    '**/__tests__/**/*',
+    '**/node_modules/**',
+    '**/apps/**/vitest*.config.ts',
+    '**/*.unit.test.*',
+    '**/*.integration.test.*'
+  ],
 }); 

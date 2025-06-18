@@ -7,9 +7,10 @@ export default defineConfig({
   test: {
     name: 'unit',
     environment: 'jsdom',
-    include: ['**/*.unit.test.{ts,tsx}', '**/__tests__/unit/**/*.{ts,tsx}'],
+    globals: true,
+    include: ['**/*.unit.test.{ts,tsx}', '**/__tests__/unit/**/*.{ts,tsx}', '../../__tests__/unit/**/*.{ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/*.integration.test.{ts,tsx}', '**/*.e2e.test.{ts,tsx}'],
-    setupFiles: ['./test-setup/unit.setup.ts'],
+    setupFiles: ['../../test-setup/unit.setup.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

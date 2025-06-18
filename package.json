@@ -28,6 +28,7 @@
     "@turbo/gen": "^2.5.3",
     "@types/node": "^22.15.21",
     "@vercel/node": "^5.2.2",
+    "@vitejs/plugin-react": "^4.5.2",
     "tsup": "^8.5.0",
     "turbo": "^2.5.3",
     "typescript": "^5.8.3",
