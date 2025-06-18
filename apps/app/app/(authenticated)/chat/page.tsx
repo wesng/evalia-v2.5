@@ -319,37 +319,37 @@ export default function ChatPage() {
   }, []);
 
       return (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-neutral-50 p-4">
         <div className="max-w-6xl mx-auto">
           <Card className="h-[calc(100vh-2rem)] flex flex-col shadow-xl border-0 bg-white">
             <CardHeader className="flex-shrink-0 border-b bg-white px-6 py-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+                  <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg">
                     <MessageCircle className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-semibold text-gray-900">AI Assistant</h1>
-                    <p className="text-sm text-gray-500">Collaborative AI for Procurement</p>
+                    <h1 className="text-xl font-semibold text-neutral-900">Evalia AI Assistant</h1>
+                    <p className="text-sm text-neutral-500">Intelligent Document Analysis</p>
                   </div>
                 </CardTitle>
                 
                 <div className="flex items-center gap-3">
                   {documentContext && (
                     <>
-                      <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                        <FileText className="w-4 h-4 text-green-600" />
+                      <div className="flex items-center gap-2 bg-success-50 border border-success-200 rounded-lg px-3 py-2">
+                        <FileText className="w-4 h-4 text-success-600" />
                         <div className="text-sm">
-                          <div className="font-medium text-green-900">{documentContext.fileName}</div>
-                          <div className="text-green-600">{documentContext.pages} pages</div>
+                          <div className="font-medium text-success-900">{documentContext.fileName}</div>
+                          <div className="text-success-600">{documentContext.pages} pages</div>
                         </div>
-                        <Button variant="ghost" size="sm" onClick={handleRemoveDocument} className="h-6 w-6 p-0 hover:bg-green-100">
+                        <Button variant="ghost" size="sm" onClick={handleRemoveDocument} className="h-6 w-6 p-0 hover:bg-success-100">
                           <X className="w-3 h-3" />
                         </Button>
                       </div>
                     </>
                   )}
-                  <Button variant="outline" onClick={handleUploadClick} className="border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
+                  <Button variant="outline" onClick={handleUploadClick} className="border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200">
                     <Paperclip className="w-4 h-4 mr-2" />
                     {documentContext ? 'New Document' : 'Upload Document'}
                   </Button>
@@ -360,21 +360,21 @@ export default function ChatPage() {
         <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
           {/* Upload Error */}
           {uploadError && (
-            <div className="mx-6 mt-4 bg-red-50 border border-red-200 rounded-xl p-4 shadow-sm">
+            <div className="mx-6 mt-4 bg-error-50 border border-error-200 rounded-xl p-4 shadow-sm">
               <div className="flex items-start gap-3">
-                <div className="w-5 h-5 text-red-500 mt-0.5">
+                <div className="w-5 h-5 text-error-500 mt-0.5">
                   <svg fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <h4 className="text-red-800 font-medium text-sm">Upload Failed</h4>
-                  <p className="text-red-700 text-sm mt-1">{uploadError}</p>
+                  <h4 className="text-error-800 font-medium text-sm">Upload Failed</h4>
+                  <p className="text-error-700 text-sm mt-1">{uploadError}</p>
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setUploadError(null)} 
-                    className="mt-3 border-red-300 text-red-700 hover:bg-red-100"
+                    className="mt-3 border-error-300 text-error-700 hover:bg-error-100"
                   >
                     Dismiss
                   </Button>
@@ -385,19 +385,19 @@ export default function ChatPage() {
 
           {/* Loading state */}
           {isUploading && (
-            <div className="mx-6 mt-4 bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-sm">
+            <div className="mx-6 mt-4 bg-primary-50 border border-primary-200 rounded-xl p-4 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-6 h-6 border-2 border-blue-300 border-t-blue-600 rounded-full animate-spin"></div>
+                <div className="w-6 h-6 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin"></div>
                 <div>
-                  <h4 className="text-blue-800 font-medium text-sm">Processing Document</h4>
-                  <p className="text-blue-700 text-sm">Extracting text and preparing for analysis...</p>
+                  <h4 className="text-primary-800 font-medium text-sm">Processing Document</h4>
+                  <p className="text-primary-700 text-sm">Extracting text and preparing for analysis...</p>
                 </div>
               </div>
             </div>
           )}
           
           {/* Messages Area - Enhanced for infinite scroll */}
-          <div className="flex-1 relative bg-gradient-to-b from-gray-50/50 to-white overflow-hidden">
+          <div className="flex-1 relative bg-gradient-to-b from-neutral-50/50 to-white overflow-hidden">
             <div 
               ref={scrollContainerRef}
               onScroll={handleScroll}
@@ -410,12 +410,12 @@ export default function ChatPage() {
               <div className="space-y-6 max-w-4xl mx-auto min-h-full">
                 {messages.length === 0 && !documentContext && (
                   <div className="text-center py-12">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
                       <Bot className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Welcome to AI Assistant</h3>
-                    <p className="text-gray-600 mb-6 max-w-md mx-auto">Start a conversation or upload a document for intelligent analysis and insights.</p>
-                    <Button onClick={handleUploadClick} className="bg-blue-600 hover:bg-blue-700">
+                    <h3 className="text-lg font-semibold text-neutral-900 mb-2">Welcome to Evalia AI</h3>
+                    <p className="text-neutral-600 mb-6 max-w-md mx-auto">Start a conversation or upload a document for intelligent analysis and insights.</p>
+                    <Button onClick={handleUploadClick} className="bg-primary-600 hover:bg-primary-700">
                       <Paperclip className="w-4 h-4 mr-2" />
                       Upload Document
                     </Button>
@@ -424,11 +424,11 @@ export default function ChatPage() {
                 
                 {messages.length === 0 && documentContext && !isUploading && (
                   <div className="text-center py-12">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-success-500 to-success-600 rounded-2xl flex items-center justify-center shadow-lg">
                       <FileText className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Document Ready</h3>
-                    <p className="text-gray-600 max-w-md mx-auto">Your document has been processed. Ask me anything about its contents!</p>
+                    <h3 className="text-lg font-semibold text-neutral-900 mb-2">Document Ready</h3>
+                    <p className="text-neutral-600 max-w-md mx-auto">Your document has been processed. Ask me anything about its contents!</p>
                   </div>
                 )}
                 
@@ -437,42 +437,42 @@ export default function ChatPage() {
                     <div className={`flex gap-3 max-w-[80%] ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
                       <div className="flex-shrink-0">
                         {message.role === 'user' ? (
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-md">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
                             <User className="w-5 h-5 text-white" />
                           </div>
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-md">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-success-500 to-success-600 flex items-center justify-center shadow-md">
                             <Bot className="w-5 h-5 text-white" />
                           </div>
                         )}
                       </div>
                       <div className={`space-y-2 ${message.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-gray-500">
-                            {message.role === 'user' ? 'You' : 'AI Assistant'}
+                          <span className="text-xs font-medium text-neutral-500">
+                            {message.role === 'user' ? 'You' : 'Evalia AI'}
                           </span>
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-neutral-400">
                             {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
                         <div className={`relative word-wrap break-words ${
                           message.role === 'user' 
-                            ? 'bg-blue-600 text-white rounded-2xl rounded-br-md' 
-                            : 'bg-white border border-gray-200 text-gray-900 rounded-2xl rounded-bl-md shadow-sm'
+                            ? 'bg-primary-600 text-white rounded-2xl rounded-br-md' 
+                            : 'bg-white border border-neutral-200 text-neutral-900 rounded-2xl rounded-bl-md shadow-sm'
                         } px-4 py-3`}>
                           {message.parts.map((part, i) => {
                             switch (part.type) {
                               case 'text':
                                 return (
                                   <div key={`${message.id}-${i}`} className={`whitespace-pre-wrap leading-relaxed ${
-                                    message.role === 'user' ? 'text-white' : 'text-gray-900'
+                                    message.role === 'user' ? 'text-white' : 'text-neutral-900'
                                   }`}>
                                     {part.text}
                                   </div>
                                 );
                               case 'tool-invocation':
                                 return (
-                                  <pre key={`${message.id}-${i}`} className="bg-gray-100 border rounded-lg p-3 text-xs font-mono overflow-x-auto mt-2 whitespace-pre-wrap">
+                                  <pre key={`${message.id}-${i}`} className="bg-neutral-100 border rounded-lg p-3 text-xs font-mono overflow-x-auto mt-2 whitespace-pre-wrap">
                                     {JSON.stringify(part.toolInvocation, null, 2)}
                                   </pre>
                                 );
@@ -487,17 +487,17 @@ export default function ChatPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleCopyMessage(message.id, message.content)}
-                              className="h-7 px-2 text-xs hover:bg-gray-100 transition-colors"
+                              className="h-7 px-2 text-xs hover:bg-neutral-100 transition-colors"
                             >
                               {copiedMessageId === message.id ? (
                                 <>
-                                  <Check className="w-3 h-3 mr-1 text-green-600" />
-                                  <span className="text-green-600">Copied</span>
+                                  <Check className="w-3 h-3 mr-1 text-success-600" />
+                                  <span className="text-success-600">Copied</span>
                                 </>
                               ) : (
                                 <>
-                                  <Copy className="w-3 h-3 mr-1 text-gray-500" />
-                                  <span className="text-gray-500">Copy</span>
+                                  <Copy className="w-3 h-3 mr-1 text-neutral-500" />
+                                  <span className="text-neutral-500">Copy</span>
                                 </>
                               )}
                             </Button>
@@ -511,19 +511,19 @@ export default function ChatPage() {
                 {isLoading && (
                   <div className="flex justify-start">
                     <div className="flex gap-3 max-w-[80%]">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-md">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-success-500 to-success-600 flex items-center justify-center shadow-md">
                         <Bot className="w-5 h-5 text-white" />
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-gray-500">AI Assistant</span>
-                          <span className="text-xs text-gray-400">typing...</span>
+                          <span className="text-xs font-medium text-neutral-500">Evalia AI</span>
+                          <span className="text-xs text-neutral-400">typing...</span>
                         </div>
-                        <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
+                        <div className="bg-white border border-neutral-200 rounded-2xl rounded-bl-md shadow-sm px-4 py-3">
                           <div className="flex items-center space-x-2">
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                            <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce"></div>
+                            <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                            <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
                           </div>
                         </div>
                       </div>
@@ -542,7 +542,7 @@ export default function ChatPage() {
                 <Button
                   size="sm"
                   onClick={() => scrollToBottom(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg rounded-full p-3 transition-all duration-300 hover:scale-105"
+                  className="bg-primary-600 hover:bg-primary-700 text-white shadow-lg rounded-full p-3 transition-all duration-300 hover:scale-105"
                 >
                   <ChevronDown className="w-4 h-4" />
                 </Button>
@@ -565,7 +565,7 @@ export default function ChatPage() {
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   disabled={isLoading || isUploading}
-                  className="resize-none min-h-[3rem] max-h-32 border-gray-300 rounded-xl px-4 py-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                  className="resize-none min-h-[3rem] max-h-32 border-neutral-300 rounded-xl px-4 py-3 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200"
                   rows={1}
                 />
               </div>
@@ -575,7 +575,7 @@ export default function ChatPage() {
                   variant="outline" 
                   onClick={handleUploadClick}
                   disabled={isLoading || isUploading}
-                  className="rounded-xl border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
+                  className="rounded-xl border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200"
                   size="icon"
                 >
                   <Paperclip className="w-4 h-4" />
@@ -583,7 +583,7 @@ export default function ChatPage() {
                 <Button 
                   type="submit" 
                   disabled={isLoading || isUploading || !input.trim()} 
-                  className="rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 transition-all duration-200"
+                  className="rounded-xl bg-primary-600 hover:bg-primary-700 disabled:bg-neutral-300 transition-all duration-200"
                   size="icon"
                 >
                   {isLoading ? (
