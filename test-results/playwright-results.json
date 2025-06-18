@@ -1,0 +1,1058 @@
+{
+  "config": {
+    "configFile": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/playwright.config.ts",
+    "rootDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "test-results/playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/playwright-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "test-results/playwright-junit.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.53.0",
+    "workers": 4,
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "comprehensive-flows.spec.ts",
+      "file": "comprehensive-flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Comprehensive User Flows - Procurement Scenarios",
+          "file": "comprehensive-flows.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [],
+          "suites": [
+            {
+              "title": "Multi-Document Analysis Workflow",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 9,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "@critical: Procurement specialist analyzes multiple vendor contracts",
+                  "ok": true,
+                  "tags": [
+                    "critical:"
+                  ],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-d36de510579613ad0f28",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 10,
+                  "column": 5
+                },
+                {
+                  "title": "handles document comparison with different risk levels",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-767005b45e2e03b0d1a6",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 36,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Document Chat Integration",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 84,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "seamlessly transitions from trust analysis to document chat",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-245cdcbdf24c162ff58b",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 85,
+                  "column": 5
+                },
+                {
+                  "title": "handles follow-up questions with context retention",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-9267d3366e357747d923",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 109,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Error Recovery and Resilience",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 135,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "gracefully handles network interruptions during analysis",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-62d0f3fd586fd174e2f1",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 136,
+                  "column": 5
+                },
+                {
+                  "title": "handles AI service timeouts gracefully",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-43406dc5cda78ed07d9e",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 158,
+                  "column": 5
+                },
+                {
+                  "title": "recovers from invalid file uploads",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-f20479495f56108d3eb3",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 184,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Performance and User Experience",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 205,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "provides real-time progress feedback during analysis",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-b90116c1ffc7e50e278a",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 206,
+                  "column": 5
+                },
+                {
+                  "title": "handles large documents efficiently",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-103dc633cfcf910ed635",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 247,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Accessibility and Keyboard Navigation",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 266,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "supports full keyboard navigation",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-76a40d1a730aa0ad53c8",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 267,
+                  "column": 5
+                },
+                {
+                  "title": "provides screen reader friendly content",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-f3cce222ab019e0c2788",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 289,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Cross-Browser Compatibility",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 305,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "maintains functionality across browser types",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-2716bb17670d01fa77be",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 306,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Demo Preparation Scenarios",
+              "file": "comprehensive-flows.spec.ts",
+              "line": 326,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "@critical: Complete procurement demo flow without interruption",
+                  "ok": true,
+                  "tags": [
+                    "critical:"
+                  ],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-682614c1eed430427d71",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 327,
+                  "column": 5
+                },
+                {
+                  "title": "handles multiple demo scenarios back-to-back",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "28cc6f5bf0cbb34f7a71-4597046ec71c3a32f279",
+                  "file": "comprehensive-flows.spec.ts",
+                  "line": 356,
+                  "column": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "critical-flows.spec.ts",
+      "file": "critical-flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Critical Business Flow - Trust Assessment @critical",
+          "file": "critical-flows.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Procurement specialist completes full trust assessment flow",
+              "ok": true,
+              "tags": [
+                "critical"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "542ce40c4d5a94d1bfd5-57818d63412504837672",
+              "file": "critical-flows.spec.ts",
+              "line": 14,
+              "column": 3
+            },
+            {
+              "title": "AI Document Chat flow works for Q&A scenarios",
+              "ok": true,
+              "tags": [
+                "critical"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "542ce40c4d5a94d1bfd5-e36bb2f12c674975fcfd",
+              "file": "critical-flows.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "Error handling prevents demo disasters",
+              "ok": true,
+              "tags": [
+                "critical"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "542ce40c4d5a94d1bfd5-d9aa4df0ce9824ae0a93",
+              "file": "critical-flows.spec.ts",
+              "line": 125,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "enterprise-security.spec.ts",
+      "file": "enterprise-security.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Enterprise Security E2E Tests",
+          "file": "enterprise-security.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [],
+          "suites": [
+            {
+              "title": "Authentication Security Flow",
+              "file": "enterprise-security.spec.ts",
+              "line": 15,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "enforces secure authentication flow",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-d7eb663d09a4c073c8fe",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 16,
+                  "column": 5
+                },
+                {
+                  "title": "prevents brute force attacks with rate limiting",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-a285b8752aae8e5d6f35",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 46,
+                  "column": 5
+                },
+                {
+                  "title": "secures password reset flow",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-1da8c0421d3907894076",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 66,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Document Upload Security",
+              "file": "enterprise-security.spec.ts",
+              "line": 85,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "validates file upload security controls",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-48ddf088e8b787549079",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 86,
+                  "column": 5
+                },
+                {
+                  "title": "prevents path traversal attacks in file uploads",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-3db43a779cc734c2784a",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 119,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "XSS Protection",
+              "file": "enterprise-security.spec.ts",
+              "line": 143,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "prevents reflected XSS attacks",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-1fad047b44e32d2aae3f",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 144,
+                  "column": 5
+                },
+                {
+                  "title": "prevents stored XSS in user inputs",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-d4f8760f929c9d490417",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 171,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "CSRF Protection",
+              "file": "enterprise-security.spec.ts",
+              "line": 197,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "prevents CSRF attacks on state-changing operations",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-042a793efc8fa9cdb813",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 198,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Session Security",
+              "file": "enterprise-security.spec.ts",
+              "line": 225,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "enforces secure session management",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-cc52c8c0e382689b9b27",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 226,
+                  "column": 5
+                },
+                {
+                  "title": "properly handles session timeout",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-ce650ffd3f7a6f110da6",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 248,
+                  "column": 5
+                },
+                {
+                  "title": "prevents session fixation attacks",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-ec35cf88b2d2146cb023",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 264,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Content Security Policy",
+              "file": "enterprise-security.spec.ts",
+              "line": 285,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "enforces strict CSP headers",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-e4c8982777acda893ac7",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 286,
+                  "column": 5
+                },
+                {
+                  "title": "blocks unauthorized external resources",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-4dafd36eadf02c6e4d60",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 298,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Business Logic Security",
+              "file": "enterprise-security.spec.ts",
+              "line": 318,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "enforces document access permissions",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-ce8a050d9a674f6fe840",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 319,
+                  "column": 5
+                },
+                {
+                  "title": "validates business rules for document processing",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-4ed085eb3b8610565577",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 337,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Data Protection & Privacy",
+              "file": "enterprise-security.spec.ts",
+              "line": 360,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "protects sensitive data in transmission",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-f5dd2fcff215c261c42a",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 361,
+                  "column": 5
+                },
+                {
+                  "title": "handles PII data securely",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-b7ee11a8640cda7e4431",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 378,
+                  "column": 5
+                },
+                {
+                  "title": "implements proper data retention controls",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-e6c7baaca3965a944cae",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 393,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Audit Trail & Monitoring",
+              "file": "enterprise-security.spec.ts",
+              "line": 412,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "logs security-relevant events",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-cee8e52579f04ba521b2",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 413,
+                  "column": 5
+                },
+                {
+                  "title": "detects and responds to suspicious activity",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-e7be3299689916d6b516",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 443,
+                  "column": 5
+                }
+              ]
+            },
+            {
+              "title": "Error Handling Security",
+              "file": "enterprise-security.spec.ts",
+              "line": 467,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "prevents information disclosure in error messages",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-b4cb59d384ddfc8f6358",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 468,
+                  "column": 5
+                },
+                {
+                  "title": "handles security exceptions gracefully",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 60000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [],
+                      "status": "skipped"
+                    }
+                  ],
+                  "id": "6c71d9fd52739e422167-16100091dcc2088b1a04",
+                  "file": "enterprise-security.spec.ts",
+                  "line": 488,
+                  "column": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2025-06-18T08:28:40.169Z",
+    "duration": 149.35400000000004,
+    "expected": 0,
+    "skipped": 39,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

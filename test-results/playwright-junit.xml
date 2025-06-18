@@ -1,0 +1,164 @@
+<testsuites id="" name="" tests="39" failures="0" skipped="39" errors="0" time="0.14935400000000004">
+<testsuite name="comprehensive-flows.spec.ts" timestamp="2025-06-18T08:28:40.318Z" hostname="chromium" tests="14" failures="0" skipped="14" time="0" errors="0">
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Multi-Document Analysis Workflow › @critical: Procurement specialist analyzes multiple vendor contracts" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Multi-Document Analysis Workflow › handles document comparison with different risk levels" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Document Chat Integration › seamlessly transitions from trust analysis to document chat" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Document Chat Integration › handles follow-up questions with context retention" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Error Recovery and Resilience › gracefully handles network interruptions during analysis" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Error Recovery and Resilience › handles AI service timeouts gracefully" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Error Recovery and Resilience › recovers from invalid file uploads" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Performance and User Experience › provides real-time progress feedback during analysis" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Performance and User Experience › handles large documents efficiently" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Accessibility and Keyboard Navigation › supports full keyboard navigation" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Accessibility and Keyboard Navigation › provides screen reader friendly content" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Cross-Browser Compatibility › maintains functionality across browser types" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Demo Preparation Scenarios › @critical: Complete procurement demo flow without interruption" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Comprehensive User Flows - Procurement Scenarios › Demo Preparation Scenarios › handles multiple demo scenarios back-to-back" classname="comprehensive-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="critical-flows.spec.ts" timestamp="2025-06-18T08:28:40.318Z" hostname="chromium" tests="3" failures="0" skipped="3" time="0" errors="0">
+<testcase name="Critical Business Flow - Trust Assessment @critical › Procurement specialist completes full trust assessment flow" classname="critical-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Critical Business Flow - Trust Assessment @critical › AI Document Chat flow works for Q&amp;A scenarios" classname="critical-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Critical Business Flow - Trust Assessment @critical › Error handling prevents demo disasters" classname="critical-flows.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="enterprise-security.spec.ts" timestamp="2025-06-18T08:28:40.318Z" hostname="chromium" tests="22" failures="0" skipped="22" time="0" errors="0">
+<testcase name="Enterprise Security E2E Tests › Authentication Security Flow › enforces secure authentication flow" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Authentication Security Flow › prevents brute force attacks with rate limiting" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Authentication Security Flow › secures password reset flow" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Document Upload Security › validates file upload security controls" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Document Upload Security › prevents path traversal attacks in file uploads" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › XSS Protection › prevents reflected XSS attacks" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › XSS Protection › prevents stored XSS in user inputs" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › CSRF Protection › prevents CSRF attacks on state-changing operations" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Session Security › enforces secure session management" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Session Security › properly handles session timeout" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Session Security › prevents session fixation attacks" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Content Security Policy › enforces strict CSP headers" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Content Security Policy › blocks unauthorized external resources" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Business Logic Security › enforces document access permissions" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Business Logic Security › validates business rules for document processing" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Data Protection &amp; Privacy › protects sensitive data in transmission" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Data Protection &amp; Privacy › handles PII data securely" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Data Protection &amp; Privacy › implements proper data retention controls" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Audit Trail &amp; Monitoring › logs security-relevant events" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Audit Trail &amp; Monitoring › detects and responds to suspicious activity" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Error Handling Security › prevents information disclosure in error messages" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Enterprise Security E2E Tests › Error Handling Security › handles security exceptions gracefully" classname="enterprise-security.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

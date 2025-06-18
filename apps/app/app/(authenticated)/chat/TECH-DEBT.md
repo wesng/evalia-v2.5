@@ -138,3 +138,88 @@ This document tracks conscious technical and architectural trade-offs made for t
 5. Add type safety tests
 
 **Revisit Milestone**: Before production release (v1.0.0)
+
+---
+
+## 8. Mock Workspace Integration ⚠️
+
+**What**: File upload dropdown includes "Add from Workspace" option that only shows toast notification instead of actual functionality.
+
+**Why it was done**: Implemented UI scaffold for future workspace document integration while maintaining development velocity and user experience continuity.
+
+**Immediate Impact**:
+- User expectation mismatch - feature appears available but isn't functional
+- Mock telemetry events may skew analytics data
+- Additional UI complexity without corresponding backend capability
+- Potential user frustration with "coming soon" messaging
+
+**Suggested Resolution Path**:
+1. Replace mock toast with actual workspace document API integration
+2. Implement permissions and access control for workspace files
+3. Add workspace document browser/picker interface
+4. Create workspace file metadata and indexing system
+5. Add proper error handling for workspace access failures
+6. Implement workspace document caching and performance optimization
+
+**Revisit Milestone**: When workspace/collaborative features are prioritized (v0.5.0)
+
+**Dependencies**: 
+- Workspace document storage API
+- User permission system
+- Document indexing service
+- File browser component library
+
+---
+
+## 9. Ghost Typing Indicator Bug 🔴
+
+**What**: Secondary "ghost" typing indicator consistently appears after the first AI response in chat interface, regardless of document upload status. The ghost indicator disappears when the primary response completes but creates confusing UX suggesting a second incoming message.
+
+**Why it was not fixed**: Multiple investigation attempts revealed complex state management interactions between useChat hook, message synchronization, and React re-render cycles. Root cause remains unidentified despite attempts to isolate document chat state, memoize hook parameters, and debug loading state conflicts.
+
+**Enterprise Impact**:
+- **Critical UX degradation** - Users expect single, predictable typing indicators
+- **Professional credibility loss** - Ghost UI states appear unprofessional in B2B SaaS context
+- **User confusion** - False expectation of additional AI responses
+- **Support burden** - Potential user reports about "incomplete" or "stuck" responses
+
+**Investigation History**:
+1. **Loading State Conflicts**: Attempted isolation of `isLoading` during file upload processing
+2. **Message State Separation**: Implemented separate `documentChatMessages` state to prevent useChat interference  
+3. **Hook Re-initialization**: Memoized useChat body parameter to prevent object recreation
+4. **Dependency Analysis**: Analyzed useEffect hooks and scroll management for state conflicts
+5. **AI SDK Internal Behavior**: Investigated maxSteps parameter and internal shouldResubmitMessages logic
+
+**Technical Complexity**:
+- **Multi-layered state management**: Interaction between React state, AI SDK internals, and async streaming
+- **Timing-sensitive**: Ghost indicator appears during specific timing windows in response lifecycle
+- **Cross-cutting concerns**: Involves message management, loading states, scroll behavior, and streaming logic
+- **AI SDK black box**: Limited visibility into internal useChat hook state machine
+
+**Suggested Resolution Path**:
+1. **Complete chat architecture refactor** with proper separation of concerns
+2. **Custom streaming implementation** replacing AI SDK useChat hook for full control
+3. **Comprehensive state management audit** with Redux/Zustand for predictable state updates
+4. **AI SDK version upgrade** and compatibility testing
+5. **Alternative chat libraries** evaluation (e.g., Langchain, custom WebSocket implementation)
+6. **Professional consultation** with AI SDK maintainers or React performance experts
+
+**Revisit Milestone**: **CRITICAL** - Before any production deployment or enterprise demos (ASAP)
+
+**Risk Assessment**: 
+- **High** - Directly impacts core user experience
+- **Visible** - Immediately apparent to all users
+- **Persistent** - Occurs on every chat interaction
+- **Reputation risk** - Undermines enterprise-grade perception
+
+**Workaround**: None identified - issue persists across all attempted solutions
+
+## 📝 DEBT ADDITION GUIDELINES
+
+When adding new technical debt:
+
+1. **Classify severity** (Critical 🔴 / High ⚠️ / Medium 🟡)
+2. **Document the trade-off reason** (speed vs quality decision)
+3. **Set clear resolution criteria** (what needs to be done)
+4. **Assign milestone** (when this should be addressed)
+5. **Track impact** (what breaks if this isn't fixed)

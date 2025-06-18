@@ -1,14 +1,21 @@
 'use client';
 
-import { useChat } from '@ai-sdk/react';
+import { useChat, type Message } from '@ai-sdk/react';
 import { Button } from '@repo/design-system/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/design-system/components/ui/card';
 import { Input } from '@repo/design-system/components/ui/input';
 import { Textarea } from '@repo/design-system/components/ui/textarea';
 import { ScrollArea } from '@repo/design-system/components/ui/scroll-area';
 import { Badge } from '@repo/design-system/components/ui/badge';
-import { MessageCircle, Send, User, Bot, FileText, Paperclip, X, Copy, Check, ChevronDown } from 'lucide-react';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@repo/design-system/components/ui/dropdown-menu';
+import { MessageCircle, Send, User, Bot, FileText, Paperclip, X, Copy, Check, ChevronDown, Folder, Upload } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { toast } from 'sonner';
 
 interface DocumentContext {
   fileName: string;
@@ -27,6 +34,8 @@ export default function ChatPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [isProcessingFileUpload, setIsProcessingFileUpload] = useState(false);
+  const [documentChatMessages, setDocumentChatMessages] = useState<Message[]>([]);
   
   // Enhanced scroll state management
   const [isUserScrolling, setIsUserScrolling] = useState(false);
@@ -36,10 +45,10 @@ export default function ChatPage() {
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const previousMessageCountRef = useRef(0);
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, error, setMessages } = useChat({
-    api: '/api/chat',
-    maxSteps: 1,
-    body: documentContext ? { 
+  // Memoize the body to prevent useChat re-initialization causing ghost loading states
+  const chatBody = useMemo(() => {
+    if (!documentContext) return undefined;
+    return {
       documentId: documentContext.documentId,
       documentUrl: documentContext.documentUrl,
       documentContext: {
@@ -47,12 +56,36 @@ export default function ChatPage() {
         pages: documentContext.pages,
         characters: documentContext.characters
       }
-    } : undefined,
+    };
+  }, [documentContext]);
+
+  const { messages, input, handleInputChange, handleSubmit, isLoading: useChatIsLoading, error, setMessages } = useChat({
+    api: '/api/chat',
+    maxSteps: 1,
+    body: chatBody,
   });
+
+  // Computed loading state that excludes file upload processing
+  const isLoading = useChatIsLoading && !isProcessingFileUpload;
+
+  // Unified messages array combining regular chat and document chat
+  const allMessages = [...messages, ...documentChatMessages];
+
+  // Sync document chat messages to regular chat when processing is complete
+  useEffect(() => {
+    if (!isProcessingFileUpload && documentChatMessages.length > 0) {
+      // Transfer document chat messages to regular chat
+      setMessages(prev => [...prev, ...documentChatMessages]);
+      setDocumentChatMessages([]);
+    }
+  }, [isProcessingFileUpload, documentChatMessages, setMessages]);
 
   const handleFileUpload = async (file: File, initialQuery?: string) => {
     setIsUploading(true);
     setUploadError(null);
+    if (initialQuery && initialQuery.trim()) {
+      setIsProcessingFileUpload(true);
+    }
 
     try {
       const formData = new FormData();
@@ -63,7 +96,7 @@ export default function ChatPage() {
         formData.append('query', initialQuery.trim());
       }
       
-      formData.append('messages', JSON.stringify(messages));
+      formData.append('messages', JSON.stringify(allMessages));
 
       const response = await fetch('/api/document-chat', {
         method: 'POST',
@@ -106,9 +139,17 @@ export default function ChatPage() {
           parts: [{ type: 'text' as const, text: initialQuery.trim() }]
         };
 
-        // Add assistant message placeholder
+        // Add assistant message placeholder immediately
         const assistantMessageId = (Date.now() + 1).toString();
-        setMessages(prev => [...prev, userMessage]);
+        const assistantMessagePlaceholder = {
+          id: assistantMessageId,
+          role: 'assistant' as const,
+          content: '',
+          parts: [{ type: 'text' as const, text: '' }]
+        };
+
+        // Use separate state for document chat to avoid useChat hook interference
+        setDocumentChatMessages(prev => [...prev, userMessage, assistantMessagePlaceholder]);
 
         while (true) {
           const { done, value } = await reader.read();
@@ -124,23 +165,13 @@ export default function ChatPage() {
                 if (data.type === 'text-delta') {
                   assistantMessage += data.textDelta;
                   
-                  // Update messages with streaming content
-                  setMessages(prev => {
-                    const existingAssistant = prev.find(m => m.id === assistantMessageId);
-                    if (existingAssistant) {
-                      return prev.map(m => 
-                        m.id === assistantMessageId 
-                          ? { ...m, content: assistantMessage, parts: [{ type: 'text', text: assistantMessage }] }
-                          : m
-                      );
-                    } else {
-                      return [...prev, {
-                        id: assistantMessageId,
-                        role: 'assistant' as const,
-                        content: assistantMessage,
-                        parts: [{ type: 'text' as const, text: assistantMessage }]
-                      }];
-                    }
+                  // Update only the assistant message content in document chat
+                  setDocumentChatMessages(prev => {
+                    return prev.map(m => 
+                      m.id === assistantMessageId 
+                        ? { ...m, content: assistantMessage, parts: [{ type: 'text', text: assistantMessage }] }
+                        : m
+                    );
                   });
                 }
               } catch (e) {
@@ -161,6 +192,7 @@ export default function ChatPage() {
       setUploadError(errorMessage);
     } finally {
       setIsUploading(false);
+      setIsProcessingFileUpload(false);
     }
   };
 
@@ -190,8 +222,34 @@ export default function ChatPage() {
     // Keep the conversation but future messages will use regular chat API
   };
 
-  const handleUploadClick = () => {
+
+
+  const handleWorkspaceUpload = () => {
+    // Mock functionality for workspace upload
+    toast.info("Coming Soon", {
+      description: "Workspace document integration is currently in development. This feature will allow you to access shared company documents directly from the chat interface.",
+      duration: 4000,
+    });
+    
+    // Analytics/telemetry (mock)
+    if (typeof window !== 'undefined' && (window as any).analytics) {
+      (window as any).analytics.track('file_upload_workspace', {
+        source: 'chat_interface',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  };
+
+  const handleDeviceUpload = () => {
     fileInputRef.current?.click();
+    
+    // Analytics/telemetry
+    if (typeof window !== 'undefined' && (window as any).analytics) {
+      (window as any).analytics.track('file_upload_device', {
+        source: 'chat_interface', 
+        timestamp: new Date().toISOString(),
+      });
+    }
   };
 
   const handleCopyMessage = async (messageId: string, content: string) => {
@@ -288,7 +346,7 @@ export default function ChatPage() {
     const container = scrollContainerRef.current;
     if (!container) return;
 
-    const currentMessageCount = messages.length;
+    const currentMessageCount = allMessages.length;
     const isNewMessage = currentMessageCount > previousMessageCountRef.current;
     previousMessageCountRef.current = currentMessageCount;
 
@@ -307,7 +365,7 @@ export default function ChatPage() {
         scrollToBottom(false);
       });
     }
-  }, [messages, isLoading, isUserScrolling, scrollToBottom]);
+  }, [allMessages, isLoading, isUserScrolling, scrollToBottom]);
 
   // Cleanup timeouts on unmount
   useEffect(() => {
@@ -349,10 +407,24 @@ export default function ChatPage() {
                       </div>
                     </>
                   )}
-                  <Button variant="outline" onClick={handleUploadClick} className="border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200">
-                    <Paperclip className="w-4 h-4 mr-2" />
-                    {documentContext ? 'New Document' : 'Upload Document'}
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200">
+                        <Paperclip className="w-4 h-4 mr-2" />
+                        {documentContext ? 'New Document' : 'Add Files'}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <DropdownMenuItem onClick={handleWorkspaceUpload} className="flex items-center gap-2 cursor-pointer">
+                        <Folder className="w-4 h-4" />
+                        <span>Add from Workspace</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={handleDeviceUpload} className="flex items-center gap-2 cursor-pointer">
+                        <Upload className="w-4 h-4" />
+                        <span>Upload from your device</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </CardHeader>
@@ -408,21 +480,35 @@ export default function ChatPage() {
               }}
             >
               <div className="space-y-6 max-w-4xl mx-auto min-h-full">
-                {messages.length === 0 && !documentContext && (
+                {allMessages.length === 0 && !documentContext && (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
                       <Bot className="w-8 h-8 text-white" />
                     </div>
                     <h3 className="text-lg font-semibold text-neutral-900 mb-2">Welcome to Evalia AI</h3>
                     <p className="text-neutral-600 mb-6 max-w-md mx-auto">Start a conversation or upload a document for intelligent analysis and insights.</p>
-                    <Button onClick={handleUploadClick} className="bg-primary-600 hover:bg-primary-700">
-                      <Paperclip className="w-4 h-4 mr-2" />
-                      Upload Document
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button className="bg-primary-600 hover:bg-primary-700">
+                          <Paperclip className="w-4 h-4 mr-2" />
+                          Add Files
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="center" className="w-56">
+                        <DropdownMenuItem onClick={handleWorkspaceUpload} className="flex items-center gap-2 cursor-pointer">
+                          <Folder className="w-4 h-4" />
+                          <span>Add from Workspace</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleDeviceUpload} className="flex items-center gap-2 cursor-pointer">
+                          <Upload className="w-4 h-4" />
+                          <span>Upload from your device</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 )}
                 
-                {messages.length === 0 && documentContext && !isUploading && (
+                {allMessages.length === 0 && documentContext && !isUploading && (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-success-500 to-success-600 rounded-2xl flex items-center justify-center shadow-lg">
                       <FileText className="w-8 h-8 text-white" />
@@ -432,7 +518,7 @@ export default function ChatPage() {
                   </div>
                 )}
                 
-                {messages.map((message, index) => (
+                {allMessages.map((message, index) => (
                   <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`flex gap-3 max-w-[80%] ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
                       <div className="flex-shrink-0">
@@ -460,7 +546,7 @@ export default function ChatPage() {
                             ? 'bg-primary-600 text-white rounded-2xl rounded-br-md' 
                             : 'bg-white border border-neutral-200 text-neutral-900 rounded-2xl rounded-bl-md shadow-sm'
                         } px-4 py-3`}>
-                          {message.parts.map((part, i) => {
+                          {message.parts?.map((part, i) => {
                             switch (part.type) {
                               case 'text':
                                 return (
@@ -508,7 +594,7 @@ export default function ChatPage() {
                   </div>
                 ))}
                 
-                {isLoading && (
+                {(isLoading && !isUploading && !isProcessingFileUpload) && (
                   <div className="flex justify-start">
                     <div className="flex gap-3 max-w-[80%]">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-success-500 to-success-600 flex items-center justify-center shadow-md">
@@ -570,16 +656,29 @@ export default function ChatPage() {
                 />
               </div>
               <div className="flex gap-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={handleUploadClick}
-                  disabled={isLoading || isUploading}
-                  className="rounded-xl border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200"
-                  size="icon"
-                >
-                  <Paperclip className="w-4 h-4" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      disabled={isLoading || isUploading}
+                      className="rounded-xl border-neutral-300 hover:border-primary-500 hover:bg-primary-50 transition-all duration-200"
+                      size="icon"
+                    >
+                      <Paperclip className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem onClick={handleWorkspaceUpload} className="flex items-center gap-2 cursor-pointer">
+                      <Folder className="w-4 h-4" />
+                      <span>Add from Workspace</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleDeviceUpload} className="flex items-center gap-2 cursor-pointer">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload from your device</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button 
                   type="submit" 
                   disabled={isLoading || isUploading || !input.trim()} 
