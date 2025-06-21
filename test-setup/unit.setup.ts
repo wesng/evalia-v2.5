@@ -2,27 +2,49 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 import React from 'react';
 
+// Enhanced Next.js App Router mocking for enterprise testing
+const mockRouterState = {
+  push: vi.fn(),
+  replace: vi.fn(),
+  back: vi.fn(),
+  forward: vi.fn(),
+  refresh: vi.fn(),
+  prefetch: vi.fn(),
+};
+
 // Mock Next.js router with proper App Router support
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    refresh: vi.fn(),
-    prefetch: vi.fn(),
-  }),
+  useRouter: () => mockRouterState,
   usePathname: () => '/test-path',
   useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({}),
   notFound: vi.fn(),
   redirect: vi.fn(),
 }));
 
-// Mock Next.js App Router context
+// Mock Next.js App Router context - critical for component mounting
+const AppRouterContextProvider = ({ children }: { children: React.ReactNode }) => {
+  return React.createElement('div', { 'data-testid': 'app-router-mock' }, children);
+};
+
 vi.mock('next/dist/shared/lib/app-router-context.shared-runtime', () => ({
   AppRouterContext: {
-    Provider: ({ children }: { children: React.ReactNode }) => children,
+    Provider: AppRouterContextProvider,
   },
+  LayoutRouterContext: {
+    Provider: AppRouterContextProvider,
+  },
+  GlobalLayoutRouterContext: {
+    Provider: AppRouterContextProvider,
+  },
+}));
+
+// Mock Next.js App Router hooks more comprehensively
+vi.mock('next/dist/client/components/navigation', () => ({
+  useRouter: () => mockRouterState,
+  usePathname: () => '/test-path',
+  useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({}),
 }));
 
 // Mock Next.js image
@@ -33,17 +55,21 @@ vi.mock('next/image', () => ({
   },
 }));
 
-// Mock environment variables
-process.env.NODE_ENV = 'test';
-process.env.NEXTAUTH_SECRET = 'test-secret';
-process.env.OPENAI_API_KEY = 'test-openai-key';
+// Mock environment variables (using Object.assign to avoid readonly property error)
+Object.assign(process.env, {
+  NODE_ENV: 'test',
+  NEXTAUTH_SECRET: 'test-secret',
+  OPENAI_API_KEY: 'test-openai-key',
+});
 
-// Global test utilities
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// Global test utilities - Enhanced ResizeObserver mock for dropdown components
+class MockResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
+global.ResizeObserver = MockResizeObserver;
 
 // Mock IntersectionObserver
 global.IntersectionObserver = vi.fn().mockImplementation(() => ({
@@ -74,8 +100,20 @@ Object.defineProperty(window, 'getComputedStyle', {
   }),
 });
 
-// Mock document.createRange for text selection
-global.Range = class Range {
+// Mock document.createRange for text selection (proper Range class implementation)
+class MockRange implements Range {
+  readonly START_TO_START = 0;
+  readonly START_TO_END = 1;
+  readonly END_TO_END = 2;
+  readonly END_TO_START = 3;
+
+  collapsed = false;
+  commonAncestorContainer = document.createElement('div');
+  endContainer = document.createElement('div');
+  endOffset = 0;
+  startContainer = document.createElement('div');
+  startOffset = 0;
+
   getBoundingClientRect() {
     return {
       bottom: 0,
@@ -84,37 +122,47 @@ global.Range = class Range {
       right: 0,
       top: 0,
       width: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
     };
   }
+
   getClientRects() {
     return {
       item: () => null,
       length: 0,
       [Symbol.iterator]: vi.fn(),
-    };
+    } as any;
   }
-};
+
+  cloneContents(): DocumentFragment { return new DocumentFragment(); }
+  cloneRange(): Range { return new MockRange(); }
+  collapse(toStart?: boolean): void {}
+  compareBoundaryPoints(how: number, sourceRange: Range): number { return 0; }
+  comparePoint(node: Node, offset: number): number { return 0; }
+  createContextualFragment(fragment: string): DocumentFragment { return new DocumentFragment(); }
+  deleteContents(): void {}
+  detach(): void {}
+  extractContents(): DocumentFragment { return new DocumentFragment(); }
+  insertNode(node: Node): void {}
+  intersectsNode(node: Node): boolean { return false; }
+  isPointInRange(node: Node, offset: number): boolean { return false; }
+  selectNode(node: Node): void {}
+  selectNodeContents(node: Node): void {}
+  setEnd(node: Node, offset: number): void {}
+  setEndAfter(node: Node): void {}
+  setEndBefore(node: Node): void {}
+  setStart(node: Node, offset: number): void {}
+  setStartAfter(node: Node): void {}
+  setStartBefore(node: Node): void {}
+  surroundContents(newParent: Node): void {}
+  toString(): string { return ''; }
+}
 
 Object.defineProperty(document, 'createRange', {
-  value: () => new Range(),
+  value: () => new MockRange(),
 });
-
-// Mock Next.js App Router for unit tests
-vi.mock('next/navigation', () => ({
-  useRouter: vi.fn(() => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    refresh: vi.fn(),
-    prefetch: vi.fn(),
-  })),
-  usePathname: vi.fn(() => '/test-path'),
-  useSearchParams: vi.fn(() => new URLSearchParams()),
-  useParams: vi.fn(() => ({})),
-  redirect: vi.fn(),
-  notFound: vi.fn(),
-}));
 
 // Mock Next.js client-side navigation components
 vi.mock('next/link', () => {
@@ -134,4 +182,28 @@ vi.mock('next/image', () => {
       return React.createElement('img', { src, alt, ...props });
     },
   };
-}); 
+});
+
+// Mock Radix UI floating elements for dropdown components
+vi.mock('@radix-ui/react-dropdown-menu', async () => {
+  const original = await vi.importActual('@radix-ui/react-dropdown-menu');
+  return {
+    ...original,
+    DropdownMenuTrigger: ({ children, ...props }: any) => {
+      return React.createElement('div', { ...props, 'data-testid': 'dropdown-trigger' }, children);
+    },
+    DropdownMenuContent: ({ children, ...props }: any) => {
+      return React.createElement('div', { ...props, 'data-testid': 'dropdown-content' }, children);
+    },
+  };
+});
+
+// Mock Sonner toast for notifications
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+  },
+})); 

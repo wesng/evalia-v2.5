@@ -13,9 +13,213 @@ datasource db {
   relationMode = "prisma"
 }
 
-// This is a stub model.
-// Delete it and add your own Prisma models.
-model Page {
-  id   Int    @id @default(autoincrement())
-  name String
+// Prompt Library - Enterprise B2B Procurement Intelligence
+model PromptLibrary {
+  id       String         @id @default(cuid())
+  title    String // "Ensure Privacy Compliance", "Policy Check"
+  content  String         @db.Text // Full prompt text (up to 5000 chars)
+  category PromptCategory
+  scope    PromptScope
+
+  // Multi-tenant isolation (SOC2 requirement)
+  userId         String? // For personal prompts (PERSONAL scope)
+  organizationId String // Required for all prompts - enterprise boundary
+
+  // Enterprise metadata & analytics
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  createdBy  String // User ID who created this prompt
+  usageCount Int       @default(0) // Analytics for popular prompts
+  lastUsedAt DateTime? // Last usage timestamp
+
+  // Content metadata
+  description String?  @db.Text // Optional longer description
+  tags        String[] // Searchable tags like ["gdpr", "compliance"]
+  isActive    Boolean  @default(true) // Soft delete capability
+
+  // Performance indexes for enterprise scale
+  @@index([organizationId, scope]) // Primary query pattern
+  @@index([userId, organizationId]) // Personal prompts lookup
+  @@index([category, organizationId]) // Category filtering
+  @@index([organizationId, usageCount(sort: Desc)]) // Popular prompts
+  @@index([organizationId, createdAt(sort: Desc)]) // Recent prompts
+  @@map("prompt_library")
+}
+
+// Procurement document categories for B2B intelligence
+enum PromptCategory {
+  DPA // Data Processing Agreements
+  SOC2 // SOC2 compliance reports
+  TERMS_OF_SERVICE // Terms of Service analysis
+  PRIVACY_POLICY // Privacy policy review
+  COMPLIANCE // General compliance checks
+  RISK_ASSESSMENT // Risk analysis prompts
+  CONTRACT_REVIEW // Contract term analysis
+  VENDOR_ASSESSMENT // Vendor evaluation
+  SECURITY_AUDIT // Security policy review
+  GENERAL // Catch-all category
+
+  @@map("prompt_category")
+}
+
+// Enterprise scope control for prompt sharing
+enum PromptScope {
+  PERSONAL // "You" - only visible to creator (userId required)
+  COMPANY // "Company" - visible to organization members
+  EVALIA // "Evalia" - platform templates (admin-created)
+
+  @@map("prompt_scope")
+}
+
+// Audit log for SOC2 compliance - prompt usage tracking
+model PromptUsageLog {
+  id             String   @id @default(cuid())
+  promptId       String // References PromptLibrary.id
+  userId         String // User who used the prompt
+  organizationId String // Organization context
+  usedAt         DateTime @default(now())
+
+  // Context of usage
+  chatSessionId String? // Optional chat session reference
+  documentId    String? // Optional document context
+  ipAddress     String? // Security audit trail
+  userAgent     String? // Browser/client information
+
+  // Performance indexes for audit queries
+  @@index([organizationId, usedAt(sort: Desc)]) // Org usage timeline
+  @@index([userId, usedAt(sort: Desc)]) // User usage history
+  @@index([promptId, usedAt(sort: Desc)]) // Prompt popularity over time
+  @@map("prompt_usage_log")
+}
+
+// Document storage metadata (existing document management)
+model Document {
+  id           String @id @default(cuid())
+  fileName     String
+  originalName String
+  fileSize     Int
+  mimeType     String
+  storageUrl   String // Vercel Blob URL
+
+  // Multi-tenant isolation
+  userId         String
+  organizationId String
+
+  // Document processing metadata
+  pages            Int?
+  characters       Int?
+  processingStatus String @default("pending") // pending, processed, failed
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Trust analysis results
+  trustReports TrustReport[]
+
+  // Performance indexes
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([userId, organizationId])
+  @@map("documents")
+}
+
+// Trust analysis reports
+model TrustReport {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  // Multi-tenant isolation
+  userId         String
+  organizationId String
+
+  // Analysis results
+  trustScore   Float // 0.0 to 100.0
+  overallRisk  String // "low", "medium", "high", "critical"
+  analysisData Json // Full analysis report JSON
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Performance indexes
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([userId, organizationId])
+  @@index([documentId])
+  @@map("trust_reports")
+}
+
+// Chat conversations for AI interactions
+model ChatConversation {
+  id    String  @id @default(cuid())
+  title String? // Optional conversation title
+
+  // Multi-tenant isolation
+  userId         String
+  organizationId String
+
+  // Context
+  documentId       String? // Optional document context
+  conversationType String  @default("general") // general, document_analysis, trust_scan
+
+  // Messages
+  messages ChatMessage[]
+
+  // Metadata
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastMessageAt DateTime @default(now())
+
+  // Performance indexes
+  @@index([organizationId, lastMessageAt(sort: Desc)])
+  @@index([userId, organizationId])
+  @@map("chat_conversations")
+}
+
+// Individual chat messages
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Message content
+  role    String // "user", "assistant", "system"
+  content String @db.Text
+
+  // Context metadata
+  promptId String? // If message used a prompt from library
+  tokens   Int? // Token usage for billing
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  // Performance indexes
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
+}
+
+// User activity audit for SOC2 compliance
+model UserActivityLog {
+  id             String @id @default(cuid())
+  userId         String
+  organizationId String
+
+  // Activity details
+  action   String // "login", "document_upload", "prompt_create", etc.
+  resource String? // Resource affected (document_id, prompt_id, etc.)
+  details  Json? // Additional context
+
+  // Security context
+  ipAddress String?
+  userAgent String?
+  sessionId String?
+
+  // Timestamp
+  createdAt DateTime @default(now())
+
+  // Performance indexes for security monitoring
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([action, organizationId])
+  @@map("user_activity_log")
 }

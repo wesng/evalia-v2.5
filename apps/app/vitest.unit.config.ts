@@ -15,7 +15,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       thresholds: {
-        functions: 80,
+        functions: 90,
         lines: 80,
         statements: 80,
         branches: 70,
@@ -27,7 +27,11 @@ export default defineConfig({
         '**/*.test.{ts,tsx}',
         '**/app/layout.tsx',
         '**/app/global-error.tsx',
+        '**/.next/**',
+        '**/coverage/**',
+        '**/dist/**',
       ],
+      skipFull: true,
     },
   },
   resolve: {

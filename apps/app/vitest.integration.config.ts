@@ -15,7 +15,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json'],
       thresholds: {
-        functions: 70,
+        functions: 80,
         lines: 70,
         statements: 70,
       },
@@ -25,6 +25,8 @@ export default defineConfig({
         '**/test-setup/**',
         '**/*.config.{ts,js}',
         '**/*.test.{ts,tsx}',
+        '**/.next/**',
+        '**/coverage/**',
       ],
     },
   },

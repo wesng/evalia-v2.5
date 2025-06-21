@@ -183,32 +183,148 @@ This document tracks conscious technical and architectural trade-offs made for t
 
 ---
 
-## 📊 **RESOLUTION STATUS**
+## 9. Streaming Response Format Dependency 🔴
+
+**What**: Backend APIs use AI SDK `toDataStreamResponse()` which outputs specific streaming format (`0:"text"`, `d:`, `e:` events) that frontend must parse exactly, creating tight coupling.
+
+**Why it was done**: Used AI SDK's built-in streaming response format during rapid prototyping without considering frontend parsing complexity or future format flexibility.
+
+**Immediate Impact**:
+- **Tight coupling** - Frontend streaming parsers must match exact AI SDK output format
+- **Version lock-in** - AI SDK updates could break frontend without coordination
+- **Format fragility** - Any streaming format changes require synchronized frontend/backend updates
+- **Testing complexity** - Must test exact streaming format compliance
+
+**Technical Details**:
+```typescript
+// Backend: AI SDK streaming format
+return result.toDataStreamResponse();
+// Outputs: f:{}, 0:"Hello", 0:"!", d:{finishReason}, e:{usage}
+
+// Frontend: Must parse exact format
+if (line.startsWith('0:')) {
+  const textDelta = JSON.parse(line.slice(2));
+  // Tightly coupled to AI SDK internal format
+}
+```
+
+**Suggested Resolution Path**:
+1. Create streaming response adapter layer in backend
+2. Implement format-agnostic streaming protocol
+3. Add version negotiation for streaming format compatibility
+4. Abstract frontend parsing to handle multiple formats
+5. Add comprehensive streaming format tests
+
+**Revisit Milestone**: **CRITICAL** - Before AI SDK version updates or additional streaming features
+
+**Risk Assessment**: 
+- **High** - AI SDK updates will break frontend streaming
+- **Maintenance burden** - Format changes require coordinated releases
+
+---
+
+## 10. Missing Request Correlation & Tracing 🔴
+
+**What**: No correlation IDs or request tracing across API endpoints, making production debugging and user issue resolution impossible.
+
+**Why it was done**: Focused on core functionality during rapid development without implementing production-grade observability infrastructure.
+
+**Immediate Impact**:
+- **Production debugging impossible** - Cannot trace user requests across system boundaries
+- **Customer support burden** - Issues cannot be diagnosed from logs
+- **Performance monitoring gaps** - No visibility into request flow bottlenecks
+- **Security audit failures** - Cannot track user actions for compliance
+
+**Technical Details**:
+```typescript
+// Current: Isolated logging per endpoint
+console.log('[AI Chat] Processing chat request with', messages.length, 'messages');
+// No correlation with frontend requests or user context
+```
+
+**Suggested Resolution Path**:
+1. Implement correlation ID middleware for all API routes
+2. Add request tracing headers (X-Request-ID, X-User-ID)
+3. Create structured logging with correlation context
+4. Implement distributed tracing for multi-service requests
+5. Add user session context to all log entries
+
+**Revisit Milestone**: **CRITICAL** - Before enterprise production deployment
+
+**Dependencies**: 
+- Frontend correlation ID generation
+- Centralized logging infrastructure
+
+---
+
+## 11. Error Response Format Inconsistency ⚠️
+
+**What**: Different error response formats across APIs during recent fixes - streaming errors vs JSON errors, inconsistent error structures and status codes.
+
+**Why it was done**: Added error handling during emergency fixes without standardizing response formats across all endpoints.
+
+**Immediate Impact**:
+- **Frontend error handling complexity** - Must handle multiple error formats
+- **Inconsistent user experience** - Different error messages and recovery flows
+- **Testing burden** - Must test multiple error response patterns
+- **API documentation drift** - Inconsistent error contract documentation
+
+**Technical Details**:
+```typescript
+// Inconsistent error responses:
+// Some endpoints: NextResponse.json({ error: 'message' }, { status: 400 })
+// Others: new Response(JSON.stringify({ error: 'message' }), { status: 400 })
+// Streaming: Text-based error messages mixed with JSON
+```
+
+**Suggested Resolution Path**:
+1. Create standardized error response utility function
+2. Implement backward-compatible error format during transition
+3. Update all endpoints to use standardized error handling
+4. Add error format validation tests
+5. Update frontend to handle unified error format
+
+**Revisit Milestone**: **MEDIUM** - During next API refactor cycle
+
+---
+
+## 📊 **UPDATED RESOLUTION STATUS**
 
 ### **✅ Phase 1: Safe Fixes (COMPLETED)**
 *Resolved without product development impact*
 - [x] **#3** Rate limiting bypass vulnerability
 - [x] **#7** Duplicate prompt engineering  
 - [x] **#8** Hardcoded environment checks
-- **Result**: 3/8 issues resolved, enterprise security patterns established
+- **Result**: 3/11 issues resolved, enterprise security patterns established
 
-### **⚠️ Phase 2: Coordination Required (NEXT SPRINT)**
+### **🚨 Phase 2: Critical Architecture Fixes (NEW - URGENT)**
+*Deployment blockers requiring immediate attention*
+- [ ] **#9** Streaming response format dependency
+- [ ] **#10** Missing request correlation & tracing
+- [ ] **#1** Authentication (still critical)
+- [ ] **#2** User/organization context (still critical)
+- **Timeline**: 8-12 hours critical infrastructure work
+
+### **⚠️ Phase 3: Coordination Required (NEXT SPRINT)**
 *Requires frontend coordination to avoid breaking changes*
 - [ ] **#4** Inconsistent error handling (gradual rollout strategy)
 - [ ] **#5** Input validation (additive implementation)
-- [ ] **#1** Authentication (backward-compatible approach)
+- [ ] **#11** Error response format inconsistency (new)
 - **Timeline**: 10-13 hours with frontend coordination
 
-### **🚨 Phase 3: Deployment-Time (DEPLOYMENT SPRINT)**
+### **🔧 Phase 4: Deployment-Time (DEPLOYMENT SPRINT)**
 *Breaking changes requiring coordinated deployment*
-- [ ] **#2** User/organization context (architectural changes)
 - [ ] **#6** Collaboration auth cleanup
-- **Timeline**: 8-12 hours during deployment milestone
+- **Timeline**: 4-6 hours during deployment milestone
 
 ### **Enterprise Readiness Blockers**
 - 🔴 **Authentication** - Required for security compliance
 - 🔴 **User context** - Required for multi-tenant billing
+- 🔴 **Streaming format coupling** - Required for maintainable releases
+- 🔴 **Request correlation** - Required for production support
 - 🟡 **Error handling** - Required for professional UX
+
+**Critical Path Impact**: The streaming format dependency and correlation gaps are now **deployment blockers** that must be resolved before any production release.
 
 ---
 

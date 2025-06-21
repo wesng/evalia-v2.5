@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { expect, test, describe, vi, beforeEach } from 'vitest';
+import React from 'react';
 import TrustUploadPage from '../../apps/app/app/(authenticated)/trust-upload/page.tsx';
 
 // Mock router functions for testing navigation
@@ -18,12 +19,27 @@ vi.mock('next/navigation', async () => {
   return {
     useRouter: () => mockRouter,
     usePathname: () => '/trust-upload',
-  useSearchParams: () => new URLSearchParams(),
+    useSearchParams: () => new URLSearchParams(),
     useParams: () => ({}),
     redirect: vi.fn(),
     notFound: vi.fn(),
   };
 });
+
+// Mock Next.js App Router Context Provider
+const AppRouterContextProviderMock = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <div data-testid="app-router-provider">
+      {children}
+    </div>
+  );
+};
+
+vi.mock('next/dist/shared/lib/app-router-context.shared-runtime', () => ({
+  AppRouterContext: {
+    Provider: AppRouterContextProviderMock,
+  },
+}));
 
 describe('TrustUploadPage - MVP Critical', () => {
   beforeEach(() => {

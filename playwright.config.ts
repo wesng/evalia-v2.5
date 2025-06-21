@@ -31,13 +31,13 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  /* Configure projects for major browsers - Enterprise compliance requirement */
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
-    /* Disabled for MVP - enable later
+    // Re-enabled for enterprise compliance
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
@@ -46,7 +46,6 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
-    */
   ],
 
   /* Run your local dev server before starting the tests */
