@@ -1,5 +1,6 @@
 import { auth, currentUser } from '@repo/auth/server';
 import { authenticate } from '@repo/collaboration/auth';
+import { NextRequest } from 'next/server';
 
 const COLORS = [
   'var(--color-red-500)',
@@ -21,22 +22,109 @@ const COLORS = [
   'var(--color-rose-500)',
 ];
 
-export const POST = async () => {
+interface CollaborationAuthRequest {
+  room: string;
+  userId: string;
+}
+
+export const POST = async (request: NextRequest) => {
+  try {
+    // Validate authorization header
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Authorization header is required for collaboration access' 
+        }),
+        { 
+          status: 401,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    // Parse and validate request body
+    let body: CollaborationAuthRequest;
+    try {
+      body = await request.json();
+    } catch (parseError) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Invalid JSON in request body' 
+        }),
+        { 
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    // Validate required parameters
+    if (!body.room) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Room parameter is required for collaboration' 
+        }),
+        { 
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    if (!body.userId) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'UserId parameter is required for collaboration' 
+        }),
+        { 
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    // Get authenticated user and organization context
   const user = await currentUser();
   const { orgId } = await auth();
 
   if (!user || !orgId) {
-    return new Response('Unauthorized', { status: 401 });
+      return new Response(
+        JSON.stringify({ 
+          error: 'Authentication failed: invalid session' 
+        }),
+        { 
+          status: 401,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
   }
 
-  return authenticate({
+    // Authenticate collaboration request with enterprise context
+    // Note: Room access is controlled by org-level permissions in Liveblocks
+    const authResult = await authenticate({
     userId: user.id,
     orgId,
     userInfo: {
-      name:
-        user.fullName ?? user.emailAddresses.at(0)?.emailAddress ?? undefined,
+        name: user.fullName ?? user.emailAddresses.at(0)?.emailAddress ?? 'Unknown User',
       avatar: user.imageUrl ?? undefined,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
     },
   });
+
+    return authResult;
+
+  } catch (error) {
+    console.error('[Collaboration Auth] Authentication error:', error);
+    
+    return new Response(
+      JSON.stringify({ 
+        error: 'Internal authentication service error' 
+      }),
+      { 
+        status: 500,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    );
+  }
 };

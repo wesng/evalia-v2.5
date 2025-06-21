@@ -36,22 +36,20 @@ import {
 import { cn } from '@repo/design-system/lib/utils';
 import { NotificationsTrigger } from '@repo/notifications/components/trigger';
 import {
-  AnchorIcon,
-  BookOpenIcon,
+  BarChart3,
   BotIcon,
   ChevronRightIcon,
-  FolderIcon,
-  FrameIcon,
+  FileText,
   LifeBuoyIcon,
-  MapIcon,
   MessageCircleIcon,
   MoreHorizontalIcon,
-  PieChartIcon,
+  SearchIcon,
   SendIcon,
   Settings2Icon,
-  ShareIcon,
-  SquareTerminalIcon,
-  Trash2Icon,
+  ShieldCheck,
+  Upload,
+  Users,
+  Webhook,
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -63,107 +61,36 @@ type GlobalSidebarProperties = {
 
 const data = {
   user: {
-    name: 'shadcn',
-    email: 'm@example.com',
-    avatar: '/avatars/shadcn.jpg',
+    name: 'Evalia User',
+    email: 'user@company.com',
+    avatar: '/avatars/user.jpg',
   },
   navMain: [
     {
-      title: 'Chatbot',
+      title: 'AI Assistant',
       url: '/chat',
       icon: MessageCircleIcon,
-    },
-    {
-      title: 'Playground',
-      url: '#',
-      icon: SquareTerminalIcon,
       isActive: true,
-      items: [
-        {
-          title: 'History',
-          url: '#',
-        },
-        {
-          title: 'Starred',
-          url: '#',
-        },
-        {
-          title: 'Settings',
-          url: '#',
-        },
-      ],
+      description: 'Document analysis and Q&A'
     },
     {
-      title: 'Models',
-      url: '#',
-      icon: BotIcon,
-      items: [
-        {
-          title: 'Genesis',
-          url: '#',
-        },
-        {
-          title: 'Explorer',
-          url: '#',
-        },
-        {
-          title: 'Quantum',
-          url: '#',
-        },
-      ],
+      title: 'Trust Analysis',
+      url: '/trust-upload',
+      icon: ShieldCheck,
+      description: 'Vendor risk assessment'
     },
     {
-      title: 'Documentation',
-      url: '#',
-      icon: BookOpenIcon,
-      items: [
-        {
-          title: 'Introduction',
-          url: '#',
-        },
-        {
-          title: 'Get Started',
-          url: '#',
-        },
-        {
-          title: 'Tutorials',
-          url: '#',
-        },
-        {
-          title: 'Changelog',
-          url: '#',
-        },
-      ],
-    },
-    {
-      title: 'Settings',
-      url: '#',
-      icon: Settings2Icon,
-      items: [
-        {
-          title: 'General',
-          url: '#',
-        },
-        {
-          title: 'Team',
-          url: '#',
-        },
-        {
-          title: 'Billing',
-          url: '#',
-        },
-        {
-          title: 'Limits',
-          url: '#',
-        },
-      ],
+      title: 'Document Search',
+      url: '/search',
+      icon: SearchIcon,
+      description: 'Find and analyze documents'
     },
   ],
   navSecondary: [
     {
       title: 'Webhooks',
       url: '/webhooks',
-      icon: AnchorIcon,
+      icon: Webhook,
     },
     {
       title: 'Support',
@@ -176,21 +103,24 @@ const data = {
       icon: SendIcon,
     },
   ],
-  projects: [
+  reports: [
     {
-      name: 'Design Engineering',
+      name: 'Trust Reports',
       url: '#',
-      icon: FrameIcon,
+      icon: BarChart3,
+      count: '12'
     },
     {
-      name: 'Sales & Marketing',
+      name: 'Vendor Analysis',
       url: '#',
-      icon: PieChartIcon,
+      icon: Users,
+      count: '8'
     },
     {
-      name: 'Travel',
+      name: 'Document Library',
       url: '#',
-      icon: MapIcon,
+      icon: FileText,
+      count: '34'
     },
   ],
 };
@@ -200,126 +130,118 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
 
   return (
     <>
-      <Sidebar variant="inset">
-        <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <div
-                className={cn(
-                  'h-[36px] overflow-hidden transition-all [&>div]:w-full',
-                  sidebar.open ? '' : '-mx-1'
-                )}
-              >
-                <OrganizationSwitcher
-                  hidePersonal
-                  afterSelectOrganizationUrl="/"
-                />
+      <Sidebar variant="inset" className="bg-sidebar text-sidebar-foreground border-sidebar-border">
+        <SidebarHeader className="border-b border-sidebar-border bg-primary-900/50">
+          <div className="flex h-16 shrink-0 items-center px-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white font-bold text-sm">
+                E
               </div>
-            </SidebarMenuItem>
-          </SidebarMenu>
+              <div className="flex flex-col">
+                <div className="text-sm font-semibold text-sidebar-foreground">
+                  Evalia
+                </div>
+                <div className="text-xs text-sidebar-foreground/70">
+                  Procurement Intelligence
+                </div>
+              </div>
+            </div>
+          </div>
         </SidebarHeader>
-        <Search />
-        <SidebarContent>
+        
+        <SidebarContent className="px-2 py-4">
+          {/* Main Navigation */}
           <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarMenu>
-              {data.navMain.map((item) => (
-                <Collapsible
-                  key={item.title}
-                  asChild
-                  defaultOpen={item.isActive}
-                >
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip={item.title}>
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
+            <SidebarGroupLabel className="text-sidebar-foreground/70 text-xs font-medium uppercase tracking-wider mb-2">
+              Platform
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {data.navMain.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={item.description}
+                      isActive={item.isActive}
+                      className="group hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground"
+                    >
+                      <Link href={item.url} className="flex items-center gap-3 rounded-lg px-3 py-2">
+                        <item.icon className="h-4 w-4" />
+                        <span className="font-medium">{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
-                    {item.items?.length ? (
-                      <>
-                        <CollapsibleTrigger asChild>
-                          <SidebarMenuAction className="data-[state=open]:rotate-90">
-                            <ChevronRightIcon />
-                            <span className="sr-only">Toggle</span>
-                          </SidebarMenuAction>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                          <SidebarMenuSub>
-                            {item.items?.map((subItem) => (
-                              <SidebarMenuSubItem key={subItem.title}>
-                                <SidebarMenuSubButton asChild>
-                                  <Link href={subItem.url}>
-                                    <span>{subItem.title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            ))}
-                          </SidebarMenuSub>
-                        </CollapsibleContent>
-                      </>
-                    ) : null}
                   </SidebarMenuItem>
-                </Collapsible>
-              ))}
-            </SidebarMenu>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
           </SidebarGroup>
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Projects</SidebarGroupLabel>
-            <SidebarMenu>
-              {data.projects.map((item) => (
-                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton asChild>
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.name}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <SidebarMenuAction showOnHover>
-                        <MoreHorizontalIcon />
-                        <span className="sr-only">More</span>
-                      </SidebarMenuAction>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      className="w-48"
-                      side="bottom"
-                      align="end"
-                    >
-                      <DropdownMenuItem>
-                        <FolderIcon className="text-muted-foreground" />
-                        <span>View Project</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <ShareIcon className="text-muted-foreground" />
-                        <span>Share Project</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem>
-                        <Trash2Icon className="text-muted-foreground" />
-                        <span>Delete Project</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </SidebarMenuItem>
-              ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton>
-                  <MoreHorizontalIcon />
-                  <span>More</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+
+          {/* Recent Reports */}
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-sidebar-foreground/70 text-xs font-medium uppercase tracking-wider mb-2">
+              Recent Reports
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {data.reports.map((item) => (
+                  <SidebarMenuItem key={item.name}>
+                    <SidebarMenuButton asChild className="group hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground">
+                      <Link href={item.url} className="flex items-center gap-3 rounded-lg px-3 py-2">
+                        <item.icon className="h-4 w-4" />
+                        <span className="flex-1 font-medium">{item.name}</span>
+                        <span className="text-xs bg-primary-500/20 text-primary-300 px-2 py-0.5 rounded-full">
+                          {item.count}
+                        </span>
+                      </Link>
+                    </SidebarMenuButton>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuAction
+                          showOnHover
+                          className="text-sidebar-foreground/50 hover:text-sidebar-foreground"
+                        >
+                          <MoreHorizontalIcon className="h-4 w-4" />
+                          <span className="sr-only">More</span>
+                        </SidebarMenuAction>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        className="w-48 rounded-lg bg-card border-border"
+                        side={sidebar.state === 'collapsed' ? 'right' : 'right'}
+                        align="start"
+                      >
+                        <DropdownMenuItem className="hover:bg-accent cursor-pointer">
+                          <FileText className="h-4 w-4 mr-2" />
+                          <span>View Report</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="hover:bg-accent cursor-pointer">
+                          <Upload className="h-4 w-4 mr-2" />
+                          <span>Export</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="hover:bg-destructive/10 text-destructive cursor-pointer">
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
           </SidebarGroup>
+
+          {/* Secondary Navigation */}
           <SidebarGroup className="mt-auto">
             <SidebarGroupContent>
               <SidebarMenu>
                 {data.navSecondary.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild>
-                      <Link href={item.url}>
-                        <item.icon />
+                    <SidebarMenuButton 
+                      asChild 
+                      size="sm"
+                      className="text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent"
+                    >
+                      <Link href={item.url} className="flex items-center gap-3 rounded-lg px-3 py-2">
+                        <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -329,37 +251,59 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem className="flex items-center gap-2">
-              <UserButton
-                showName
+        
+        <SidebarFooter className="border-t border-sidebar-border bg-primary-900/30">
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <UserButton 
                 appearance={{
                   elements: {
-                    rootBox: 'flex overflow-hidden w-full',
-                    userButtonBox: 'flex-row-reverse',
-                    userButtonOuterIdentifier: 'truncate pl-0',
-                  },
+                    avatarBox: "h-8 w-8",
+                    userButtonPopoverCard: "bg-card border-border",
+                    userButtonPopoverFooter: "hidden"
+                  }
                 }}
               />
-              <div className="flex shrink-0 items-center gap-px">
-                <ModeToggle />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0"
-                  asChild
-                >
-                  <div className="h-4 w-4">
-                    <NotificationsTrigger />
-                  </div>
-                </Button>
+              <div className="flex flex-col min-w-0">
+                <OrganizationSwitcher 
+                  appearance={{
+                    elements: {
+                      organizationSwitcherTrigger: "text-sidebar-foreground hover:bg-sidebar-accent p-0 border-0 shadow-none",
+                      organizationSwitcherPopoverCard: "bg-card border-border"
+                    }
+                  }}
+                />
               </div>
-            </SidebarMenuItem>
-          </SidebarMenu>
+            </div>
+                         <div className="flex items-center gap-1">
+               <div className="text-sidebar-foreground/70 hover:text-sidebar-foreground">
+                 <NotificationsTrigger />
+               </div>
+               <div className="text-sidebar-foreground/70 hover:text-sidebar-foreground">
+                 <ModeToggle />
+               </div>
+               <Button
+                 variant="ghost"
+                 size="sm"
+                 className="text-sidebar-foreground/70 hover:text-sidebar-foreground p-1"
+               >
+                 <Settings2Icon className="h-4 w-4" />
+               </Button>
+             </div>
+          </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>{children}</SidebarInset>
+      
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b bg-background">
+          <div className="flex items-center gap-4 flex-1">
+            <Search />
+          </div>
+        </header>
+        <div className="flex flex-1 flex-col gap-4 p-4">
+          {children}
+        </div>
+      </SidebarInset>
     </>
   );
 };

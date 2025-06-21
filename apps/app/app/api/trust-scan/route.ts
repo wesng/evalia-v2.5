@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
     // 7. Calculate the Trust Score
     const trustScore = calculateTrustScore(analysisReport);
-    console.log('[Trust Scan] Trust Score calculated:', trustScore);
+    console.log('[Trust Scan] Trust Score calculated: ' + trustScore);
 
     // 8. Combine into a final report object
     const finalReport: FinalReport = {

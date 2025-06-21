@@ -4,6 +4,7 @@ import { parsePDFWithFallback } from '@repo/ai';
 import { storage } from '@repo/storage';
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
+import { createDocumentAnalysisPrompt, aiModelConfig } from '../prompts';
 
 export const maxDuration = 60; // Extended timeout for PDF processing + AI
 
@@ -62,28 +63,13 @@ export async function POST(request: Request) {
     const previousMessages = JSON.parse(conversationHistory);
     
     // 5. Build enhanced prompt with document context
-    const systemPrompt = `You are an expert document analysis assistant. You have been provided with the full text of a document that the user has uploaded.
-
-DOCUMENT INFORMATION:
-- Filename: ${file.name}
-- Pages: ${pdfResult.pages}
-- Characters: ${pdfResult.text.length}
-
-DOCUMENT CONTENT:
----
-${pdfResult.text}
----
-
-Key Instructions:
-1. Answer questions specifically about this document
-2. Quote relevant sections when making points and include approximate page references
-3. Be precise and factual - don't make up information not in the document
-4. If asked about something not in the document, clearly state that
-5. Focus on helping with document analysis, compliance review, risk assessment, and content understanding
-6. For risk analysis questions, consider factors like: data privacy, security certifications, liability limitations, compliance requirements, service level agreements, termination clauses, indemnification, and other business-critical terms
-7. When analyzing risks, provide specific quotes from the document to support your findings
-
-The user is asking: "${userQuery}"`;
+    const systemPrompt = createDocumentAnalysisPrompt({
+      fileName: file.name,
+      pages: pdfResult.pages,
+      characters: pdfResult.text.length,
+      documentText: pdfResult.text,
+      userQuery,
+    });
 
     // 6. Build message array for AI
     const messages = [
@@ -96,10 +82,10 @@ The user is asking: "${userQuery}"`;
 
     // 7. Stream response using AI SDK
     const result = streamText({
-      model: openai('gpt-4o-mini'),
+      model: openai(aiModelConfig.model),
       messages,
-      temperature: 0.1, // Lower temperature for document analysis
-      maxTokens: 3000,
+      temperature: aiModelConfig.temperature,
+      maxTokens: aiModelConfig.maxTokens.documentAnalysis,
     });
 
     const response = result.toDataStreamResponse();
@@ -123,7 +109,11 @@ The user is asking: "${userQuery}"`;
       }, { status: 400 });
     }
     
-    if (errorMessage.includes('AI analysis failed') || errorMessage.includes('openai')) {
+    if (errorMessage.includes('AI analysis failed') || 
+        errorMessage.toLowerCase().includes('openai') || 
+        errorMessage.includes('rate limit') ||
+        errorMessage.includes('API') ||
+        (error instanceof Error && error.name === 'OpenAIError')) {
       return NextResponse.json({ 
         error: 'AI analysis service is currently unavailable. Please try again later.' 
       }, { status: 503 });

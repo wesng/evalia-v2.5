@@ -1,0 +1,336 @@
+<testsuites id="" name="" tests="21" failures="7" skipped="14" errors="0" time="107.36211">
+<testsuite name="chat-input-race-conditions.spec.ts" timestamp="2025-06-20T18:24:05.690Z" hostname="chromium" tests="7" failures="5" skipped="2" time="281.386" errors="0">
+<testcase name="Chat Input Race Conditions - FIXED › should preserve user edits during document upload with corrected restoration logic" classname="chat-input-race-conditions.spec.ts" time="60.442">
+<failure message="chat-input-race-conditions.spec.ts:41:3 should preserve user edits during document upload with corrected restoration logic" type="FAILURE">
+<![CDATA[  [chromium] › chat-input-race-conditions.spec.ts:41:3 › Chat Input Race Conditions - FIXED › should preserve user edits during document upload with corrected restoration logic 
+
+    Test timeout of 60000ms exceeded while running "beforeEach" hook.
+
+      30 |
+      31 | test.describe('Chat Input Race Conditions - FIXED', () => {
+    > 32 |   test.beforeEach(async ({ page }) => {
+         |        ^
+      33 |     await page.goto('/chat');
+      34 |     await page.waitForLoadState('networkidle');
+      35 |     
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:32:8
+
+    Error: page.waitForLoadState: Test timeout of 60000ms exceeded.
+
+      32 |   test.beforeEach(async ({ page }) => {
+      33 |     await page.goto('/chat');
+    > 34 |     await page.waitForLoadState('networkidle');
+         |                ^
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+      37 |     await expect(page).toHaveURL(/\/chat$/);
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/error-context.md
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/test-failed-1.png]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/video.webm]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/error-context.md]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent all premature submissions with comprehensive state protection" classname="chat-input-race-conditions.spec.ts" time="26.521">
+<failure message="chat-input-race-conditions.spec.ts:75:3 should prevent all premature submissions with comprehensive state protection" type="FAILURE">
+<![CDATA[  [chromium] › chat-input-race-conditions.spec.ts:75:3 › Chat Input Race Conditions - FIXED › should prevent all premature submissions with comprehensive state protection 
+
+    Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+    Call log:
+      - navigating to "http://localhost:3000/chat", waiting until "load"
+
+
+      31 | test.describe('Chat Input Race Conditions - FIXED', () => {
+      32 |   test.beforeEach(async ({ page }) => {
+    > 33 |     await page.goto('/chat');
+         |                ^
+      34 |     await page.waitForLoadState('networkidle');
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain isolated input state during document operations" classname="chat-input-race-conditions.spec.ts" time="26.173">
+<failure message="chat-input-race-conditions.spec.ts:113:3 should maintain isolated input state during document operations" type="FAILURE">
+<![CDATA[  [chromium] › chat-input-race-conditions.spec.ts:113:3 › Chat Input Race Conditions - FIXED › should maintain isolated input state during document operations 
+
+    Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+    Call log:
+      - navigating to "http://localhost:3000/chat", waiting until "load"
+
+
+      31 | test.describe('Chat Input Race Conditions - FIXED', () => {
+      32 |   test.beforeEach(async ({ page }) => {
+    > 33 |     await page.goto('/chat');
+         |                ^
+      34 |     await page.waitForLoadState('networkidle');
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-87f8c--during-document-operations-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-87f8c--during-document-operations-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should transfer document messages without triggering useChat race conditions" classname="chat-input-race-conditions.spec.ts" time="26.638">
+<failure message="chat-input-race-conditions.spec.ts:144:3 should transfer document messages without triggering useChat race conditions" type="FAILURE">
+<![CDATA[  [chromium] › chat-input-race-conditions.spec.ts:144:3 › Chat Input Race Conditions - FIXED › should transfer document messages without triggering useChat race conditions 
+
+    Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+    Call log:
+      - navigating to "http://localhost:3000/chat", waiting until "load"
+
+
+      31 | test.describe('Chat Input Race Conditions - FIXED', () => {
+      32 |   test.beforeEach(async ({ page }) => {
+    > 33 |     await page.goto('/chat');
+         |                ^
+      34 |     await page.waitForLoadState('networkidle');
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-12183-ing-useChat-race-conditions-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-12183-ing-useChat-race-conditions-chromium/video.webm]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent XSS through malicious input during race conditions" classname="chat-input-race-conditions.spec.ts" time="57.933">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain sub-500ms response time during input state transitions" classname="chat-input-race-conditions.spec.ts" time="57.455">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should protect revenue-critical procurement demo workflow" classname="chat-input-race-conditions.spec.ts" time="26.224">
+<failure message="chat-input-race-conditions.spec.ts:238:3 should protect revenue-critical procurement demo workflow" type="FAILURE">
+<![CDATA[  [chromium] › chat-input-race-conditions.spec.ts:238:3 › Chat Input Race Conditions - FIXED › should protect revenue-critical procurement demo workflow 
+
+    Error: Timed out 10000ms waiting for expect(locator).toHaveURL(expected)
+
+    Locator: locator(':root')
+    Expected pattern: /\/chat$/
+    Received string:  "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+    Call log:
+      - Expect "toHaveURL" with timeout 10000ms
+      - waiting for locator(':root')
+        13 × locator resolved to <html lang="en" class="geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light">…</html>
+           - unexpected value "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+
+
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+    > 37 |     await expect(page).toHaveURL(/\/chat$/);
+         |                        ^
+      38 |   });
+      39 |
+      40 |   // ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/error-context.md
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/test-failed-1.png]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/video.webm]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/error-context.md]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="chat-input-race-conditions.spec.ts" timestamp="2025-06-20T18:24:05.690Z" hostname="firefox" tests="7" failures="2" skipped="5" time="46.582" errors="0">
+<testcase name="Chat Input Race Conditions - FIXED › should preserve user edits during document upload with corrected restoration logic" classname="chat-input-race-conditions.spec.ts" time="15.827">
+<failure message="chat-input-race-conditions.spec.ts:41:3 should preserve user edits during document upload with corrected restoration logic" type="FAILURE">
+<![CDATA[  [firefox] › chat-input-race-conditions.spec.ts:41:3 › Chat Input Race Conditions - FIXED › should preserve user edits during document upload with corrected restoration logic 
+
+    Error: Timed out 10000ms waiting for expect(locator).toHaveURL(expected)
+
+    Locator: locator(':root')
+    Expected pattern: /\/chat$/
+    Received string:  "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+    Call log:
+      - Expect "toHaveURL" with timeout 10000ms
+      - waiting for locator(':root')
+        14 × locator resolved to <html lang="en" class="geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light">…</html>
+           - unexpected value "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+
+
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+    > 37 |     await expect(page).toHaveURL(/\/chat$/);
+         |                        ^
+      38 |   });
+      39 |
+      40 |   // ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/error-context.md
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/test-failed-1.png]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/video.webm]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/error-context.md]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent all premature submissions with comprehensive state protection" classname="chat-input-race-conditions.spec.ts" time="14.014">
+<failure message="chat-input-race-conditions.spec.ts:75:3 should prevent all premature submissions with comprehensive state protection" type="FAILURE">
+<![CDATA[  [firefox] › chat-input-race-conditions.spec.ts:75:3 › Chat Input Race Conditions - FIXED › should prevent all premature submissions with comprehensive state protection 
+
+    Error: Timed out 10000ms waiting for expect(locator).toHaveURL(expected)
+
+    Locator: locator(':root')
+    Expected pattern: /\/chat$/
+    Received string:  "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+    Call log:
+      - Expect "toHaveURL" with timeout 10000ms
+      - waiting for locator(':root')
+        14 × locator resolved to <html lang="en" class="geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light">…</html>
+           - unexpected value "http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat"
+
+
+      35 |     
+      36 |     // Enhanced security check for enterprise compliance (SOC2 CC8.1)
+    > 37 |     await expect(page).toHaveURL(/\/chat$/);
+         |                        ^
+      38 |   });
+      39 |
+      40 |   // ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation
+        at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/error-context.md
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/test-failed-1.png]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/video.webm]]
+
+[[ATTACHMENT|artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/error-context.md]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain isolated input state during document operations" classname="chat-input-race-conditions.spec.ts" time="10.451">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should transfer document messages without triggering useChat race conditions" classname="chat-input-race-conditions.spec.ts" time="6.29">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent XSS through malicious input during race conditions" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain sub-500ms response time during input state transitions" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should protect revenue-critical procurement demo workflow" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="chat-input-race-conditions.spec.ts" timestamp="2025-06-20T18:24:05.690Z" hostname="webkit" tests="7" failures="0" skipped="7" time="0" errors="0">
+<testcase name="Chat Input Race Conditions - FIXED › should preserve user edits during document upload with corrected restoration logic" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent all premature submissions with comprehensive state protection" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain isolated input state during document operations" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should transfer document messages without triggering useChat race conditions" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should prevent XSS through malicious input during race conditions" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should maintain sub-500ms response time during input state transitions" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Chat Input Race Conditions - FIXED › should protect revenue-critical procurement demo workflow" classname="chat-input-race-conditions.spec.ts" time="0">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

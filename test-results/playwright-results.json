@@ -1,0 +1,1123 @@
+{
+  "config": {
+    "configFile": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/playwright.config.ts",
+    "rootDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "test-results/playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/playwright-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "test-results/playwright-junit.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+        "testIgnore": [
+          "**/__tests__/**/*",
+          "**/node_modules/**",
+          "**/apps/**/vitest*.config.ts",
+          "**/*.unit.test.*",
+          "**/*.integration.test.*"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+        "testIgnore": [
+          "**/__tests__/**/*",
+          "**/node_modules/**",
+          "**/apps/**/vitest*.config.ts",
+          "**/*.unit.test.*",
+          "**/*.integration.test.*"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e",
+        "testIgnore": [
+          "**/__tests__/**/*",
+          "**/node_modules/**",
+          "**/apps/**/vitest*.config.ts",
+          "**/*.unit.test.*",
+          "**/*.integration.test.*"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.53.0",
+    "workers": 4,
+    "webServer": {
+      "command": "cd apps/app && npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "timeout": 120000,
+      "cwd": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5"
+    }
+  },
+  "suites": [
+    {
+      "title": "chat-input-race-conditions.spec.ts",
+      "file": "chat-input-race-conditions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Chat Input Race Conditions - FIXED",
+          "file": "chat-input-race-conditions.spec.ts",
+          "line": 31,
+          "column": 6,
+          "specs": [
+            {
+              "title": "should preserve user edits during document upload with corrected restoration logic",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 60442,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 60000ms exceeded while running \"beforeEach\" hook.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 60000ms exceeded while running \"beforeEach\" hook.\u001b[39m\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:32:8",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 8,
+                          "line": 32
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 30 |\u001b[39m\n \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m    |\u001b[39m        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 8,
+                            "line": 32
+                          },
+                          "message": "\u001b[31mTest timeout of 60000ms exceeded while running \"beforeEach\" hook.\u001b[39m\n\n\u001b[0m \u001b[90m 30 |\u001b[39m\n \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m    |\u001b[39m        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:32:8\u001b[22m"
+                        },
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 34
+                          },
+                          "message": "Error: page.waitForLoadState: Test timeout of 60000ms exceeded.\n\n\u001b[0m \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n \u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:06.106Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 8,
+                        "line": 32
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-04e0d9180f2f085b2bc4",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "should prevent all premature submissions with comprehensive state protection",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 26521,
+                      "error": {
+                        "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n",
+                        "stack": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 16,
+                          "line": 33
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 33
+                          },
+                          "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:06.103Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-chromium/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 16,
+                        "line": 33
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-0041cf380b99c89c11ac",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 75,
+              "column": 3
+            },
+            {
+              "title": "should maintain isolated input state during document operations",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 26173,
+                      "error": {
+                        "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n",
+                        "stack": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 16,
+                          "line": 33
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 33
+                          },
+                          "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:06.125Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-87f8c--during-document-operations-chromium/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 16,
+                        "line": 33
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-9adfef6ba86146700146",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "should transfer document messages without triggering useChat race conditions",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "failed",
+                      "duration": 26638,
+                      "error": {
+                        "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n",
+                        "stack": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 16,
+                          "line": 33
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 33
+                          },
+                          "message": "Error: page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/chat\", waiting until \"load\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 31 |\u001b[39m test\u001b[33m.\u001b[39mdescribe(\u001b[32m'Chat Input Race Conditions - FIXED'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:33:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:06.111Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-12183-ing-useChat-race-conditions-chromium/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 16,
+                        "line": 33
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-f1080cccc209a7496490",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "should prevent XSS through malicious input during race conditions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 2,
+                      "status": "interrupted",
+                      "duration": 57933,
+                      "error": {
+                        "message": "Error: page.waitForLoadState: Test ended.",
+                        "stack": "Error: page.waitForLoadState: Test ended.\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 16,
+                          "line": 34
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n \u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 34
+                          },
+                          "message": "Error: page.waitForLoadState: Test ended.\n\n\u001b[0m \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n \u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:36.181Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-d64dc-nput-during-race-conditions-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-d64dc-nput-during-race-conditions-chromium/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 16,
+                        "line": 34
+                      }
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-b8cc9926ed6b3c55b4a9",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 175,
+              "column": 3
+            },
+            {
+              "title": "should maintain sub-500ms response time during input state transitions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 1,
+                      "status": "interrupted",
+                      "duration": 57455,
+                      "error": {
+                        "message": "Error: page.waitForLoadState: Test ended.",
+                        "stack": "Error: page.waitForLoadState: Test ended.\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 16,
+                          "line": 34
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n \u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 16,
+                            "line": 34
+                          },
+                          "message": "Error: page.waitForLoadState: Test ended.\n\n\u001b[0m \u001b[90m 32 |\u001b[39m   test\u001b[33m.\u001b[39mbeforeEach(\u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 33 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/chat'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 34 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForLoadState(\u001b[32m'networkidle'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n \u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:34:16\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:36.411Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-138eb-ing-input-state-transitions-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-138eb-ing-input-state-transitions-chromium/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 16,
+                        "line": 34
+                      }
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-32799fcf9377ccd7e093",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "should protect revenue-critical procurement demo workflow",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 3,
+                      "status": "failed",
+                      "duration": 26224,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    13 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    13 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 24,
+                          "line": 37
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 24,
+                            "line": 37
+                          },
+                          "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    13 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:24:36.804Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-6ff00-l-procurement-demo-workflow-chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 24,
+                        "line": 37
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-8a5ebb51351f8a042aeb",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 238,
+              "column": 3
+            },
+            {
+              "title": "should preserve user edits during document upload with corrected restoration logic",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 3,
+                      "status": "failed",
+                      "duration": 15827,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 24,
+                          "line": 37
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 24,
+                            "line": 37
+                          },
+                          "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:25:04.151Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-dcfab-corrected-restoration-logic-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 24,
+                        "line": 37
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-c91a9a5f986046dfae45",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "should prevent all premature submissions with comprehensive state protection",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 14014,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 24,
+                          "line": 37
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 24,
+                            "line": 37
+                          },
+                          "message": "Error: \u001b[31mTimed out 10000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    14 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:25:11.258Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-e0b17-prehensive-state-protection-firefox/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 24,
+                        "line": 37
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-f3655f6dbf348563f8d7",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 75,
+              "column": 3
+            },
+            {
+              "title": "should maintain isolated input state during document operations",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 3,
+                      "status": "interrupted",
+                      "duration": 10451,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    10 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    10 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 24,
+                          "line": 37
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 24,
+                            "line": 37
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    10 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:25:23.128Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-87f8c--during-document-operations-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-87f8c--during-document-operations-firefox/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 24,
+                        "line": 37
+                      }
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-1b9077762eca2cc4b0b4",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "should transfer document messages without triggering useChat race conditions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "interrupted",
+                      "duration": 6290,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    5 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m      - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    5 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m      - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24",
+                        "location": {
+                          "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                          "column": 24,
+                          "line": 37
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                            "column": 24,
+                            "line": 37
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: locator(':root')\nExpected pattern: \u001b[32m/\\/chat$/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[39m\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator(':root')\u001b[22m\n\u001b[2m    5 × locator resolved to <html lang=\"en\" class=\"geistsans_81192321-module__keQz_a__variable geistmono_8e2790ea-module__fuNg9a__variable touch-manipulation font-sans antialiased light\">…</html>\u001b[22m\n\u001b[2m      - unexpected value \"http://localhost:3000/sign-in?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Fchat\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 35 |\u001b[39m     \n \u001b[90m 36 |\u001b[39m     \u001b[90m// Enhanced security check for enterprise compliance (SOC2 CC8.1)\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 37 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/chat$/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 38 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m\n \u001b[90m 40 |\u001b[39m   \u001b[90m// ✅ ARCHITECTURAL FIX VERIFICATION: Input restoration preservation\u001b[39m\u001b[0m\n\u001b[2m    at /Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts:37:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2025-06-20T18:25:26.806Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-12183-ing-useChat-race-conditions-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/test-results/artifacts/chat-input-race-conditions-12183-ing-useChat-race-conditions-firefox/video.webm"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/khanhngxn/Desktop/evalia/evalia-v2.5/e2e/chat-input-race-conditions.spec.ts",
+                        "column": 24,
+                        "line": 37
+                      }
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-2d1246fc12aeba135f87",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "should prevent XSS through malicious input during race conditions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-35cd23bd1967393694e1",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 175,
+              "column": 3
+            },
+            {
+              "title": "should maintain sub-500ms response time during input state transitions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-fb7b0dc43bfb01fdad40",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "should protect revenue-critical procurement demo workflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-ef0862a926066611acfa",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 238,
+              "column": 3
+            },
+            {
+              "title": "should preserve user edits during document upload with corrected restoration logic",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-b16bc4a0118f441f54f1",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "should prevent all premature submissions with comprehensive state protection",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-b5aab7594e6797e58e1a",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 75,
+              "column": 3
+            },
+            {
+              "title": "should maintain isolated input state during document operations",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-904511b86273f651bfe4",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "should transfer document messages without triggering useChat race conditions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-19c337d849e75cc7ee83",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "should prevent XSS through malicious input during race conditions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-f85155676ec6a2cd8305",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 175,
+              "column": 3
+            },
+            {
+              "title": "should maintain sub-500ms response time during input state transitions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-5d06fbe2a13ae7e4ccba",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "should protect revenue-critical procurement demo workflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4cc257ad8f0f450ef2d7-d50f95fa969288f8f6f7",
+              "file": "chat-input-race-conditions.spec.ts",
+              "line": 238,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2025-06-20T18:23:47.648Z",
+    "duration": 107362.11,
+    "expected": 0,
+    "skipped": 14,
+    "unexpected": 7,
+    "flaky": 0
+  }
+}
