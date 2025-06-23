@@ -5,25 +5,7 @@ This document tracks conscious technical and architectural trade-offs made for t
 ---
 ## 🚨 OUTSTANDING CRITICAL DEBTS
 
-### ✅ 1. Trust-Scan Feature Authentication Bypass [RESOLVED]
-**Severity:** 🔴 **Critical** - Security vulnerability **[FIXED]**
-
-- **What:** The Trust-Scan feature (`/trust-upload`, `/trust-report/[id]`) and chat feature (`/chat`) were intentionally placed in top-level route directories instead of within the main `/(authenticated)` route group in the `apps/app` codebase.
-- **Why It Was Done:** To bypass a runtime `PrismaNeon` database initialization error during rapid prototyping phase.
-- **Resolution Completed:** ✅ **2025-01-14**
-  1. ✅ Verified DATABASE_URL environment configuration is properly set up
-  2. ✅ Moved `/trust-upload` → `/(authenticated)/trust-upload` 
-  3. ✅ Moved `/trust-report/[id]` → `/(authenticated)/trust-report/[id]`
-  4. ✅ Moved `/chat` → `/(authenticated)/chat`  
-  5. ✅ All routes now properly protected by authentication middleware
-  6. ✅ Created redirect pages for old routes directing users to sign in
-  7. ✅ Verified end-to-end with Playwright browser testing
-- **Impact:** 🔒 All critical features now require user authentication. Security vulnerability eliminated.
-- **Status:** **COMPLETED** - Authentication bypass resolved, features secured.
-
----
-
-### 3. AI Service Reliability Issues
+### 1. AI Service Reliability Issues
 **Severity:** 🟠 **High** - Production stability risk
 
 - **What:** AI service has multiple reliability issues
@@ -45,7 +27,22 @@ This document tracks conscious technical and architectural trade-offs made for t
 
 ## 🟡 MEDIUM-PRIORITY DEBTS
 
-### 4. PDF Content Validation Too Restrictive
+### 2. Build System Type Checking Issues
+**Severity:** 🟡 **Medium** - Development workflow
+
+- **What:** TypeScript build failing on unrelated components
+- **Current Problems:**
+  - trust-report/[reportId]/page.tsx has Next.js 15 async params type error
+  - Build fails preventing proper validation of changes
+  - Development workflow interrupted by unrelated type issues
+- **Immediate Impact:** Cannot verify production builds, slows development
+- **Resolution Path:**
+  1. Fix Next.js 15 async params compatibility
+  2. Isolate type checking to modified components
+  3. Add pre-commit hooks for type validation
+- **Revisit Milestone:** Next development sprint
+
+### 3. PDF Content Validation Too Restrictive
 **Severity:** 🟡 **Medium** - User experience issue
 
 - **What:** Current 50-character minimum threshold for PDF text extraction may reject valid short documents
@@ -58,7 +55,7 @@ This document tracks conscious technical and architectural trade-offs made for t
 - **Affected Files:** `packages/ai/lib/pdf-parser.ts` (line 109)
 - **Revisit Milestone:** User feedback iteration
 
-### 5. No OCR Support for Scanned Documents
+### 4. No OCR Support for Scanned Documents
 **Severity:** 🟡 **Medium** - Feature limitation
 
 - **What:** System cannot process scanned documents (image-based PDFs)
@@ -70,7 +67,7 @@ This document tracks conscious technical and architectural trade-offs made for t
   3. Implement hybrid text + image processing pipeline
 - **Revisit Milestone:** Feature enhancement phase
 
-### 6. Monorepo Architecture Inconsistencies
+### 5. Monorepo Architecture Inconsistencies
 **Severity:** 🟡 **Medium** - Maintenance burden
 
 - **What:** Package boundaries not consistently respected
@@ -86,7 +83,7 @@ This document tracks conscious technical and architectural trade-offs made for t
   4. Add linting rules for architecture compliance
 - **Revisit Milestone:** Code quality sprint
 
-### 7. Development vs Production Parity
+### 6. Development vs Production Parity
 **Severity:** 🟡 **Medium** - Deployment risk
 
 - **What:** Different behavior between development and production environments
@@ -124,5 +121,5 @@ When adding new technical debt:
 
 ---
 
-*Last Updated: 2025-06-14*  
-*Next Review Due: 2025-06-21*
+*Last Updated: 2025-06-23*  
+*Next Review Due: 2025-06-30*

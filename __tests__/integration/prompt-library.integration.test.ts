@@ -80,13 +80,13 @@ vi.mock('../../apps/app/app/api/config', () => ({
 
 describe('Prompt Library API Integration Tests', () => {
   const mockUser = {
-    id: 'user-123',
+    id: 'test-user-123',
     email: 'test@company.com',
     name: 'Test User',
-    organizationId: 'org-456',
+    organizationId: 'test-org-456',
   };
 
-  const mockOrgId = 'org-456';
+  const mockOrgId = 'test-org-456';
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -108,6 +108,18 @@ describe('Prompt Library API Integration Tests', () => {
     // Default successful audit logging
     mockDatabase.userActivityLog.create.mockResolvedValue({
       id: 'audit-log-123',
+      createdAt: new Date(),
+    });
+    
+    // Add missing async operation mocks to prevent 500 errors
+    mockDatabase.promptLibrary.update.mockResolvedValue({
+      id: 'prompt-detail-123',
+      usageCount: 16,
+      lastUsedAt: new Date(),
+    });
+    
+    mockDatabase.promptUsageLog.create.mockResolvedValue({
+      id: 'usage-log-123',
       createdAt: new Date(),
     });
   });
@@ -194,8 +206,7 @@ describe('Prompt Library API Integration Tests', () => {
     });
 
     test('enforces authentication requirement', async () => {
-      mockCurrentUser.mockResolvedValue(null);
-      mockAuth.mockResolvedValue({ orgId: null });
+      vi.mocked(mockCurrentUser).mockResolvedValue(null);
 
       const { GET } = await import('../../apps/app/app/api/prompt-library/route');
       const request = createNextRequest({ method: 'GET' });
@@ -204,8 +215,8 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(401);
-      expect(responseData.error).toBe('Authentication required');
-      expect(responseData.code).toBe('AUTH_REQUIRED');
+      expect(responseData.error.message).toBe('Authentication required');
+      expect(responseData.error.type).toBe('authentication_error');
     });
 
     test('handles rate limiting properly', async () => {
@@ -222,8 +233,8 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(429);
-      expect(responseData.error).toContain('Rate limit exceeded');
-      expect(responseData.type).toBe('rate_limit_exceeded');
+      expect(responseData.error.message).toContain('Rate limit exceeded');
+      expect(responseData.error.type).toBe('rate_limit_error');
       expect(response.headers.get('X-RateLimit-Remaining')).toBe('0');
     });
 
@@ -282,8 +293,8 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(400);
-      expect(responseData.error).toBe('Invalid query parameters');
-      expect(responseData.details).toBeDefined();
+      expect(responseData.error.type).toBe('validation_error');
+      expect(responseData.error.message).toContain('Invalid enum value');
     });
   });
 
@@ -364,8 +375,9 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(400);
-      expect(responseData.error).toContain('inappropriate material');
-      expect(responseData.code).toBe('CONTENT_VIOLATION');
+      expect(responseData.error.message).toContain('inappropriate material');
+      expect(responseData.error.code).toBe('CONTENT_VIOLATION');
+      expect(responseData.error.type).toBe('validation_error');
       
       // Verify audit logging for blocked content
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
@@ -395,17 +407,16 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(400);
-      expect(responseData.error).toBe('Invalid input data');
-      expect(responseData.details).toBeDefined();
-      expect(Array.isArray(responseData.details)).toBe(true);
+      expect(responseData.error.type).toBe('validation_error');
+      expect(responseData.error.message).toContain('String must contain at least');
     });
 
     test('prevents creation of EVALIA prompts via API', async () => {
       const evaliaPromptData = {
-        title: 'Test Evalia Prompt',
-        content: 'This should not be allowed to be created with EVALIA scope.',
+        title: 'Evalia Template',
+        content: 'This is an attempt to create an Evalia prompt via API',
         category: 'GENERAL',
-        scope: 'EVALIA', // Should not be allowed
+        scope: 'EVALIA', // Should be rejected
       };
 
       const { POST } = await import('../../apps/app/app/api/prompt-library/route');
@@ -418,8 +429,8 @@ describe('Prompt Library API Integration Tests', () => {
       const responseData = await response.json();
 
       expect(response.status).toBe(400);
-      expect(responseData.error).toBe('Invalid input data');
-      expect(responseData.details).toBeDefined();
+      expect(responseData.error.type).toBe('validation_error');
+      expect(responseData.error.message).toContain('Invalid enum value');
     });
   });
 
@@ -450,7 +461,7 @@ describe('Prompt Library API Integration Tests', () => {
         url: 'http://localhost:3000/api/prompt-library/prompt-detail-123',
       });
 
-      const response = await GET(request, { params: { id: 'prompt-detail-123' } });
+      const response = await GET(request, { params: Promise.resolve({ id: 'prompt-detail-123' }) });
       const responseData = await response.json();
 
       expect(response.status).toBe(200);

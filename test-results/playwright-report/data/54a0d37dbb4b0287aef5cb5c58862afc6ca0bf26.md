@@ -1,0 +1,45 @@
+# Page snapshot
+
+```yaml
+- text: Acme Inc
+- button "Toggle theme":
+  - img
+  - img
+  - text: Toggle theme
+- blockquote:
+  - paragraph: “This library has saved me countless hours of work and helped me deliver stunning designs to my clients faster than ever before.”
+  - contentinfo: Sofia Davis
+- heading "Welcome back" [level=1]
+- paragraph: Enter your details to sign in.
+- heading "Sign in to My Application" [level=1]
+- paragraph: Welcome back! Please sign in to continue
+- button "Sign in with Google Continue with Google":
+  - img "Sign in with Google"
+  - text: Continue with Google
+- paragraph: or
+- text: Email address
+- textbox "Email address"
+- text: Password
+- textbox "Password"
+- button "Show password":
+  - img
+- button "Continue":
+  - text: Continue
+  - img
+- text: Don’t have an account?
+- link "Sign up":
+  - /url: http://localhost:3000/sign-up#/?redirect_url=http%3A%2F%2Flocalhost%3A3000%2Ftrust-upload
+- paragraph: Secured by
+- link "Clerk logo":
+  - /url: https://go.clerk.com/components
+  - img
+- link "Help":
+  - /url: http://localhost:3004
+- link "Privacy":
+  - /url: http://localhost:3001/legal/privacy
+- link "Terms":
+  - /url: http://localhost:3001/legal/terms
+- paragraph: Development mode
+- region "Notifications alt+T"
+- alert
+```

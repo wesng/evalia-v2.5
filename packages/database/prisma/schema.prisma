@@ -198,6 +198,38 @@ model ChatMessage {
   @@map("chat_messages")
 }
 
+// Document cache for parsed content to eliminate re-processing
+model DocumentCache {
+  id             String @id @default(cuid())
+  documentId     String @unique
+  organizationId String
+
+  // Document metadata
+  fileName       String
+  documentUrl    String // Original storage URL
+  
+  // Parsed content cache
+  parsedText     String @db.Text
+  pages          Int
+  characters     Int
+  
+  // Processing metadata
+  parseSource    String // "extracted", "fallback", etc.
+  parseTimestamp DateTime @default(now())
+  
+  // Cache management
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  accessCount    Int      @default(0) // Analytics for cache hit tracking
+  lastAccessedAt DateTime @default(now())
+
+  // Performance indexes for efficient cache lookups
+  @@index([organizationId, documentId]) // Primary lookup pattern
+  @@index([organizationId, lastAccessedAt(sort: Desc)]) // Cache cleanup queries
+  @@index([organizationId, createdAt(sort: Desc)]) // Recent documents
+  @@map("document_cache")
+}
+
 // User activity audit for SOC2 compliance
 model UserActivityLog {
   id             String @id @default(cuid())

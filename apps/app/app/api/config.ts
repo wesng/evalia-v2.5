@@ -4,7 +4,12 @@
  */
 export const apiConfig = {
   /** Enable rate limiting in production environments */
-  enableRateLimiting: process.env.NODE_ENV === 'production' || process.env.ENABLE_RATE_LIMITING === 'true',
+  enableRateLimiting: process.env.NODE_ENV === 'production' 
+    || process.env.ENABLE_RATE_LIMITING === 'true',
+    // EMERGENCY: Disabled in test - causing Redis connection failures
+  
+  /** Enable authentication on revenue APIs (can be disabled for development) */
+  enforceAuthentication: process.env.NODE_ENV === 'production' || process.env.ENFORCE_API_AUTH === 'true',
   
   /** API timeout configurations */
   timeouts: {
@@ -29,6 +34,13 @@ export const apiConfig = {
     aiChat: true,
     documentAnalysis: true,
     collaboration: true,
+  },
+  
+  /** Security and audit logging */
+  security: {
+    logSecurityEvents: true,
+    auditTrail: process.env.NODE_ENV === 'production' || process.env.ENABLE_AUDIT_TRAIL === 'true',
+    correlationHeaders: true,
   },
   
   /** Environment detection utilities */

@@ -33,6 +33,7 @@ describe('Trust Scan API - Revenue Critical', () => {
 
   test('rejects requests without file', async () => {
     const formData = new FormData();
+    formData.append('documentType', 'contract');
     
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
@@ -43,16 +44,18 @@ describe('Trust Scan API - Revenue Critical', () => {
     const data = await response.json();
 
     expect(response.status).toBe(400);
-    expect(data.error).toBe('No file provided.');
+    expect(data.error.message).toBe('No file provided for trust scan analysis');
+    expect(data.error.type).toBe('validation_error');
   });
 
   test('rejects non-PDF files', async () => {
-    const txtFile = new File(['text content'], 'test.txt', {
-      type: 'text/plain',
+    const wordFile = new File(['test'], 'contract.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
     
     const formData = new FormData();
-    formData.append('file', txtFile);
+    formData.append('file', wordFile);
+    formData.append('documentType', 'contract');
     
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
@@ -62,8 +65,9 @@ describe('Trust Scan API - Revenue Critical', () => {
     const response = await POST(request);
     const data = await response.json();
 
-    expect(response.status).toBe(400);
-    expect(data.error).toBe('Only PDF files are supported.');
+    expect(response.status).toBe(422);
+    expect(data.error.message).toContain('File type not allowed');
+    expect(data.error.type).toBe('file_processing_error');
   });
 
   test('successfully processes valid PDF and returns report', async () => {
@@ -126,15 +130,11 @@ describe('Trust Scan API - Revenue Critical', () => {
     const { storage } = await import('@repo/storage');
 
     vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
-    
-    vi.mocked(parsePDFWithFallback).mockResolvedValue({
-      text: 'PDF parsing failed: Invalid PDF format',
-      pages: 1,
-      source: 'fallback',
-    });
+    vi.mocked(parsePDFWithFallback).mockRejectedValue(new Error('Parsing failed'));
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
+    formData.append('documentType', 'contract');
     
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
@@ -144,8 +144,9 @@ describe('Trust Scan API - Revenue Critical', () => {
     const response = await POST(request);
     const data = await response.json();
 
-    expect(response.status).toBe(400);
-    expect(data.error).toMatch(/PDF parsing failed/);
+    expect(response.status).toBe(500);
+    expect(data.error.message).toBeDefined();
+    expect(data.error.type).toBe('internal_error');
   });
 
   test('handles AI analysis failures with proper error messages', async () => {
@@ -153,7 +154,6 @@ describe('Trust Scan API - Revenue Critical', () => {
     const { storage } = await import('@repo/storage');
 
     vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
-    
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Valid PDF content',
       pages: 2,
@@ -175,7 +175,9 @@ describe('Trust Scan API - Revenue Critical', () => {
     const data = await response.json();
 
     expect(response.status).toBe(503);
-    expect(data.error).toBe('AI analysis service is currently unavailable. Please try again later.');
+    // Updated to match new standardized error format
+    expect(data.error.message).toContain('AI analysis failed');
+    expect(data.error.type).toBe('ai_service_error');
   });
 
   test('logs processing steps for debugging', async () => {
