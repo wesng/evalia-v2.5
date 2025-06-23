@@ -52,6 +52,7 @@ function createVercelBlobProvider(): StorageProvider {
 
       const blob = await put(pathname, file, {
         access: 'public',
+        addRandomSuffix: true, // Automatically add unique suffix to prevent conflicts
       });
 
       return { url: blob.url };

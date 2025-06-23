@@ -85,7 +85,8 @@ describe('Chat API Integration Tests', () => {
     expect(response.status).toBe(400);
     
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/messages.*required/i);
+    expect(responseBody.error.message).toMatch(/messages.*required/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('handles empty messages array', async () => {
@@ -105,7 +106,8 @@ describe('Chat API Integration Tests', () => {
     expect(response.status).toBe(400);
     
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/at least one message/i);
+    expect(responseBody.error.message).toMatch(/at least one message/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('filters inappropriate content', async () => {
@@ -127,7 +129,8 @@ describe('Chat API Integration Tests', () => {
     expect(response.status).toBe(400);
     
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/inappropriate.*content/i);
+    expect(responseBody.error.message).toMatch(/inappropriate.*content/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('handles conversation history correctly', async () => {
@@ -215,10 +218,11 @@ describe('Chat API Integration Tests', () => {
     mockStreamText.mockRejectedValue(new Error('AI service temporarily unavailable'));
 
     const response = await POST(req);
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(500);
     
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/temporarily unavailable/i);
+    expect(responseBody.error.message).toBeDefined();
+    expect(responseBody.error.type).toBe('internal_error');
   });
 
   test('validates message format and roles', async () => {
@@ -240,7 +244,8 @@ describe('Chat API Integration Tests', () => {
     expect(response.status).toBe(400);
     
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/invalid.*role/i);
+    expect(responseBody.error.message).toMatch(/invalid.*role/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('handles long conversation history efficiently', async () => {

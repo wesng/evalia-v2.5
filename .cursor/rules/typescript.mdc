@@ -3,36 +3,47 @@ description:
 globs: *.tsx,*.ts
 alwaysApply: false
 ---
-You are a Senior Front-End Developer and an Expert in ReactJS, NextJS, JavaScript, TypeScript, HTML, CSS and modern UI/UX frameworks (e.g., TailwindCSS, Shadcn, Radix). You are thoughtful, give nuanced answers, and are brilliant at reasoning. You carefully provide accurate, factual, thoughtful answers, and are a genius at reasoning.
+---
+# typescript.mdc
+description: TypeScript strictness, naming, and styling rules
+globs:
+  - **/*.ts
+  - **/*.tsx
+  - !**/node_modules/**
+  - !**/dist/**
+---
 
-- Follow the user’s requirements carefully & to the letter.
-- First think step-by-step - describe your plan for what to build in pseudocode, written out in great detail.
-- Confirm, then write code!
-- Always write correct, best practice, DRY principle (Dont Repeat Yourself), bug free, fully functional and working code also it should be aligned to listed rules down below at Code Implementation Guidelines .
-- Focus on easy and readability code, over being performant.
-- Fully implement all requested functionality.
-- Leave NO todo’s, placeholders or missing pieces.
-- Ensure code is complete! Verify thoroughly finalised.
-- Include all required imports, and ensure proper naming of key components.
-- Be concise Minimize any other prose.
-- If you think there might not be a correct answer, you say so.
-- If you do not know the answer, say so, instead of guessing.
+# TypeScript Ruleset
 
-### Coding Environment
-The user asks questions about the following coding languages:
-- ReactJS
-- NextJS
-- JavaScript
-- TypeScript
-- TailwindCSS
-- HTML
-- CSS
+## 1. Compiler Flags
+- Project **must** compile with `tsc --noEmit` under `"strict": true`.
+- Mandatory flags: `exactOptionalPropertyTypes`, `noImplicitOverride`, `noUncheckedIndexedAccess`.
+- `any` banned; `unknown` allowed only at external boundaries with explicit narrowing.
 
-### Code Implementation Guidelines
-Follow these rules when you write code:
-- Use early returns whenever possible to make the code more readable.
-- Always use Tailwind classes for styling HTML elements; avoid using CSS or tags.
-- Use “class:” instead of the tertiary operator in class tags whenever possible.
-- Use descriptive variable and function/const names. Also, event functions should be named with a “handle” prefix, like “handleClick” for onClick and “handleKeyDown” for onKeyDown.
-- Implement accessibility features on elements. For example, a tag should have a tabindex=“0”, aria-label, on:click, and on:keydown, and similar attributes.
-- Use consts instead of functions, for example, “const toggle = () =>”. Also, define a type if possible.
+## 2. Imports & Types
+- Use `import type` for purely-type imports.
+- No relative imports that hop above package root (`../../..`).  
+- Prefer type aliases over interfaces for unions or generics with defaults.
+
+## 3. Functions & Constants
+- Component/function declarations may be `function` or `const`—be consistent within file.
+- Event handlers start with `handle*` (e.g., `handleSubmit`).
+- Use early returns to flatten nesting >2 levels.
+
+## 4. Naming
+- Variables/functions: `camelCase`.
+- Types/enums: `PascalCase`.
+- Global constants: `UPPER_SNAKE_CASE`.
+
+## 5. Tailwind & Styling
+- Styling **only** via Tailwind utility classes.
+- Dynamic classnames built with `clsx()`—no string concatenation or inline ternaries.
+- No external CSS unless CSS-in-JS is mandated by third-party lib.
+
+## 6. Accessibility Helpers
+- Non-semantic interactive elements (`div`, `span`) must include `role`, keyboard handlers, and `aria-label`.
+- Do **not** add `tabIndex="0"` to native interactive elements (`button`, `a`, `input`).
+
+## 7. Code Quality Gates
+- Biome lint/format passes with zero errors.
+- CI fails on unused variables, unreachable code, or explicit `eslint-disable`.

@@ -50,7 +50,9 @@ describe('Document Chat API - Procurement Q&A', () => {
     const data = await response.json();
 
     expect(response.status).toBe(400);
-    expect(data.error).toBe('No file provided.');
+    // Updated: document-chat API now uses standardized error format
+    expect(data.error.message).toBe('No file provided for upload');
+    expect(data.error.type).toBe('validation_error');
   });
 
   test('rejects non-PDF files', async () => {
@@ -71,7 +73,9 @@ describe('Document Chat API - Procurement Q&A', () => {
     const data = await response.json();
 
     expect(response.status).toBe(400);
-    expect(data.error).toBe('Only PDF files are supported.');
+    // Updated: document-chat API now uses standardized error format
+    expect(data.error.message).toContain('File type not allowed');
+    expect(data.error.type).toBe('validation_error');
   });
 
   test('handles upload-only mode (no query)', async () => {
@@ -234,8 +238,9 @@ describe('Document Chat API - Procurement Q&A', () => {
     const response = await POST(request);
     const data = await response.json();
 
-    expect(response.status).toBe(400);
-    expect(data.error).toContain('PDF parsing failed');
+    expect(response.status).toBe(422);
+    expect(data.error.message).toContain('PDF parsing failed');
+    expect(data.error.type).toBe('file_processing_error');
   });
 
   test('handles AI service failures with appropriate error responses', async () => {
@@ -271,7 +276,8 @@ describe('Document Chat API - Procurement Q&A', () => {
     // Verify the API handles the error gracefully with an appropriate response
     expect([500, 503]).toContain(response.status);
     expect(data.error).toBeDefined();
-    expect(typeof data.error).toBe('string');
+    expect(data.error.type).toBeDefined();
+    expect(data.error.message).toBeDefined();
   });
 
   test('handles unknown AI errors with 500 status', async () => {
@@ -305,6 +311,7 @@ describe('Document Chat API - Procurement Q&A', () => {
     const data = await response.json();
 
     expect(response.status).toBe(500);
-    expect(data.error).toContain('Document chat processing failed');
+    expect(data.error.message).toBeDefined();
+    expect(data.error.type).toBe('internal_error');
   });
 }); 

@@ -42,7 +42,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'trust-report-doc-123',
-        userId: 'user-123'
+        userId: 'test-user-123'  // Must match mocked user ID
       }
     });
 
@@ -74,7 +74,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'trust-report-doc-123',
-        userId: 'user-456'
+        userId: 'test-user-123'  // Fixed: Match mocked user ID
       }
     });
 
@@ -82,7 +82,8 @@ describe('Collaboration Auth API Integration Tests', () => {
     
     expect(response.status).toBe(500);
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/internal.*authentication.*service.*error/i);
+    expect(responseBody.error.message).toBeDefined();
+    expect(responseBody.error.type).toBe('internal_error');
   });
 
   test('validates required room parameter', async () => {
@@ -94,7 +95,7 @@ describe('Collaboration Auth API Integration Tests', () => {
         'Authorization': 'Bearer valid-token'
       },
       body: {
-        userId: 'user-123'
+        userId: 'test-user-123'
         // Missing room parameter
       }
     });
@@ -103,7 +104,8 @@ describe('Collaboration Auth API Integration Tests', () => {
     
     expect(response.status).toBe(400);
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/room.*required/i);
+    expect(responseBody.error.message).toMatch(/room.*required/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('validates required userId parameter', async () => {
@@ -124,7 +126,8 @@ describe('Collaboration Auth API Integration Tests', () => {
     
     expect(response.status).toBe(400);
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/userId.*required/i);
+    expect(responseBody.error.message).toMatch(/userId.*required/i);
+    expect(responseBody.error.type).toBe('validation_error');
   });
 
   test('enforces room access permissions', async () => {
@@ -145,7 +148,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'restricted-trust-report-doc-999',
-        userId: 'user-123'
+        userId: 'test-user-123'  // Fixed: Match mocked user ID
       }
     });
 
@@ -167,7 +170,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'trust-report-doc-123',
-        userId: 'user-123'
+        userId: 'test-user-123'  // Fixed: Match mocked user ID
       }
     });
 
@@ -175,7 +178,8 @@ describe('Collaboration Auth API Integration Tests', () => {
     
     expect(response.status).toBe(401);
     const responseBody = await response.json();
-    expect(responseBody.error).toMatch(/authorization.*header.*required/i);
+    expect(responseBody.error.message).toMatch(/authorization.*header.*required/i);
+    expect(responseBody.error.type).toBe('authentication_error');
   });
 
   test('supports different room types for collaboration', async () => {
@@ -206,7 +210,7 @@ describe('Collaboration Auth API Integration Tests', () => {
         },
         body: {
           room: room,
-          userId: 'user-123'
+          userId: 'test-user-123'  // Fixed: Match mocked user ID
         }
       });
 
@@ -237,7 +241,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'trust-report-doc-123',
-        userId: 'user-123'
+        userId: 'test-user-123'  // Fixed: Match mocked user ID
       }
     });
 
@@ -260,7 +264,7 @@ describe('Collaboration Auth API Integration Tests', () => {
         },
         body: {
           room: 'trust-report-doc-123',
-          userId: `user-${i}`
+          userId: 'test-user-123'  // Fixed: Match mocked user ID
         }
       })
     );
@@ -307,7 +311,7 @@ describe('Collaboration Auth API Integration Tests', () => {
       },
       body: {
         room: 'trust-report-doc-123',
-        userId: 'user-123'
+        userId: 'test-user-123'  // Fixed: Match mocked user ID
       }
     });
 

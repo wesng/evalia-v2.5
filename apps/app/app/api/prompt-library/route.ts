@@ -5,6 +5,11 @@ import { database, type PromptLibrary, PromptCategory, PromptScope } from '@repo
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
 import { secure } from '@repo/security';
 import { apiConfig } from '../config';
+import { 
+  handleError, 
+  ErrorType, 
+  createErrorResponse 
+} from '../lib/error-handling';
 
 // Enterprise rate limiting - 30 requests per minute for prompt library operations
 const promptLibraryRateLimiter = createRateLimiter({
@@ -148,14 +153,10 @@ export async function GET(request: NextRequest) {
           request
         );
         
-        return NextResponse.json(
+        return createErrorResponse(
+          ErrorType.RATE_LIMIT_ERROR,
+          'Rate limit exceeded. Please wait before making another request.',
           {
-            error: 'Rate limit exceeded. Please wait before making another request.',
-            type: 'rate_limit_exceeded',
-            resetTime: new Date(rateLimitResult.reset).toISOString(),
-          },
-          {
-            status: 429,
             headers: {
               'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
               'X-RateLimit-Reset': rateLimitResult.reset.toString(),
@@ -280,43 +281,8 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[Prompt Library API] GET failed:', error);
     
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: 'Invalid query parameters',
-          details: error.errors,
-        },
-        { status: 400 }
-      );
-    }
-
-    if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
-    }
-
-    // Enhanced error handling for development
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    const statusCode = error instanceof Error && error.message.includes('Authentication required') ? 401 : 500;
-    
-    if (apiConfig.isDevelopment) {
-      console.error('[DEV MODE] Full error details:', error);
-      return NextResponse.json(
-        { 
-          error: 'Development mode error',
-          details: errorMessage,
-          stack: error instanceof Error ? error.stack : undefined,
-        },
-        { status: statusCode }
-      );
-    }
-
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    // Use standardized error handling with automatic classification
+    return handleError(error, undefined, '/api/prompt-library');
   }
 }
 
@@ -345,13 +311,16 @@ export async function POST(request: NextRequest) {
           request
         );
         
-        return NextResponse.json(
+        return createErrorResponse(
+          ErrorType.RATE_LIMIT_ERROR,
+          'Rate limit exceeded. Please wait before creating another prompt.',
           {
-            error: 'Rate limit exceeded. Please wait before creating another prompt.',
-            type: 'rate_limit_exceeded',
-            resetTime: new Date(rateLimitResult.reset).toISOString(),
-          },
-          { status: 429 }
+            headers: {
+              'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+              'X-RateLimit-Reset': rateLimitResult.reset.toString(),
+              'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+            },
+          }
         );
       }
     }
@@ -376,12 +345,12 @@ export async function POST(request: NextRequest) {
         request
       );
       
-      return NextResponse.json(
+      return createErrorResponse(
+        ErrorType.VALIDATION_ERROR,
+        'Content contains inappropriate material. Please ensure your prompt complies with our usage policies.',
         {
-          error: 'Content contains inappropriate material. Please ensure your prompt complies with our usage policies.',
-          code: 'CONTENT_VIOLATION'
-        },
-        { status: 400 }
+          code: 'CONTENT_VIOLATION',
+        }
       );
     }
 
@@ -433,42 +402,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[Prompt Library API] POST failed:', error);
     
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: 'Invalid input data',
-          details: error.errors,
-        },
-        { status: 400 }
-      );
-    }
-
-    if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
-    }
-
-    // Enhanced error handling for development
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    const statusCode = error instanceof Error && error.message.includes('Authentication required') ? 401 : 500;
-    
-    if (apiConfig.isDevelopment) {
-      console.error('[DEV MODE] Full error details:', error);
-      return NextResponse.json(
-        { 
-          error: 'Development mode error',
-          details: errorMessage,
-          stack: error instanceof Error ? error.stack : undefined,
-        },
-        { status: statusCode }
-      );
-    }
-
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    // Use standardized error handling with automatic classification
+    return handleError(error, undefined, '/api/prompt-library');
   }
 } 

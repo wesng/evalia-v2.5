@@ -1,28 +1,136 @@
 import { analyzeDocumentText, calculateTrustScore, type FinalReport, parsePDFWithFallback, validatePDFContent } from '@repo/ai';
 import { storage } from '@repo/storage';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
+import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
+import { apiConfig } from '../config';
+import { 
+  requireAuthentication, 
+  createAuthErrorResponse, 
+  addCorrelationHeaders, 
+  logAPIRequest 
+} from '../lib/auth-utils';
+import { 
+  validateFile, 
+  logSecurityValidation,
+  createSecureStoragePath 
+} from '../lib/input-validation';
+import { 
+  handleError, 
+  ErrorType, 
+  createErrorResponse 
+} from '../lib/error-handling';
 
-export async function POST(request: Request) {
+// Enterprise rate limiting - 10 requests per minute for trust scan processing
+const trustScanRateLimiter = createRateLimiter({
+  limiter: slidingWindow(10, '60 s'),
+  prefix: 'trust-scan-api',
+});
+
+export async function POST(request: NextRequest) {
+  // 1. CRITICAL: Authenticate user and extract context
+  const authResult = await requireAuthentication(request, {
+    requireOrganization: true,
+    logSecurityEvents: true,
+  });
+
+  if (!authResult.success) {
+    return createAuthErrorResponse((authResult as any).error, (authResult as any).status);
+  }
+
+  const authContext = authResult.context;
+
+  // Log API request for audit trail
+  logAPIRequest(authContext, '/api/trust-scan');
+
+  // Enterprise rate limiting check  
+  if (apiConfig.enableRateLimiting) {
+    const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || authContext.user.id;
+    const rateLimitResult = await trustScanRateLimiter.limit(clientIp);
+    
+    if (!rateLimitResult.success) {
+      console.warn('[Trust Scan] Rate limit exceeded', {
+        clientIp,
+        userId: authContext.user.id,
+        organizationId: authContext.orgId,
+        timestamp: new Date().toISOString(),
+      });
+      
+      return createErrorResponse(
+        ErrorType.RATE_LIMIT_ERROR,
+        'Rate limit exceeded. Please wait before processing another trust scan.',
+        {
+          correlationId: authContext.correlationId,
+          headers: {
+            'X-Correlation-ID': authContext.correlationId,
+            'X-Request-ID': authContext.requestId,
+            'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+            'X-RateLimit-Reset': rateLimitResult.reset.toString(),
+            'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+          },
+        }
+      );
+    }
+  }
+
   const formData = await request.formData();
   const file = formData.get('file') as File | null;
 
+  // SECURITY: Validate file upload
   if (!file) {
-    return NextResponse.json({ error: 'No file provided.' }, { status: 400 });
+    return createErrorResponse(
+      ErrorType.VALIDATION_ERROR,
+      'No file provided for trust scan analysis',
+      {
+        correlationId: authContext.correlationId,
+        headers: {
+          'X-Correlation-ID': authContext.correlationId,
+          'X-Request-ID': authContext.requestId,
+        },
+      }
+    );
   }
 
-  if (!file.type.includes('pdf')) {
-    return NextResponse.json({ error: 'Only PDF files are supported.' }, { status: 400 });
+  // SECURITY: Comprehensive file validation
+  const fileValidation = validateFile(file);
+  if (!fileValidation.success) {
+    logSecurityValidation('file_upload', fileValidation, authContext, {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      endpoint: '/api/trust-scan',
+    });
+    
+    return createErrorResponse(
+      ErrorType.FILE_PROCESSING_ERROR,
+      fileValidation.error || 'File validation failed',
+      {
+        correlationId: authContext.correlationId,
+        headers: {
+          'X-Correlation-ID': authContext.correlationId,
+          'X-Request-ID': authContext.requestId,
+        },
+      }
+    );
   }
 
   const reportId = randomUUID();
 
   try {
-    console.log(`[Trust Scan] Starting analysis for file: ${file.name} (${file.size} bytes)`);
+    console.log(`[Trust Scan] Starting analysis for file: ${file.name} (${file.size} bytes)`, {
+      correlationId: authContext.correlationId,
+      userId: authContext.user.id,
+      organizationId: authContext.orgId,
+      reportId,
+    });
     
-    // 1. Upload the original document for record-keeping
-    const { url: documentUrl } = await storage.upload(file, `documents/${reportId}`);
-    console.log('[Trust Scan] Original document uploaded to:', documentUrl);
+    // 1. Upload the original document for record-keeping with secure path
+    const securePath = createSecureStoragePath(authContext, 'documents', file.name);
+    const { url: documentUrl } = await storage.upload(file, securePath);
+    console.log('[Trust Scan] Original document uploaded to:', documentUrl, {
+      correlationId: authContext.correlationId,
+      reportId,
+    });
 
     // 2. Parse the PDF using the enhanced parser
     const pdfResult = await parsePDFWithFallback(documentUrl);
@@ -34,9 +142,17 @@ export async function POST(request: Request) {
     // 4. Check if we got fallback content and expose the real issue
     if (pdfResult.source === 'fallback') {
       console.error('[Trust Scan] PDF parsing failed, got fallback content');
-      return NextResponse.json({ 
-        error: `PDF parsing failed: ${pdfResult.text}` 
-      }, { status: 400 });
+      return createErrorResponse(
+        ErrorType.FILE_PROCESSING_ERROR,
+        `PDF parsing failed: ${pdfResult.text}`,
+        {
+          correlationId: authContext.correlationId,
+          headers: {
+            'X-Correlation-ID': authContext.correlationId,
+            'X-Request-ID': authContext.requestId,
+          },
+        }
+      );
     }
 
     // 5. Skip validation temporarily to test AI analysis
@@ -57,17 +173,21 @@ export async function POST(request: Request) {
       trustScore,
     };
 
-    // 9. Upload the final JSON report to storage
+    // 9. Upload the final JSON report to storage (organization-scoped)
     const reportJson = JSON.stringify(finalReport, null, 2);
     const reportFile = new File([reportJson], 'report.json', { type: 'application/json' });
-    const { url: reportUrl } = await storage.upload(reportFile, `reports/${reportId}`);
-    console.log('[Trust Scan] Final report saved to:', reportUrl);
+    const { url: reportUrl } = await storage.upload(reportFile, `reports/${authContext.orgId}/${reportId}`);
+    console.log('[Trust Scan] Final report saved to:', reportUrl, {
+      correlationId: authContext.correlationId,
+      reportId,
+    });
 
     // 10. Return the ID to the client for redirection
-    return NextResponse.json({ 
+    const response = NextResponse.json({ 
       reportId, 
       documentUrl, 
       reportUrl,
+      correlationId: authContext.correlationId,
       summary: {
         pages: pdfResult.pages,
         charactersAnalyzed: analysisReport.documentMetadata.charactersAnalyzed,
@@ -77,25 +197,19 @@ export async function POST(request: Request) {
       }
     });
     
+    return addCorrelationHeaders(response, authContext.correlationId, authContext.requestId);
+    
   } catch (error) {
-    console.error('[Trust Scan] Processing failed:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+    console.error('[Trust Scan] Processing failed:', error, {
+      correlationId: authContext.correlationId,
+      userId: authContext.user.id,
+      organizationId: authContext.orgId,
+      reportId,
+    });
     
-    // Provide more specific error messages
-    if (errorMessage.includes('PDF parsing failed')) {
-      return NextResponse.json({ 
-        error: 'Failed to extract text from PDF. The document may be corrupted, password-protected, or contain only scanned images.' 
-      }, { status: 400 });
-    }
-    
-    if (errorMessage.includes('AI analysis failed')) {
-      return NextResponse.json({ 
-        error: 'AI analysis service is currently unavailable. Please try again later.' 
-      }, { status: 503 });
-    }
-    
-    return NextResponse.json({ 
-      error: `Processing failed: ${errorMessage}` 
-    }, { status: 500 });
+    // Use standardized error handling with automatic classification
+    return handleError(error, authContext, '/api/trust-scan', {
+      details: `Report ID: ${reportId}`,
+    });
   }
 } 

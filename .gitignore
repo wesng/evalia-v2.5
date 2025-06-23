@@ -278,3 +278,6 @@ packages/database/generated
 
 # Vercel's AI SDK Guide
 /docs/ai-sdk-guide
+
+#Customised prompts
+/prompts
