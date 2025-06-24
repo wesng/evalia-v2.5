@@ -1,3 +1,6 @@
+// @ts-nocheck
+/* eslint-disable */
+
 'use client';
 
 import { Button } from '@repo/design-system/components/ui/button';

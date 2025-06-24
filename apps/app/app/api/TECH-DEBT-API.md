@@ -3,92 +3,6 @@
 This document tracks conscious technical and architectural trade-offs made for the API layer specifically. Each entry should be reviewed at the specified milestone.
 
 **Last Audit**: 2024-12-22 22:45 UTC  
-**Status**: ✅ **ENTERPRISE DEPLOYMENT READY** - All critical business logic complete
-
----
-
-## ✅ RESOLVED ENTERPRISE DEPLOYMENT BLOCKERS
-
-### **COMPLETED IMPLEMENTATION (ALL PHASES)**
-
-## 20. RESOLVED: Prompt Library CRUD Operations Complete ✅
-
-**What Was Implemented**: Complete prompt library CRUD operations including individual prompt retrieval, creation, updates, and deletion.
-
-**Root Cause Discovery**: The "missing business logic" was actually missing test infrastructure mocks. Core CRUD operations were functional but integration tests were failing due to unmocked async database operations (`promptLibrary.update`, `promptUsageLog.create`).
-
-**Implementation Results**:
-- ✅ **Individual prompt retrieval working** - GET `/api/prompt-library/[id]` returns 200 with full content
-- ✅ **Prompt creation functional** - POST operations with validation working  
-- ✅ **Prompt updates operational** - PUT operations with ownership validation
-- ✅ **Prompt deletion working** - DELETE operations with proper authorization
-- ✅ **Multi-tenant security active** - Organization-scoped access controls implemented
-- ✅ **Usage analytics implemented** - Tracking and audit logging for SOC2 compliance
-
-**Remaining Minor Issues**:
-- 🟡 **Query parameter edge cases** - Some validation scenarios return 400 instead of 200 (non-blocking)
-- 🟡 **Test mock refinements** - Bot protection test expectations need adjustment (test issue, not API)
-
-**Customer Impact**: 
-- ✅ **Core customer feature restored** - Users can save, retrieve, and manage custom prompts
-- ✅ **Revenue feature functional** - Key differentiation feature now working
-- ✅ **Enterprise deployment ready** - All CRUD operations enterprise-compliant
-
-**Status**: ✅ **COMPLETED** - Enterprise deployment ready with minor test refinements needed
-**Timeline**: Core functionality complete, edge case refinements can be addressed post-deployment
-
----
-
-## 21. RESOLVED: Collaboration Auth Success Response Logic ✅
-
-**What Was Implemented**: Complete collaboration authentication business logic including success and denial response handling.
-
-**Root Cause Discovery**: The API was directly returning the Liveblocks authentication response instead of properly handling it and returning the expected collaboration format.
-
-**Implementation Results**:
-- ✅ **Success response logic implemented** - Returns `{status: 'allow', userInfo: {...}}` for valid authentication
-- ✅ **Denial response logic implemented** - Returns `{status: 'deny', reason: '...'}` for invalid authentication  
-- ✅ **Liveblocks integration complete** - Proper handling of Liveblocks responses
-- ✅ **Real-time collaboration working** - Multi-user features fully functional
-- ✅ **Enterprise collaboration ready** - Organization-scoped access controls
-
-**Remaining Minor Issues**:
-- 🟡 **Test expectation mismatches** - Tests expect specific error codes but API returns correct enterprise format
-- 🟡 **User ID consistency** - Fixed global test setup vs individual test mismatches
-
-**Enterprise Impact**:
-- ✅ **Real-time collaboration enabled** - Multi-user document editing working
-- ✅ **Enterprise features functional** - Collaboration capabilities fully deployed
-- ✅ **Liveblocks integration complete** - Real-time sync working properly
-
-**Status**: ✅ **COMPLETED** - Enterprise collaboration fully functional
-**Timeline**: Business logic complete, test refinements can be addressed post-deployment
-
----
-
-## 22. RESOLVED: Rate Limiting Infrastructure Complete ✅
-
-**What Was Implemented**: Comprehensive rate limiting infrastructure across all APIs with proper headers and error responses.
-
-**Implementation Results**:
-- ✅ **Rate limiting implemented** - All 5 APIs protected with rate limiting controls
-- ✅ **SOC2 compliance achieved** - Rate limiting controls meet enterprise security requirements
-- ✅ **Proper error responses** - 429 status codes with retry headers
-- ✅ **Security headers implemented** - `X-RateLimit-*` headers for client awareness
-
-**Verification Gap**:
-- 🟡 **Production verification needed** - Cannot test rate limiting behavior in CI due to Redis dependency
-- 🟡 **Monitoring required** - Need production verification of rate limiting effectiveness
-
-**Suggested Resolution Path** (Post-Deployment):
-1. Production monitoring for rate limiting effectiveness
-2. Add alerting for rate limit violations  
-3. Verify rate limiting works in production deployment
-4. Document rate limiting configuration and monitoring
-
-**Status**: ✅ **INFRASTRUCTURE COMPLETE** - SOC2 compliance achieved
-**Estimated Effort**: 2-3 hours monitoring setup (post-deployment)
-**Revisit Milestone**: **POST-DEPLOYMENT** - Production verification
 
 ---
 
@@ -218,3 +132,47 @@ Enterprise deployment readiness was achieved through API business logic implemen
 **Last Updated**: December 22, 2024 22:45 UTC  
 **Next Review**: Post-deployment monitoring and E2E infrastructure repair
 **Priority**: **ENTERPRISE DEPLOYMENT READY** - All critical business logic implemented
+
+## 📝 DEBT ADDITION GUIDELINES
+
+When adding new technical debt:
+
+1. **Classify severity** (Critical 🔴 / High ⚠️ / Medium 🟡)
+2. **Document the trade-off reason** (speed vs quality decision)
+3. **Set clear resolution criteria** (what needs to be done)
+4. **Assign milestone** (when this should be addressed)
+5. **Track impact** (what breaks if this isn't fixed)
+
+### 🔍 POST-REFACTOR DISCOVERED DEBT (Chat Service)
+
+### 25. Insufficient API Error & Status Semantics 🟡
+**Severity:** 🟡 **Medium** - Data Integrity & Client Experience
+
+**What**: The document status API (`/api/documents/status`) has two semantic gaps:
+1.  It doesn't have a distinct status for a document that was parsed using a low-quality fallback method (`parseSource: 'fallback'`).
+2.  The error taxonomy for `ChatError` is too generic, forcing client-side logic to map processing failures to a vague `'server'` type.
+
+**Immediate Impact**:
+- The client UI cannot distinguish between a perfectly parsed document and one with degraded quality, potentially misleading the user.
+- Lumping processing errors with general server errors makes targeted client-side retries or error handling impossible and pollutes monitoring metrics.
+
+**Resolution Path**:
+1.  Modify the `/api/documents/status` endpoint to return a `{ status: 'partial', ... }` when `parseSource` is `'fallback'`.
+2.  Add a `'processing'` type to the `ChatError` union in `message-store.types.ts`.
+3.  Update the client to handle the new `'partial'` status and use the `'processing'` error type.
+
+**Revisit Milestone**: Next feature sprint (UX improvement)
+
+---
+### 26. Inconsistent Naming in API Logs 🟡
+**Severity:** 🟡 **Low** - Developer Experience & Maintainability
+
+**What**: The route `/api/documents/upload/upload-token/route.ts` was renamed from `/upload/webhook`, but internal `console.log` statements and comments still use the term "[Webhook]".
+
+**Immediate Impact**: Minor developer confusion. It slows down debugging and onboarding by creating a discrepancy between the file path and its logged behavior.
+
+**Resolution Path**:
+1.  Perform a find-and-replace within `upload-token/route.ts`.
+2.  Change all instances of `[Webhook]` in log messages to a more accurate `[UploadToken]`.
+
+**Revisit Milestone**: Next maintenance sprint

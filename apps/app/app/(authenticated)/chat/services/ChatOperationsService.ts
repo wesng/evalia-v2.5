@@ -1,4 +1,6 @@
-import {
+import type { Dispatch } from 'react';
+import { upload } from '@vercel/blob/client';
+import type {
   Message,
   ChatError,
   DocumentContext,
@@ -6,28 +8,41 @@ import {
   UploadDocumentOptions,
   OperationResult,
   ChatOperationsConfig,
+  UnifiedChatState,
 } from '../types/message-store.types';
+import type { Action } from '../state/chat-store';
 
 /**
  * Default configuration for chat operations
  */
 const DEFAULT_CONFIG: ChatOperationsConfig = {
   apiEndpoint: '/api/chat',
-  documentApiEndpoint: '/api/document-chat',
+  documentApiEndpoint: '/api/documents/upload/upload-token',
   maxRetries: 3,
   retryDelay: 1000, // milliseconds
 };
 
 /**
+ * Allowed MIME types for document uploads.
+ * Currently supports PDF and Microsoft Word documents (DOC / DOCX).
+ */
+const ALLOWED_MIME_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/msword',
+] as const;
+
+const isSupportedMimeType = (mimeType: string): boolean =>
+  (ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType);
+
+/**
  * Chat Operations Service
- * 
- * Centralizes all chat and document operations, replacing the complex
- * state synchronization between multiple hooks. This service coordinates
- * API calls, streaming responses, and state updates.
+ * Centralizes all chat and document operations.
  */
 export class ChatOperationsService {
   private config: ChatOperationsConfig;
   private abortController: AbortController | null = null;
+  private pollingIntervalId: NodeJS.Timeout | null = null;
 
   constructor(config?: Partial<ChatOperationsConfig>) {
     this.config = { ...DEFAULT_CONFIG, ...config };
@@ -38,90 +53,51 @@ export class ChatOperationsService {
    */
   async sendMessage(
     options: SendMessageOptions,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-      setLoading: (loading: boolean) => void;
-      setError: (error: ChatError | null) => void;
-      clearError: () => void;
-      messages: Message[];
-    }
+    dispatch: Dispatch<Action>,
+    state: UnifiedChatState,
   ): Promise<OperationResult> {
-    const { content, documentContext, retryOnFailure = true } = options;
+    const { content, retryOnFailure = true } = options;
+    const documentContext = state.document;
 
-    // Validate input
     if (!content.trim()) {
-      const error: ChatError = {
-        type: 'validation',
-        message: 'Message content cannot be empty',
-        retryable: false,
-      };
-      messageStore.setError(error);
+      const error: ChatError = { type: 'validation', message: 'Message content cannot be empty', retryable: false };
+      dispatch({ type: 'SET_ERROR', payload: error });
       return { success: false, error };
     }
 
-    // Clear any previous errors
-    messageStore.clearError();
-    messageStore.setLoading(true);
+    dispatch({ type: 'SET_ERROR', payload: null });
+    dispatch({ type: 'SET_CHAT_STATUS', payload: { type: 'sending', message: 'Sending...' } });
 
     try {
-      // Create user message
-      const userMessage: Message = {
-        id: Date.now().toString(),
-        role: 'user',
-        content: content.trim(),
-        parts: [{ type: 'text', text: content.trim() }],
-      };
+      const userMessage: Message = { id: Date.now().toString(), role: 'user', content: content.trim() };
+      dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
-      messageStore.addMessage(userMessage);
-
-      // Prepare request body
       const requestBody = {
-        messages: [...messageStore.messages, userMessage],
-        ...(documentContext && {
-          documentId: documentContext.documentId,
-          documentUrl: documentContext.documentUrl,
-          documentContext: {
-            fileName: documentContext.fileName,
-            pages: documentContext.pages,
-            characters: documentContext.characters,
-          },
-        }),
+        messages: [...state.messages, userMessage],
+        ...(documentContext && { documentContext }),
       };
 
-      // Create abort controller for this request
       this.abortController = new AbortController();
-
-      // Make API request
       const response = await fetch(this.config.apiEndpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
         signal: this.abortController.signal,
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ 
-          error: { message: `Request failed with status ${response.status}` }
-        }));
-        
+        const errorData = await response.json().catch(() => ({ error: { message: `Request failed with status ${response.status}` } }));
         throw new Error(errorData.error?.message || `Request failed with status ${response.status}`);
       }
+      
+      dispatch({ type: 'SET_CHAT_STATUS', payload: { type: 'streaming' } });
+      await this.handleStreamingResponse(response, dispatch);
 
-      // Handle streaming response
-      await this.handleStreamingResponse(response, messageStore);
-
-      messageStore.setLoading(false);
       return { success: true };
-
     } catch (error) {
-      messageStore.setLoading(false);
-
       if (error instanceof Error && error.name === 'AbortError') {
-        // Request was cancelled
-        return { success: false, error: { type: 'unknown', message: 'Request cancelled' } };
+        dispatch({ type: 'SET_CHAT_STATUS', payload: { type: 'awaiting_input' } });
+        return { success: false, error: { type: 'cancelled', message: 'Request cancelled' } };
       }
 
       const chatError: ChatError = {
@@ -130,13 +106,12 @@ export class ChatOperationsService {
         retryable: this.isRetryableError(error),
       };
 
-      messageStore.setError(chatError);
+      dispatch({ type: 'SET_ERROR', payload: chatError });
+      dispatch({ type: 'SET_CHAT_STATUS', payload: { type: 'awaiting_input' } });
 
-      // Retry if appropriate
       if (retryOnFailure && chatError.retryable) {
-        console.log('[ChatOperations] Retrying failed request...');
         await this.delay(this.config.retryDelay);
-        return this.sendMessage({ ...options, retryOnFailure: false }, messageStore);
+        return this.sendMessage({ ...options, retryOnFailure: false }, dispatch, state);
       }
 
       return { success: false, error: chatError };
@@ -146,142 +121,166 @@ export class ChatOperationsService {
   }
 
   /**
-   * Uploads a document and optionally processes a query
+   * Uploads a document and starts polling for processing status.
    */
   async uploadDocument(
     options: UploadDocumentOptions,
-    documentStore: {
-      setUploadState: (uploading: boolean, error?: string, progress?: number) => void;
-      setDocument: (doc: DocumentContext) => void;
-    },
-    messageStore?: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-      setLoading: (loading: boolean) => void;
-      setError: (error: ChatError | null) => void;
-      clearError: () => void;
-      messages: Message[];
-    }
+    dispatch: Dispatch<Action>,
   ): Promise<OperationResult<DocumentContext>> {
-    const { file, withQuery, existingMessages = [], onProgress } = options;
+    const { file, onProgress } = options;
 
-    // Validate file
-    if (!file || file.type !== 'application/pdf') {
-      const error: ChatError = {
-        type: 'validation',
-        message: 'Only PDF files are supported',
-        retryable: false,
-      };
-      documentStore.setUploadState(false, error.message);
-      return { success: false, error };
+    if (!file || !isSupportedMimeType(file.type)) {
+        const error: ChatError = { type: 'validation', message: 'Only PDF or Word documents (DOC/DOCX) are supported', retryable: false };
+        dispatch({ type: 'SET_ERROR', payload: error });
+        return { success: false, error };
     }
 
-    documentStore.setUploadState(true, undefined, 0);
+    dispatch({ type: 'SET_ERROR', payload: null });
+    dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'uploading', progress: 0, message: `Uploading ${file.name}...` } });
 
     try {
-      // Prepare form data
-      const formData = new FormData();
-      formData.append('file', file);
-      
-      if (withQuery) {
-        formData.append('query', withQuery);
-        formData.append('messages', JSON.stringify(existingMessages));
-      }
-
-      // Create abort controller for upload
-      this.abortController = new AbortController();
-
-      // Make upload request
-      const response = await fetch(this.config.documentApiEndpoint, {
-        method: 'POST',
-        body: formData,
-        signal: this.abortController.signal,
+      const newBlob = await upload(file.name, file, {
+        access: 'public',
+        handleUploadUrl: this.config.documentApiEndpoint,
+        onUploadProgress: (event) => {
+          const progress = event.total > 0 ? Math.round((event.loaded / event.total) * 100) : 0;
+          dispatch({ type: 'SET_FILE_STATUS', payload: { progress } });
+          onProgress?.(progress);
+        },
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ 
-          error: 'Upload failed' 
-        }));
-        throw new Error(errorData.error || `Upload failed with status ${response.status}`);
+      dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'processing', message: 'Processing document...' } });
+      
+      const processResponse = await fetch('/api/documents/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: newBlob.url, pathname: newBlob.pathname }),
+      });
+      
+      if (!processResponse.ok) {
+          throw new Error('Failed to start document processing.');
       }
 
-      // Extract document metadata from response headers
-      const documentId = response.headers.get('X-Document-Id') || 'unknown';
-      const pages = parseInt(response.headers.get('X-Document-Pages') || '0');
-      const characters = parseInt(response.headers.get('X-Document-Characters') || '0');
-      const documentUrl = response.headers.get('X-Document-Url') || '';
+      const { documentId } = await processResponse.json();
 
       const documentContext: DocumentContext = {
         fileName: file.name,
-        documentId,
-        documentUrl,
-        pages,
-        characters,
+        documentId: documentId,
+        documentUrl: newBlob.url,
+        pages: 0, 
+        characters: 0,
       };
 
-      // Update document store
-      documentStore.setUploadState(false, undefined, 100);
-      documentStore.setDocument(documentContext);
+      dispatch({ type: 'SET_DOCUMENT', payload: documentContext });
 
-      // Handle query processing if present
-      if (withQuery && messageStore) {
-        await this.handleDocumentStreamingResponse(response, messageStore, withQuery);
-      }
+      this.startPollingForCompletion(documentId, dispatch);
 
       return { success: true, data: documentContext };
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Upload failed';
-      documentStore.setUploadState(false, errorMessage, 0);
-
-      const chatError: ChatError = {
-        type: this.categorizeError(error),
-        message: errorMessage,
-        retryable: this.isRetryableError(error),
-      };
-
+      const chatError: ChatError = { type: 'upload', message: errorMessage, retryable: false };
+      dispatch({ type: 'SET_ERROR', payload: chatError });
+      dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'error', message: errorMessage } });
       return { success: false, error: chatError };
-    } finally {
-      this.abortController = null;
     }
   }
 
   /**
-   * Cancels any ongoing operation
+   * Removes the current document.
+   */
+  removeDocument(dispatch: Dispatch<Action>): OperationResult {
+    this.stopPolling();
+    dispatch({ type: 'SET_DOCUMENT', payload: null });
+    dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'idle', progress: 0, message: null } });
+    dispatch({ type: 'SET_ERROR', payload: null });
+    return { success: true };
+  }
+
+  /**
+   * Cancels any ongoing operation.
    */
   cancel(): void {
     if (this.abortController) {
       this.abortController.abort();
       this.abortController = null;
     }
+    this.stopPolling();
   }
 
   /**
-   * Handles streaming response for regular chat
+   * Polls the status endpoint to check for document processing completion.
+   */
+  private startPollingForCompletion(documentId: string, dispatch: Dispatch<Action>): void {
+    this.stopPolling(); // Ensure no other polling is active
+
+    const MAX_POLLS = 60; // 2 minutes max
+    const POLL_INTERVAL = 2000; // 2 seconds
+    let attempts = 0;
+
+    const poll = async () => {
+      if (attempts >= MAX_POLLS) {
+        dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'error', message: 'Processing timed out.' } });
+        this.stopPolling();
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/documents/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ documentId }),
+        });
+
+        if (!response.ok) throw new Error('Status check failed');
+
+        const result = await response.json();
+
+        if (result.status === 'ready') {
+          dispatch({ type: 'SET_DOCUMENT', payload: result.document });
+          dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'ready' } });
+          this.stopPolling();
+        } else if (result.status === 'error') {
+          const errorMessage = result.message || 'Document processing failed.';
+          dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'error', message: errorMessage } });
+          dispatch({ type: 'SET_ERROR', payload: { type: 'server', message: errorMessage, retryable: false } });
+          this.stopPolling();
+        } else {
+          // still processing
+          attempts++;
+        }
+      } catch (error) {
+        dispatch({ type: 'SET_FILE_STATUS', payload: { type: 'error', message: 'Could not verify document status.' } });
+        this.stopPolling();
+      }
+    };
+
+    this.pollingIntervalId = setInterval(poll, POLL_INTERVAL);
+  }
+
+  private stopPolling(): void {
+    if (this.pollingIntervalId) {
+      clearInterval(this.pollingIntervalId);
+      this.pollingIntervalId = null;
+    }
+  }
+
+  /**
+   * Handles the streaming chat response.
    */
   private async handleStreamingResponse(
     response: Response,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-    }
+    dispatch: Dispatch<Action>,
   ): Promise<void> {
     const reader = response.body?.getReader();
     if (!reader) throw new Error('No response body available');
 
     let assistantMessage = '';
     const decoder = new TextDecoder();
-    
-    // Create assistant message placeholder
     const assistantMessageId = (Date.now() + 1).toString();
-    const assistantMessagePlaceholder: Message = {
-      id: assistantMessageId,
-      role: 'assistant',
-      content: '',
-      parts: [{ type: 'text', text: '' }],
-    };
+    const assistantMessagePlaceholder: Message = { id: assistantMessageId, role: 'assistant', content: '' };
 
-    messageStore.addMessage(assistantMessagePlaceholder);
+    dispatch({ type: 'ADD_MESSAGE', payload: assistantMessagePlaceholder });
 
     try {
       while (true) {
@@ -294,95 +293,43 @@ export class ChatOperationsService {
         for (const line of lines) {
           if (line.startsWith('0:')) {
             try {
-              const jsonStr = line.slice(2);
-              const textDelta = JSON.parse(jsonStr);
-              
+              const textDelta = JSON.parse(line.slice(2));
               if (typeof textDelta === 'string') {
                 assistantMessage += textDelta;
-                
-                messageStore.updateMessage(assistantMessageId, {
-                  content: assistantMessage,
-                  parts: [{ type: 'text', text: assistantMessage }],
+                dispatch({
+                  type: 'UPDATE_MESSAGE',
+                  payload: { id: assistantMessageId, updates: { content: assistantMessage } },
                 });
               }
             } catch (e) {
-              console.warn('[ChatOperations] Failed to parse streaming chunk:', line);
+              console.warn('Failed to parse streaming chunk:', line);
             }
           }
         }
       }
     } finally {
       reader.releaseLock();
+      dispatch({ type: 'SET_CHAT_STATUS', payload: { type: 'awaiting_input' } });
     }
   }
 
-  /**
-   * Handles streaming response for document chat
-   */
-  private async handleDocumentStreamingResponse(
-    response: Response,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-    },
-    query: string
-  ): Promise<void> {
-    // Create user message for the query
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: query,
-      parts: [{ type: 'text', text: query }],
-    };
-
-    messageStore.addMessage(userMessage);
-
-    // Handle the streaming response
-    await this.handleStreamingResponse(response, messageStore);
-  }
-
-  /**
-   * Categorizes error types for better handling
-   */
   private categorizeError(error: unknown): ChatError['type'] {
     if (error instanceof Error) {
-      if (error.message.includes('network') || error.message.includes('fetch')) {
-        return 'network';
-      }
-      if (error.message.includes('validation') || error.message.includes('invalid')) {
-        return 'validation';
-      }
-      if (error.message.includes('AI') || error.message.includes('model')) {
-        return 'ai_service';
-      }
-      if (error.message.includes('upload')) {
-        return 'upload';
-      }
+      if (error.name === 'AbortError') return 'cancelled';
+      if (error.message.includes('429')) return 'rate_limit';
+      if (error.message.includes('5xx')) return 'server';
     }
     return 'unknown';
   }
 
-  /**
-   * Determines if an error is retryable
-   */
   private isRetryableError(error: unknown): boolean {
     if (error instanceof Error) {
-      // Network errors are usually retryable
-      if (error.message.includes('network') || error.message.includes('timeout')) {
-        return true;
-      }
-      // Validation errors are not retryable
-      if (error.message.includes('validation')) {
-        return false;
-      }
+      return error.message.includes('5xx') || error.message.includes('429');
     }
-    return true; // Default to retryable for unknown errors
+    return false;
   }
 
-  /**
-   * Utility method for delays
-   */
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 } 
