@@ -429,13 +429,19 @@ function ChatPageContent() {
               <p className="text-xs text-muted-foreground">
                 {document 
                   ? "You can remove attachments before sending."
-                  : "You can attach a PDF to start your analysis."
+                  : "You can attach a PDF or Word document to start your analysis."
                 }
               </p>
               {/* Prompt Library Button */}
               <SimplePromptLibrary onPromptSelect={handlePromptSelect} />
             </div>
-            <input type="file" ref={fileInputRef} onChange={handleFileSelect} className="hidden" accept="application/pdf" />
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileSelect}
+              className="hidden"
+              accept="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
+            />
           </div>
         </div>
       </Card>

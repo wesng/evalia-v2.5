@@ -1,6 +1,7 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { parsePDFWithFallback } from '@repo/ai';
+import { parseDOCXWithFallback } from '@repo/ai/docx-parser';
 import { cacheDocumentContent, DocumentCacheEntry } from '../../../lib/document-cache';
 import { requireAuthentication, AuthContext } from '../../../lib/auth-utils';
 
@@ -23,7 +24,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         
         console.log('[Webhook] onBeforeGenerateToken authentication successful');
         return {
-          allowedContentTypes: ['application/pdf'],
+          allowedContentTypes: [
+            'application/pdf',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/msword',
+          ],
           addRandomSuffix: true,
           tokenPayload: JSON.stringify({
             authContext: authResult.context,
@@ -48,34 +53,40 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function processDocumentInBackground(documentId: string, documentUrl: string, pathname: string, authContext: AuthContext): Promise<Partial<DocumentCacheEntry>> {
-    // Keep filename accessible in both try and catch blocks
-    let fileName: string = pathname.split('/').pop() ?? 'unknown.pdf';
-    // Remove the random blob suffix if present (e.g. "contract-abc123XYZ.pdf" → "contract.pdf")
-    fileName = fileName.replace(/-([A-Za-z0-9]{10,})\.pdf$/, '.pdf');
+    let fileName: string = pathname.split('/').pop() ?? 'unknown';
+    // Normalize filename by stripping random suffixes before extension (e.g. "contract-abc123XYZ.pdf")
+    fileName = fileName.replace(/-([A-Za-z0-9]{10,})(\.(pdf|docx|doc))$/, '.$3');
 
     try {
         console.log(`[Webhook] Starting background processing for ${documentUrl}`);
 
-        const pdfResult = await parsePDFWithFallback(documentUrl);
-        if (pdfResult.source === 'fallback') {
-            const errorMsg = `PDF parsing failed for ${documentUrl}: ${pdfResult.text}`;
-            console.error(errorMsg);
-            throw new Error(errorMsg);
+        // Choose parser based on file extension
+        const ext = fileName.split('.').pop()?.toLowerCase();
+
+        const parseResult =
+          ext === 'pdf'
+            ? await parsePDFWithFallback(documentUrl)
+            : await parseDOCXWithFallback(documentUrl);
+
+        if (parseResult.source === 'fallback') {
+          const errorMsg = `${ext?.toUpperCase()} parsing failed for ${documentUrl}: ${parseResult.text}`;
+          console.error(errorMsg);
+          throw new Error(errorMsg);
         }
 
-        console.log(`[Webhook] PDF parsed. Source: ${pdfResult.source}, Characters: ${pdfResult.text.length}`);
+        console.log(`[Webhook] Document parsed. Source: ${parseResult.source}, Characters: ${parseResult.text.length}`);
 
         const cachedEntry = await cacheDocumentContent(
           {
             documentId: documentId,
             fileName: fileName,
             documentUrl,
-            parsedText: pdfResult.text,
-            pages: pdfResult.pages,
-            characters: pdfResult.text.length,
-            parseSource: pdfResult.source,
+            parsedText: parseResult.text,
+            pages: parseResult.pages,
+            characters: parseResult.text.length,
+            parseSource: parseResult.source,
           },
-          authContext
+          authContext,
         );
 
         if (!cachedEntry) {

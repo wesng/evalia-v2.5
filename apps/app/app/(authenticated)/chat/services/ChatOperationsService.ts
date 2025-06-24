@@ -23,6 +23,19 @@ const DEFAULT_CONFIG: ChatOperationsConfig = {
 };
 
 /**
+ * Allowed MIME types for document uploads.
+ * Currently supports PDF and Microsoft Word documents (DOC / DOCX).
+ */
+const ALLOWED_MIME_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/msword',
+] as const;
+
+const isSupportedMimeType = (mimeType: string): boolean =>
+  (ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType);
+
+/**
  * Chat Operations Service
  * Centralizes all chat and document operations.
  */
@@ -116,8 +129,8 @@ export class ChatOperationsService {
   ): Promise<OperationResult<DocumentContext>> {
     const { file, onProgress } = options;
 
-    if (!file || file.type !== 'application/pdf') {
-        const error: ChatError = { type: 'validation', message: 'Only PDF files are supported', retryable: false };
+    if (!file || !isSupportedMimeType(file.type)) {
+        const error: ChatError = { type: 'validation', message: 'Only PDF or Word documents (DOC/DOCX) are supported', retryable: false };
         dispatch({ type: 'SET_ERROR', payload: error });
         return { success: false, error };
     }
