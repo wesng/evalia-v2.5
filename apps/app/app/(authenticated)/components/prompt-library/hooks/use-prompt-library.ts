@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import type { PromptLibrary } from '../prompt-library-dropdown';
 
@@ -32,6 +32,7 @@ export const usePromptLibrary = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const promptCache = useRef(new Map<string, PromptLibrary>());
 
   const fetchPrompts = useCallback(async (params: PromptLibraryParams = {}) => {
     setIsLoading(true);
@@ -58,8 +59,23 @@ export const usePromptLibrary = () => {
       }
 
       const data = await response.json();
-      setPrompts(data.prompts || []);
+      const fetchedPrompts = data.prompts || [];
+      setPrompts(fetchedPrompts);
       
+      // Pre-fetch content for all fetched prompts in the background
+      if (fetchedPrompts.length > 0) {
+        const promises = fetchedPrompts
+          .filter((p: PromptLibrary) => !promptCache.current.has(p.id) || !promptCache.current.get(p.id)?.content)
+          .map((p: PromptLibrary) => fetchPromptContent(p.id));
+
+        Promise.allSettled(promises).then(results => {
+          console.log('[PromptLibrary] Pre-fetching complete.', {
+            successful: results.filter(r => r.status === 'fulfilled').length,
+            failed: results.filter(r => r.status === 'rejected').length,
+          });
+        });
+      }
+
       // Optionally set analytics if provided
       if (data.analytics) {
         setAnalytics(data.analytics);
@@ -94,10 +110,12 @@ export const usePromptLibrary = () => {
 
       const data = await response.json();
       
-      // Add the new prompt to the current list
-      setPrompts(prev => [data.prompt, ...prev]);
+      // Add the new prompt to the current list and cache
+      const newPrompt = data.prompt;
+      setPrompts(prev => [newPrompt, ...prev]);
+      promptCache.current.set(newPrompt.id, newPrompt);
       
-      return data.prompt;
+      return newPrompt;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create prompt';
       setError(errorMessage);
@@ -121,17 +139,59 @@ export const usePromptLibrary = () => {
         throw new Error(`Failed to track usage: ${response.statusText}`);
       }
 
+      const data = await response.json();
+      const fullPrompt = data.prompt;
+
+      // Update the prompt in the cache
+      promptCache.current.set(promptId, fullPrompt);
+
       // Update the prompt's usage count in local state
       setPrompts(prev => 
         prev.map(prompt => 
           prompt.id === promptId 
-            ? { ...prompt, usageCount: prompt.usageCount + 1, lastUsedAt: new Date().toISOString() }
+            ? { ...prompt, usageCount: fullPrompt.usageCount, lastUsedAt: fullPrompt.lastUsedAt, content: fullPrompt.content }
             : prompt
         )
       );
+
+      return fullPrompt;
     } catch (err) {
       console.error('Error tracking prompt usage:', err);
-      // Don't throw error here as it's not critical to the user experience
+      throw err; // Re-throw to handle in component
+    }
+  }, []);
+
+  const fetchPromptContent = useCallback(async (promptId: string) => {
+    // Return from cache if available
+    if (promptCache.current.has(promptId) && promptCache.current.get(promptId)?.content) {
+      return promptCache.current.get(promptId)!;
+    }
+
+    try {
+      const response = await fetch(`/api/prompt-library/${promptId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch prompt content: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      const fullPrompt = data.prompt;
+
+      // Update cache
+      promptCache.current.set(promptId, fullPrompt);
+
+      // Update the specific prompt in the main state
+      setPrompts(prev => prev.map(p => p.id === promptId ? fullPrompt : p));
+
+      return fullPrompt;
+    } catch (err) {
+      console.error('Error fetching prompt content:', err);
+      throw err;
     }
   }, []);
 
@@ -155,12 +215,13 @@ export const usePromptLibrary = () => {
 
       const data = await response.json();
       
-      // Update the prompt in local state
+      // Update the prompt in local state and cache
       setPrompts(prev => 
         prev.map(prompt => 
           prompt.id === promptId ? data.prompt : prompt
         )
       );
+      promptCache.current.set(promptId, data.prompt);
       
       return data.prompt;
     } catch (err) {
@@ -190,8 +251,9 @@ export const usePromptLibrary = () => {
         throw new Error(errorData.error || `Failed to delete prompt: ${response.statusText}`);
       }
 
-      // Remove the prompt from local state
+      // Remove the prompt from local state and cache
       setPrompts(prev => prev.filter(prompt => prompt.id !== promptId));
+      promptCache.current.delete(promptId);
       
       toast.success('Prompt deleted successfully');
     } catch (err) {
@@ -242,6 +304,7 @@ export const usePromptLibrary = () => {
     updatePrompt,
     deletePrompt,
     trackPromptUsage,
+    fetchPromptContent,
     fetchAnalytics,
   };
 }; 

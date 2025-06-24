@@ -4,9 +4,10 @@ import {
   NotificationFeedPopover,
   NotificationIconButton,
 } from '@knocklabs/react';
-import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { useRef, useState } from 'react';
 import { keys } from '../keys';
+import { useIsKnockFeedReady } from './provider';
 
 // Required CSS import, unless you're overriding the styling
 import '@knocklabs/react/dist/index.css';
@@ -15,16 +16,18 @@ import '../styles.css';
 export const NotificationsTrigger = () => {
   const [isVisible, setIsVisible] = useState(false);
   const notifButtonRef = useRef<HTMLButtonElement>(null);
+  const isFeedReady = useIsKnockFeedReady();
 
   const handleClose = (event: Event) => {
-    if (event.target === notifButtonRef.current) {
-      return;
+    if (
+      notifButtonRef.current &&
+      !notifButtonRef.current.contains(event.target as Node)
+    ) {
+      setIsVisible(false);
     }
-
-    setIsVisible(false);
   };
 
-  if (!keys().NEXT_PUBLIC_KNOCK_API_KEY) {
+  if (!keys().NEXT_PUBLIC_KNOCK_API_KEY || !isFeedReady) {
     return null;
   }
 

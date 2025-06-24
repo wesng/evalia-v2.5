@@ -295,12 +295,7 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
       </Sidebar>
       
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b bg-background">
-          <div className="flex items-center gap-4 flex-1">
-            <Search />
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
           {children}
         </div>
       </SidebarInset>

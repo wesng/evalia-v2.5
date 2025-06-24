@@ -6,7 +6,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [0.2.1] - 2025-01-14 - "Critical Chat Interface Fixes"
+## [0.3.0] - 2025-06-24 - "Migrated to Unified System Architecture"
+## [0.2.1] - 2025-06-20 - "Critical Chat Interface Fixes"
 
 **Product Name:** TrustScore Pro – Chat Workflow Crisis Resolution
 

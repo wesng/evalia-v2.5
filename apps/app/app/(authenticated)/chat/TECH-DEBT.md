@@ -23,6 +23,10 @@ This document tracks current technical debt and required work for the chat featu
 3. Profile re-render cycles and memory usage under real load
 4. Test performance on mobile devices and slower connections
 5. Compare against baseline metrics if available
+6. **Implement optimizations based on findings:**
+   - Virtualize the message list to handle long conversations efficiently.
+   - Debounce user inputs where appropriate to prevent excessive re-renders.
+   - Analyze and optimize component re-renders using the React DevTools profiler.
 
 **Revisit Milestone:** Next performance optimization sprint
 
@@ -273,3 +277,69 @@ catch (err) {
 **Impact**: This is now the most urgent technical debt item as migration is complete but cleanup remains.
 
 ---
+
+## 8. Button Interaction Redesign 🟡
+**Severity:** 🟡 **Medium** - User experience enhancement
+
+**What**: The current button layout in the chat input area is functional but not optimal. Actions like "add attachment" are hidden behind a dropdown menu, and the visual hierarchy could be clearer.
+
+**Why it was not done**: The initial design prioritized fitting all actions into a compact space.
+
+**Immediate Impact**:
+- Slightly increased cognitive load for users trying to find the upload action.
+- The interaction model could be more intuitive and direct.
+
+**Suggested Resolution Path**:
+1. Re-evaluate the button layout in the input area.
+2. Consider replacing the dropdown with dedicated, visible icon buttons for primary actions (e.g., upload, prompt library).
+3. Ensure all interaction targets meet accessibility standards (e.g., 44x44px touch targets).
+4. Add clear hover and focus states to all buttons to improve discoverability.
+
+**Revisit Milestone**: Phase 2 - Structural Improvements
+
+---
+
+## 9. Lack of Rich Feedback Systems 🟡
+**Severity:** 🟡 **Medium** - User experience polish
+
+**What**: The interface provides basic feedback (e.g., loading spinners) but lacks richer, more contextual feedback mechanisms.
+
+**Why it was not done**: The focus was on core functionality and stability during the architecture migration.
+
+**Immediate Impact**:
+- The application can feel less responsive and communicative.
+- Users may not have a clear understanding of the system's status during operations like document processing.
+
+**Suggested Resolution Path**:
+1. Implement real-time "typing..." indicators for the assistant.
+2. Use determinate progress bars for document uploads and processing to provide clear expectations.
+3. Introduce subtle success animations (e.g., checkmarks) for completed actions.
+4. Add contextual tooltips on hover for icon buttons to explain their function.
+
+**Revisit Milestone**: Phase 3 - UX Enhancements
+
+---
+
+## 10. Layout Not Fully Adaptive 🟡
+**Severity:** 🟡 **Medium** - Mobile/Tablet experience
+
+**What**: The chat interface was designed primarily for desktop and is not fully optimized for smaller viewports.
+
+**Why it was not done**: The initial design and testing were focused on the primary desktop use case.
+
+**Immediate Impact**:
+- A suboptimal user experience on mobile and tablet devices.
+- Elements may become cramped, overlap, or be difficult to interact with on smaller screens.
+
+**Suggested Resolution Path**:
+1. Conduct a full responsive design review of the chat component.
+2. Implement responsive breakpoints to adjust the layout of the input area, message bubbles, and header.
+3. Test thoroughly on a range of real and emulated mobile/tablet devices.
+
+**Revisit Milestone**: Phase 3 - UX Enhancements
+
+---
+### New Tech-Debt Surfaced (Post-Implementation)
+2. **Feed-Ready Flicker** – `NotificationsTrigger` disappears briefly while `isFeedReady` toggles. Add a skeleton or keep the icon disabled until ready to avoid layout shift.
+3. **Provider Re-renders** – The new `KnockFeedReadyContext` value changes on every auth state update. Memoise the context value to prevent unnecessary subtree renders.
+4. **Env Safety in Preview Builds** – `KNOCK_SIGNING_KEY` is now required. Preview/CI environments must either supply a stub value or set `SKIP_ENV_VALIDATION=true` to prevent build failures.

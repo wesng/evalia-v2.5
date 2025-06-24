@@ -19,7 +19,15 @@ export interface Message {
 }
 
 export interface ChatError {
-  type: 'network' | 'validation' | 'ai_service' | 'upload' | 'unknown';
+  type:
+    | 'network'
+    | 'validation'
+    | 'ai_service'
+    | 'upload'
+    | 'unknown'
+    | 'cancelled'
+    | 'rate_limit'
+    | 'server';
   message: string;
   code?: string;
   retryable?: boolean;

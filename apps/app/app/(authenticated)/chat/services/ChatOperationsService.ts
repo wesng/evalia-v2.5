@@ -1,3 +1,4 @@
+import type { Dispatch } from 'react';
 import {
   Message,
   ChatError,
@@ -7,6 +8,7 @@ import {
   OperationResult,
   ChatOperationsConfig,
 } from '../types/message-store.types';
+import type { Action, UnifiedChatState } from '../state/chat-store';
 
 /**
  * Default configuration for chat operations
@@ -38,16 +40,11 @@ export class ChatOperationsService {
    */
   async sendMessage(
     options: SendMessageOptions,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-      setLoading: (loading: boolean) => void;
-      setError: (error: ChatError | null) => void;
-      clearError: () => void;
-      messages: Message[];
-    }
+    dispatch: Dispatch<Action>,
+    state: UnifiedChatState,
   ): Promise<OperationResult> {
-    const { content, documentContext, retryOnFailure = true } = options;
+    const { content, retryOnFailure = true } = options;
+    const documentContext = state.document;
 
     // Validate input
     if (!content.trim()) {
@@ -56,13 +53,16 @@ export class ChatOperationsService {
         message: 'Message content cannot be empty',
         retryable: false,
       };
-      messageStore.setError(error);
+      dispatch({ type: 'SET_ERROR', payload: error });
       return { success: false, error };
     }
 
-    // Clear any previous errors
-    messageStore.clearError();
-    messageStore.setLoading(true);
+    // Clear any previous errors and set operation status
+    dispatch({ type: 'SET_ERROR', payload: null });
+    dispatch({
+      type: 'SET_OPERATION',
+      payload: { type: 'processing', message: 'Processing message...' },
+    });
 
     try {
       // Create user message
@@ -73,11 +73,11 @@ export class ChatOperationsService {
         parts: [{ type: 'text', text: content.trim() }],
       };
 
-      messageStore.addMessage(userMessage);
+      dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
       // Prepare request body
       const requestBody = {
-        messages: [...messageStore.messages, userMessage],
+        messages: [...state.messages, userMessage],
         ...(documentContext && {
           documentId: documentContext.documentId,
           documentUrl: documentContext.documentUrl,
@@ -103,40 +103,46 @@ export class ChatOperationsService {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ 
-          error: { message: `Request failed with status ${response.status}` }
+        const errorData = await response.json().catch(() => ({
+          error: { message: `Request failed with status ${response.status}` },
         }));
-        
-        throw new Error(errorData.error?.message || `Request failed with status ${response.status}`);
+
+        throw new Error(
+          errorData.error?.message ||
+            `Request failed with status ${response.status}`,
+        );
       }
 
       // Handle streaming response
-      await this.handleStreamingResponse(response, messageStore);
+      await this.handleStreamingResponse(response, dispatch);
 
-      messageStore.setLoading(false);
+      dispatch({ type: 'SET_OPERATION', payload: { type: 'idle' } });
       return { success: true };
-
     } catch (error) {
-      messageStore.setLoading(false);
+      dispatch({ type: 'SET_OPERATION', payload: { type: 'idle' } });
 
       if (error instanceof Error && error.name === 'AbortError') {
         // Request was cancelled
-        return { success: false, error: { type: 'unknown', message: 'Request cancelled' } };
+        return {
+          success: false,
+          error: { type: 'unknown', message: 'Request cancelled' },
+        };
       }
 
       const chatError: ChatError = {
         type: this.categorizeError(error),
-        message: error instanceof Error ? error.message : 'Unknown error occurred',
+        message:
+          error instanceof Error ? error.message : 'Unknown error occurred',
         retryable: this.isRetryableError(error),
       };
 
-      messageStore.setError(chatError);
+      dispatch({ type: 'SET_ERROR', payload: chatError });
 
       // Retry if appropriate
       if (retryOnFailure && chatError.retryable) {
         console.log('[ChatOperations] Retrying failed request...');
         await this.delay(this.config.retryDelay);
-        return this.sendMessage({ ...options, retryOnFailure: false }, messageStore);
+        return this.sendMessage({ ...options, retryOnFailure: false }, dispatch, state);
       }
 
       return { success: false, error: chatError };
@@ -150,20 +156,11 @@ export class ChatOperationsService {
    */
   async uploadDocument(
     options: UploadDocumentOptions,
-    documentStore: {
-      setUploadState: (uploading: boolean, error?: string, progress?: number) => void;
-      setDocument: (doc: DocumentContext) => void;
-    },
-    messageStore?: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-      setLoading: (loading: boolean) => void;
-      setError: (error: ChatError | null) => void;
-      clearError: () => void;
-      messages: Message[];
-    }
+    dispatch: Dispatch<Action>,
+    state: UnifiedChatState,
   ): Promise<OperationResult<DocumentContext>> {
-    const { file, withQuery, existingMessages = [], onProgress } = options;
+    const { file, withQuery, onProgress } = options;
+    const existingMessages = state.messages;
 
     // Validate file
     if (!file || file.type !== 'application/pdf') {
@@ -172,17 +169,25 @@ export class ChatOperationsService {
         message: 'Only PDF files are supported',
         retryable: false,
       };
-      documentStore.setUploadState(false, error.message);
+      dispatch({ type: 'SET_ERROR', payload: error });
       return { success: false, error };
     }
 
-    documentStore.setUploadState(true, undefined, 0);
+    dispatch({ type: 'SET_ERROR', payload: null });
+    dispatch({
+      type: 'SET_OPERATION',
+      payload: {
+        type: 'uploading',
+        message: `Uploading ${file.name}...`,
+        progress: 0,
+      },
+    });
 
     try {
       // Prepare form data
       const formData = new FormData();
       formData.append('file', file);
-      
+
       if (withQuery) {
         formData.append('query', withQuery);
         formData.append('messages', JSON.stringify(existingMessages));
@@ -199,16 +204,19 @@ export class ChatOperationsService {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ 
-          error: 'Upload failed' 
+        const errorData = await response.json().catch(() => ({
+          error: 'Upload failed',
         }));
-        throw new Error(errorData.error || `Upload failed with status ${response.status}`);
+        throw new Error(
+          errorData.error || `Upload failed with status ${response.status}`,
+        );
       }
 
       // Extract document metadata from response headers
       const documentId = response.headers.get('X-Document-Id') || 'unknown';
       const pages = parseInt(response.headers.get('X-Document-Pages') || '0');
-      const characters = parseInt(response.headers.get('X-Document-Characters') || '0');
+      const characters =
+        parseInt(response.headers.get('X-Document-Characters') || '0');
       const documentUrl = response.headers.get('X-Document-Url') || '';
 
       const documentContext: DocumentContext = {
@@ -220,25 +228,34 @@ export class ChatOperationsService {
       };
 
       // Update document store
-      documentStore.setUploadState(false, undefined, 100);
-      documentStore.setDocument(documentContext);
+      dispatch({ type: 'SET_DOCUMENT', payload: documentContext });
+      dispatch({
+        type: 'SET_OPERATION',
+        payload: {
+          type: 'uploading',
+          message: 'Processing complete.',
+          progress: 100,
+        },
+      });
 
       // Handle query processing if present
-      if (withQuery && messageStore) {
-        await this.handleDocumentStreamingResponse(response, messageStore, withQuery);
+      if (withQuery) {
+        await this.handleDocumentStreamingResponse(response, dispatch, withQuery);
       }
-
+      
+      dispatch({ type: 'SET_OPERATION', payload: { type: 'idle' } });
       return { success: true, data: documentContext };
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Upload failed';
-      documentStore.setUploadState(false, errorMessage, 0);
-
+      const errorMessage =
+        error instanceof Error ? error.message : 'Upload failed';
       const chatError: ChatError = {
         type: this.categorizeError(error),
         message: errorMessage,
         retryable: this.isRetryableError(error),
       };
+
+      dispatch({ type: 'SET_ERROR', payload: chatError });
+      dispatch({ type: 'SET_OPERATION', payload: { type: 'idle' } });
 
       return { success: false, error: chatError };
     } finally {
@@ -261,17 +278,14 @@ export class ChatOperationsService {
    */
   private async handleStreamingResponse(
     response: Response,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-    }
+    dispatch: Dispatch<Action>,
   ): Promise<void> {
     const reader = response.body?.getReader();
     if (!reader) throw new Error('No response body available');
 
     let assistantMessage = '';
     const decoder = new TextDecoder();
-    
+
     // Create assistant message placeholder
     const assistantMessageId = (Date.now() + 1).toString();
     const assistantMessagePlaceholder: Message = {
@@ -281,7 +295,7 @@ export class ChatOperationsService {
       parts: [{ type: 'text', text: '' }],
     };
 
-    messageStore.addMessage(assistantMessagePlaceholder);
+    dispatch({ type: 'ADD_MESSAGE', payload: assistantMessagePlaceholder });
 
     try {
       while (true) {
@@ -296,17 +310,26 @@ export class ChatOperationsService {
             try {
               const jsonStr = line.slice(2);
               const textDelta = JSON.parse(jsonStr);
-              
+
               if (typeof textDelta === 'string') {
                 assistantMessage += textDelta;
-                
-                messageStore.updateMessage(assistantMessageId, {
-                  content: assistantMessage,
-                  parts: [{ type: 'text', text: assistantMessage }],
+
+                dispatch({
+                  type: 'UPDATE_MESSAGE',
+                  payload: {
+                    id: assistantMessageId,
+                    updates: {
+                      content: assistantMessage,
+                      parts: [{ type: 'text', text: assistantMessage }],
+                    },
+                  },
                 });
               }
             } catch (e) {
-              console.warn('[ChatOperations] Failed to parse streaming chunk:', line);
+              console.warn(
+                '[ChatOperations] Failed to parse streaming chunk:',
+                line,
+              );
             }
           }
         }
@@ -321,11 +344,8 @@ export class ChatOperationsService {
    */
   private async handleDocumentStreamingResponse(
     response: Response,
-    messageStore: {
-      addMessage: (message: Message) => void;
-      updateMessage: (id: string, updates: Partial<Message>) => void;
-    },
-    query: string
+    dispatch: Dispatch<Action>,
+    query: string,
   ): Promise<void> {
     // Create user message for the query
     const userMessage: Message = {
@@ -335,10 +355,10 @@ export class ChatOperationsService {
       parts: [{ type: 'text', text: query }],
     };
 
-    messageStore.addMessage(userMessage);
+    dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
 
     // Handle the streaming response
-    await this.handleStreamingResponse(response, messageStore);
+    await this.handleStreamingResponse(response, dispatch);
   }
 
   /**
@@ -346,18 +366,9 @@ export class ChatOperationsService {
    */
   private categorizeError(error: unknown): ChatError['type'] {
     if (error instanceof Error) {
-      if (error.message.includes('network') || error.message.includes('fetch')) {
-        return 'network';
-      }
-      if (error.message.includes('validation') || error.message.includes('invalid')) {
-        return 'validation';
-      }
-      if (error.message.includes('AI') || error.message.includes('model')) {
-        return 'ai_service';
-      }
-      if (error.message.includes('upload')) {
-        return 'upload';
-      }
+      if (error.name === 'AbortError') return 'cancelled';
+      if (error.message.includes('429')) return 'rate_limit';
+      if (error.message.includes('5xx')) return 'server';
     }
     return 'unknown';
   }
@@ -367,22 +378,15 @@ export class ChatOperationsService {
    */
   private isRetryableError(error: unknown): boolean {
     if (error instanceof Error) {
-      // Network errors are usually retryable
-      if (error.message.includes('network') || error.message.includes('timeout')) {
-        return true;
-      }
-      // Validation errors are not retryable
-      if (error.message.includes('validation')) {
-        return false;
-      }
+      return error.message.includes('5xx') || error.message.includes('429');
     }
-    return true; // Default to retryable for unknown errors
+    return false;
   }
 
   /**
    * Utility method for delays
    */
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 } 
