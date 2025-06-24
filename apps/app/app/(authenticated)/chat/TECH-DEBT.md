@@ -62,35 +62,6 @@ This document tracks current technical debt and required work for the chat featu
 
 ---
 
-## 3. Legacy Code Cleanup Required 🔴
-**Severity:** 🔴 **High** - Maintenance burden and developer confusion
-
-**What**: Legacy chat hooks and adapters remain in codebase after successful migration
-
-**Current State:**
-- use-custom-chat.ts (217 lines) - unused legacy hook  
-- use-document-processor.ts (191 lines) - unused legacy hook  
-- use-message-integration.ts (51 lines) - unused legacy hook
-- Legacy adapter files (306 lines) - no longer needed migration helpers
-- page-legacy-backup.tsx (646 lines) - migration backup file
-
-**Immediate Impact:** 
-- Bundle size overhead (~1000+ lines of dead code)
-- Developer confusion about which patterns to use
-- Risk of accidentally importing deprecated patterns
-- Maintenance overhead for unused code
-
-**Resolution Path:**
-1. Remove all unused legacy hook files immediately
-2. Remove temporary adapter files and migration helpers
-3. Keep page-legacy-backup.tsx for emergency rollback only
-4. Add TypeScript lint rules preventing legacy imports
-5. Measure bundle size reduction and performance improvement
-
-**Revisit Milestone:** Next maintenance sprint (high priority)
-
----
-
 ## 4. Mock Workspace Integration ⚠️
 
 **What**: File upload dropdown includes "Add from Workspace" option that only shows toast notification instead of actual functionality.
@@ -118,30 +89,6 @@ This document tracks current technical debt and required work for the chat featu
 - User permission system
 - Document indexing service
 - File browser component library
-
----
-
-## 5. ~~Input State Management Fragmentation~~ ✅ **RESOLVED**
-
-**What**: Send-lock logic was scattered across multiple locations without centralized coordination.
-
-**Status**: ✅ **RESOLVED** - Unified architecture consolidated input state management
-
-**What was resolved**:
-- Unified state management through `useChatOperations` hook
-- Single source of truth for all loading and processing states
-- Centralized input validation and send-blocking logic
-- Simplified component logic with clear state management
-
-**Current Implementation**:
-```typescript
-// Centralized through unified architecture:
-const chatOperations = useChatOperations();
-const isLoading = chatOperations.isBusy;
-// Single source handles all send-blocking conditions
-```
-
-**Verification**: Input state management now properly centralized through unified architecture
 
 ---
 
@@ -202,10 +149,6 @@ catch (err) {
 
 **Revisit Milestone**: **Phase 3** - After core functionality stabilized
 
-## 📊 **CURRENT PRIORITY QUEUE**
-
-### **🔥 CRITICAL (Enterprise Deployment Blockers)**
-
 ### **🟡 MEDIUM (Future Enhancements)**
 - **#4** Mock Workspace Integration
 - **#7** Frontend Correlation ID Integration ✅ **Backend Complete**
@@ -221,20 +164,8 @@ catch (err) {
 
 ---
 
-## 🚨 **MIGRATION ACCOMPLISHED - CURRENT STATE**
-
-### **✅ What Was Delivered**
-- **Unified Architecture**: MessageStoreProvider + DocumentContext + useChatOperations pattern in production
-- **Hook Violations Fixed**: 0 React errors, eliminated all runtime Hook violations
-- **Production Migration**: Successfully replaced legacy page.tsx with unified implementation
-- **Code Quality**: TypeScript compilation passes, proper React patterns implemented
-- **Customer Value**: Improved stability and user experience delivered
-
 ### **❌ What Needs Attention**
-- **Legacy Code Cleanup**: ~1000+ lines of unused legacy code creating maintenance burden
-- **Performance Monitoring**: No metrics or monitoring for production performance
 - **Edge Case Testing**: Comprehensive testing of stress scenarios and edge cases
-- **Documentation**: Need to update all references to old architecture patterns
 
 ### **📊 Current Impact Assessment**
 - **Platform Benefits**: 100% achieved - Architecture stable and in production
@@ -250,52 +181,6 @@ catch (err) {
 2. Add performance monitoring to production
 3. Comprehensive edge case testing
 4. Update documentation and development guidelines
-
----
-
-## **Component Migration Strategy** ✅ **COMPLETE**
-
-**Status**: ✅ **COMPLETE** - Main chat component successfully migrated to unified architecture
-
-**What was accomplished**:
-- Successfully migrated main chat page from legacy 3-source state management
-- Proven unified architecture works in production with real users
-- Established working pattern for future component development
-- Demonstrated successful migration path from complex to unified state
-
-**Current State**:
-- Primary chat component using unified MessageStoreProvider + DocumentContext pattern
-- Legacy hooks remain in codebase but are no longer used in production
-- Backup file (page-legacy-backup.tsx) available for emergency rollback
-
----
-
-## **Legacy Code Cleanup** 🔴 **URGENT - MOVED TO #3**
-
-**Status**: 🔴 **HIGH PRIORITY** - See issue #3 above for current details
-
-**Impact**: This is now the most urgent technical debt item as migration is complete but cleanup remains.
-
----
-
-## 8. Button Interaction Redesign 🟡
-**Severity:** 🟡 **Medium** - User experience enhancement
-
-**What**: The current button layout in the chat input area is functional but not optimal. Actions like "add attachment" are hidden behind a dropdown menu, and the visual hierarchy could be clearer.
-
-**Why it was not done**: The initial design prioritized fitting all actions into a compact space.
-
-**Immediate Impact**:
-- Slightly increased cognitive load for users trying to find the upload action.
-- The interaction model could be more intuitive and direct.
-
-**Suggested Resolution Path**:
-1. Re-evaluate the button layout in the input area.
-2. Consider replacing the dropdown with dedicated, visible icon buttons for primary actions (e.g., upload, prompt library).
-3. Ensure all interaction targets meet accessibility standards (e.g., 44x44px touch targets).
-4. Add clear hover and focus states to all buttons to improve discoverability.
-
-**Revisit Milestone**: Phase 2 - Structural Improvements
 
 ---
 
@@ -319,27 +204,22 @@ catch (err) {
 **Revisit Milestone**: Phase 3 - UX Enhancements
 
 ---
-
-## 10. Layout Not Fully Adaptive 🟡
-**Severity:** 🟡 **Medium** - Mobile/Tablet experience
-
-**What**: The chat interface was designed primarily for desktop and is not fully optimized for smaller viewports.
-
-**Why it was not done**: The initial design and testing were focused on the primary desktop use case.
-
-**Immediate Impact**:
-- A suboptimal user experience on mobile and tablet devices.
-- Elements may become cramped, overlap, or be difficult to interact with on smaller screens.
-
-**Suggested Resolution Path**:
-1. Conduct a full responsive design review of the chat component.
-2. Implement responsive breakpoints to adjust the layout of the input area, message bubbles, and header.
-3. Test thoroughly on a range of real and emulated mobile/tablet devices.
-
-**Revisit Milestone**: Phase 3 - UX Enhancements
-
----
 ### New Tech-Debt Surfaced (Post-Implementation)
 2. **Feed-Ready Flicker** – `NotificationsTrigger` disappears briefly while `isFeedReady` toggles. Add a skeleton or keep the icon disabled until ready to avoid layout shift.
-3. **Provider Re-renders** – The new `KnockFeedReadyContext` value changes on every auth state update. Memoise the context value to prevent unnecessary subtree renders.
-4. **Env Safety in Preview Builds** – `KNOCK_SIGNING_KEY` is now required. Preview/CI environments must either supply a stub value or set `SKIP_ENV_VALIDATION=true` to prevent build failures.
+3. **Unnecessary Re-renders in NotificationsProvider** – The `onUserTokenExpiring` callback passed to `KnockProvider` is re-created on every render of `NotificationsProvider`. This can cause unnecessary re-renders of the `KnockProvider` and its children when auth state changes, even if the user token remains the same. The callback should be memoized with `useCallback`.
+4. **Env Safety in Preview Builds (Not debt)** – `KNOCK_SIGNING_KEY` is now required. Preview/CI environments must either supply a stub value or set `SKIP_ENV_VALIDATION=true` to prevent build failures.
+5. **Singleton Service & State Collision** – `ChatOperationsService` is a module-level singleton. Multiple browser tabs will share the same instance, causing `abortController` and polling timers to collide. An action in one tab can cancel an action in another.
+6. **Polling Memory Leak** – The polling mechanism in `ChatOperationsService` is never cleaned up on component unmount, leading to memory leaks and stray network requests when navigating away from the chat page.
+7. **Stale Hook Dependencies** – `useCallback` hooks in `use-unified-chat-operations.ts` are missing `dispatch` in their dependency arrays, creating a risk of stale closures, flagged by ESLint's `exhaustive-deps` rule.
+8. **Divergent State APIs** – The feature has two ways to access state: the low-level `useUnifiedChat` hook and the high-level `useUnifiedChatOperations` hook. This bypasses the service layer, creating an ambiguous and unsafe API surface.
+9. **Missing Tests for Critical Paths** – No unit or E2E tests exist for the new error handling in the polling logic or for component cleanup, creating a high risk of regressions.
+
+## 📝 DEBT ADDITION GUIDELINES
+
+When adding new technical debt:
+
+1. **Classify severity** (Critical 🔴 / High ⚠️ / Medium 🟡)
+2. **Document the trade-off reason** (speed vs quality decision)
+3. **Set clear resolution criteria** (what needs to be done)
+4. **Assign milestone** (when this should be addressed)
+5. **Track impact** (what breaks if this isn't fixed)

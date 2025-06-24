@@ -40,13 +40,17 @@ const MessageSchema = z.object({
 
 const ChatRequestSchema = z.object({
   messages: z.array(MessageSchema).min(1, 'At least one message is required'),
-  documentId: z.string().optional(),
-  documentContext: z.object({
-    fileName: z.string(),
-    pages: z.number(),
-    characters: z.number(),
-  }).optional(),
-  documentUrl: z.string().url().optional(),
+  documentContext: z
+    .object({
+      documentId: z.string(),
+      documentUrl: z.string().url(),
+      fileName: z.string(),
+      // The client doesn't send these, so they are not needed here.
+      // The authoritative source is the cached document record.
+      // pages: z.number(),
+      // characters: z.number(),
+    })
+    .optional(),
 });
 
 // Content filtering for enterprise compliance
@@ -105,7 +109,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const validatedInput = ChatRequestSchema.parse(body);
     
-    const { messages, documentId, documentContext, documentUrl } = validatedInput;
+    const { messages, documentContext } = validatedInput;
 
     // SECURITY: Validate message content
     const userMessages = messages.filter(m => m.role === 'user');
@@ -160,8 +164,10 @@ export async function POST(req: NextRequest) {
     let systemPrompt = baseSystemPrompt;
     
     // If document context is provided, enhance the system prompt
-    if (documentId && documentContext && documentUrl) {
-      console.log('[AI Chat] Using document context for:', documentContext.fileName, {
+    if (documentContext) {
+      const { documentId, documentUrl, fileName } = documentContext;
+
+      console.log('[AI Chat] Using document context for:', fileName, {
         correlationId: authContext.correlationId,
         documentId,
       });
@@ -193,10 +199,12 @@ export async function POST(req: NextRequest) {
           // Fallback: Parse document content from the stored URL
           const pdfResult = await parsePDFWithFallback(documentUrl);
           
+          // Note: The page/character count from the original context might be stale
+          // if the document was updated. We use what we can.
           systemPrompt = createDocumentChatPrompt({
-            fileName: documentContext.fileName,
-            pages: documentContext.pages,
-            characters: documentContext.characters,
+            fileName: fileName,
+            pages: pdfResult.pages, // Use fresh data from parse
+            characters: pdfResult.text.length, // Use fresh data from parse
             documentText: pdfResult.text,
           });
         }
@@ -217,7 +225,7 @@ export async function POST(req: NextRequest) {
         ...messages
       ] as any,
       temperature: aiModelConfig.temperature,
-      maxTokens: documentId ? aiModelConfig.maxTokens.documentAnalysis : aiModelConfig.maxTokens.general,
+      maxTokens: documentContext ? aiModelConfig.maxTokens.documentAnalysis : aiModelConfig.maxTokens.general,
     });
 
     const response = result.toDataStreamResponse();

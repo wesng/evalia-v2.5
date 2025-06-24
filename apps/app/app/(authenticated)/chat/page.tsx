@@ -16,7 +16,9 @@ import { toast } from 'sonner';
 import { LoadingIndicator } from './components/LoadingIndicator';
 import { ChatErrorDisplay } from './components/ChatErrorDisplay';
 import { ChatEmptyState } from './components/ChatEmptyState';
+import { FileAttachmentChip } from '@repo/design-system/components/ui/file-attachment-chip';
 import { cn } from '@repo/design-system/lib/utils';
+import type { Message } from './types/message-store.types';
 
 // UNIFIED ARCHITECTURE IMPORTS (replacing legacy hooks)
 import { UnifiedChatProvider } from './context/UnifiedChatProvider';
@@ -42,22 +44,21 @@ function ChatPageContent() {
 
   // UNIFIED ARCHITECTURE - Single source of truth
   const chatOperations = useChatOperations();
-
-  // Simplified state access (no complex allMessages logic needed)
-  const messages = chatOperations.messageState.messages;
-  const isLoading = chatOperations.isBusy;
-  const operationStatus = chatOperations.operationStatus;
-  const currentError = chatOperations.currentError;
+  
+  // Simplified state access with new state model
+  const { messages } = chatOperations.messageState;
+  const { fileStatus, chatStatus, document, error } = chatOperations.unifiedState;
+  const isLoading = fileStatus.type === 'uploading' || fileStatus.type === 'processing' || chatStatus.type === 'sending' || chatStatus.type === 'streaming';
 
   const placeholderText = useMemo(() => {
-    if (chatOperations.documentState.currentDocument) {
+    if (document) {
       return 'Ask a question about your document...';
     }
     if (messages.length === 0) {
       return 'Type your message or upload a document...';
     }
     return 'Ask a follow-up question...';
-  }, [chatOperations.documentState.currentDocument, messages.length]);
+  }, [document, messages.length]);
 
   // Handle input changes
   const handleInputChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -131,17 +132,16 @@ function ChatPageContent() {
     try {
       console.log('[UnifiedChat] Starting document upload:', file.name);
       
-      // UNIFIED: Single operation call replaces complex document processor logic
       const result = await chatOperations.uploadDocument(file);
       
       if (result.success) {
-        toast.success('Document uploaded successfully');
+        toast.success('File is processing in the background.');
       } else {
-        toast.error('Document upload failed');
+        toast.error('Document upload failed. Please try again.');
       }
     } catch (error) {
       console.error('[UnifiedChat] Document upload failed:', error);
-      toast.error('Document upload failed');
+      toast.error('An unexpected error occurred during upload.');
     }
   }, [chatOperations]);
 
@@ -166,9 +166,9 @@ function ChatPageContent() {
 
   // Handle document removal
   const handleRemoveDocument = useCallback(() => {
-    // TODO: Add removeDocument to chatOperations
+    chatOperations.removeDocument();
     toast.success('Document removed');
-  }, []);
+  }, [chatOperations]);
 
   // Handle message copying
   const handleCopyMessage = useCallback(async (messageId: string, content: string) => {
@@ -273,7 +273,7 @@ function ChatPageContent() {
     previousMessageCountRef.current = messages.length;
   }, [messages.length, isUserScrolling, scrollToBottom]);
 
-  // Cleanup
+  // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       if (scrollTimeoutRef.current) {
@@ -285,87 +285,118 @@ function ChatPageContent() {
   return (
     <div className="flex h-full max-h-screen flex-col">
       {/* Main chat display */}
-      <div 
-        ref={scrollContainerRef}
-        onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-4"
-      >
-        <div className="mx-auto max-w-4xl space-y-6">
-          {messages.length === 0 && !isLoading ? (
-            <ChatEmptyState onPromptSelect={handlePromptSelect} />
-          ) : (
-            messages.map((m) => (
-              <div
-                key={m.id}
-                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div className={`flex gap-3 max-w-[80%] ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                  <div className="flex-shrink-0">
-                    {m.role === 'user' ? (
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
-                        <User className="w-5 h-5 text-white" />
-                      </div>
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-success-500 to-success-600 flex items-center justify-center shadow-md">
-                        <Bot className="w-5 h-5 text-white" />
-                      </div>
-                    )}
-                  </div>
-                  <div className={`space-y-2 ${m.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-neutral-500">
-                        {m.role === 'user' ? 'You' : 'Evalia AI'}
-                      </span>
-                      <span className="text-xs text-neutral-400">
-                        {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </div>
-                    <div className={cn(
-                      'whitespace-pre-wrap rounded-lg px-4 py-3',
-                      m.role === 'user'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted'
-                    )}>
-                      {m.content}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Scroll to bottom button */}
-      {showScrollToBottom && (
-        <Button
-          onClick={() => scrollToBottom(true)}
-          className="absolute bottom-20 right-6 z-40 h-12 w-12 rounded-full shadow-lg"
-          size="sm"
+      <Card className="flex h-[calc(100vh-4rem)] w-full flex-col">
+        {/* Chat messages area */}
+        <CardContent 
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto p-4 lg:p-6"
         >
-          <ChevronDown className="w-4 h-4" />
-        </Button>
-      )}
+          {messages.length === 0 && !isLoading ? (
+            <ChatEmptyState 
+              onPromptSelect={handlePromptSelect}
+            />
+          ) : (
+            <div className="space-y-6">
+              {messages.map((message: Message, index: number) => (
+                <div
+                  key={message.id || `msg-${index}`}
+                  className={cn(
+                    'flex items-start gap-3',
+                    message.role === 'user' ? 'justify-end' : 'justify-start'
+                  )}
+                >
+                  {message.role === 'assistant' && (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Bot size={20} />
+                    </div>
+                  )}
+                  <div
+                    className={cn(
+                      'max-w-[80%]',
+                      message.role === 'user'
+                        ? 'rounded-bl-xl rounded-tl-xl rounded-tr-xl bg-muted p-3'
+                        : 'rounded-br-xl rounded-tl-xl rounded-tr-xl bg-card p-3 shadow-sm'
+                    )}
+                  >
+                    {message.content}
+                  </div>
+                  {message.role === 'user' && (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <User size={20} />
+                    </div>
+                  )}
+                   <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 opacity-50 hover:opacity-100"
+                      onClick={() => handleCopyMessage(message.id, message.content)}
+                    >
+                      {copiedMessageId === message.id ? <Check size={16} /> : <Copy size={16} />}
+                    </Button>
+                </div>
+              ))}
+               <div ref={messagesEndRef} />
+            </div>
+          )}
+          
+          {/* Loading and Error states at the bottom of messages */}
+          {isLoading && fileStatus.type === 'uploading' && (
+            <LoadingIndicator 
+              type={fileStatus.type}
+              message={fileStatus.message || ''}
+              progress={fileStatus.progress}
+            />
+          )}
 
-      {/* Input area */}
-      <div className="border-t bg-background p-4">
-        <div className="relative mx-auto max-w-4xl">
-          <form onSubmit={handleSubmit}>
-            <div className="relative">
+          {error && !isLoading && (
+            <ChatErrorDisplay 
+              error={error}
+              onDismiss={chatOperations.clearAllErrors}
+            />
+          )}
+        </CardContent>
+
+        {/* Scroll to bottom button */}
+        {showScrollToBottom && (
+          <Button 
+            onClick={() => scrollToBottom(true)}
+            className="absolute bottom-24 right-6 z-10 rounded-full"
+            variant="outline"
+            size="icon"
+          >
+            <ChevronDown />
+          </Button>
+        )}
+
+        {/* Chat input area */}
+        <div className="border-t bg-background p-4">
+          <div className="relative mx-auto max-w-4xl">
+            {/* ATTACHMENT CHIP GOES HERE */}
+            {document && (
+              <div className="mb-2">
+                <FileAttachmentChip
+                  fileName={document.fileName}
+                  status={fileStatus.type === 'idle' ? 'default' : fileStatus.type}
+                  progress={fileStatus.progress}
+                  onRemove={handleRemoveDocument}
+                />
+              </div>
+            )}
+            <form onSubmit={handleSubmit} className="relative">
               <Textarea
                 ref={textareaRef}
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholderText}
-                className="min-h-[40px] w-full resize-none rounded-md border-border bg-input px-4 py-2 pr-20 shadow-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="min-h-[48px] w-full resize-none rounded-md border-border bg-input px-12 py-3 pr-20 shadow-sm"
               />
-              <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-2">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="group">
-                      <Paperclip className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
+                      <Paperclip className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
                       <span className="sr-only">Attach File</span>
                     </Button>
                   </DropdownMenuTrigger>
@@ -380,54 +411,45 @@ function ChatPageContent() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Button
-                  type="submit"
-                  size="icon"
-                  className="h-8 w-8 rounded-full"
+              </div>
+              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+                <Button 
+                  type="submit" 
+                  size="icon" 
+                  className="rounded-full" 
                   disabled={isLoading || !input.trim()}
+                  aria-label="Send message"
                 >
-                  <Send className="h-4 w-4" />
-                  <span className="sr-only">Send</span>
+                  <Send className="h-5 w-5" />
                 </Button>
               </div>
+            </form>
+            <div className="mt-2 flex items-center justify-between">
+              {/* Helper text for attachments */}
+              <p className="text-xs text-muted-foreground">
+                {document 
+                  ? "You can remove attachments before sending."
+                  : "You can attach a PDF to start your analysis."
+                }
+              </p>
+              {/* Prompt Library Button */}
+              <SimplePromptLibrary onPromptSelect={handlePromptSelect} />
             </div>
-          </form>
-          <div className="mt-2">
-            <SimplePromptLibrary 
-              onPromptSelect={handlePromptSelect} 
-              size="sm"
-              variant="outline"
-              className="w-full justify-start"
-            />
+            <input type="file" ref={fileInputRef} onChange={handleFileSelect} className="hidden" accept="application/pdf" />
           </div>
         </div>
-      </div>
-
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileSelect}
-        className="hidden"
-        accept=".pdf,.docx,.txt"
-      />
-
-      {/* Global Status Indicators */}
-      {isLoading && operationStatus.type !== 'idle' && (
-        <LoadingIndicator 
-          type={operationStatus.type} 
-          message={operationStatus.message} 
-          progress={operationStatus.progress} 
-        />
-      )}
-      {currentError && <ChatErrorDisplay error={currentError} onDismiss={chatOperations.clearAllErrors} />}
+      </Card>
     </div>
   );
 }
 
+/**
+ * Main page component - wraps the chat content in the required providers.
+ */
 export default function ChatPage() {
   return (
     <UnifiedChatProvider>
       <ChatPageContent />
     </UnifiedChatProvider>
   );
-} 
+}

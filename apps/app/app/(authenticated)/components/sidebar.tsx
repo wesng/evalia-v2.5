@@ -31,6 +31,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  SidebarTrigger,
   useSidebar,
 } from '@repo/design-system/components/ui/sidebar';
 import { cn } from '@repo/design-system/lib/utils';
@@ -130,9 +131,10 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
 
   return (
     <>
-      <Sidebar variant="inset" className="bg-sidebar text-sidebar-foreground border-sidebar-border">
+      <Sidebar variant="inset" collapsible="icon" className="bg-sidebar text-sidebar-foreground border-sidebar-border">
         <SidebarHeader className="border-b border-sidebar-border bg-primary-900/50">
-          <div className="flex h-16 shrink-0 items-center px-4">
+          <div className="flex h-16 shrink-0 items-center px-4 gap-2">
+            <SidebarTrigger variant="ghost" size="icon" className="-ml-1" />
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white font-bold text-sm">
                 E
