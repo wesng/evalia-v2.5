@@ -23,6 +23,12 @@ import {
   ErrorType, 
   createErrorResponse 
 } from '../lib/error-handling';
+import {
+  extractCitationsFromResponse,
+  validateCitations,
+  createFallbackCitations,
+  logCitationMetrics
+} from '../lib/citation-utils';
 
 export const maxDuration = 30;
 

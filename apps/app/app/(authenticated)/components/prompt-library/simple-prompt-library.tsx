@@ -96,12 +96,15 @@ const SIDEBAR_NAV = [
 ];
 
 // Main Component
-export const SimplePromptLibrary = (props: { 
-  onPromptSelect: (prompt: string) => void; 
-  disabled?: boolean; 
-  size?: any; 
-  variant?: any; 
-  className?: string; 
+export const SimplePromptLibrary = ({
+  onPromptSelect,
+  ...props
+}: {
+  onPromptSelect: (prompt: string) => void;
+  disabled?: boolean;
+  size?: any;
+  variant?: any;
+  className?: string;
 }) => {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 768px)');
@@ -117,8 +120,8 @@ export const SimplePromptLibrary = (props: {
           {props.size !== 'icon' && <span className="ml-2">Prompt Library</span>}
         </Button>
       </Trigger>
-      <Content className={cn("max-w-5xl p-0 gap-0", isDesktop && "min-w-[800px]")}>
-        <PromptContent onPromptSelect={props.onPromptSelect} onOpenChange={setOpen} isDesktop={isDesktop} />
+      <Content className={cn('max-w-5xl p-0 gap-0', isDesktop && 'min-w-[800px]')}>
+        <PromptContent onPromptSelect={onPromptSelect} onOpenChange={setOpen} isDesktop={isDesktop} />
       </Content>
     </Component>
   );

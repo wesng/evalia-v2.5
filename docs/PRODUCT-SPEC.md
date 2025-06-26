@@ -66,7 +66,7 @@ We ship a **full‑stack flow** that these two personas can complete without ERP
 
 ### ✅ **COMPLETED & WORKING**
 - **Document Processing Pipeline**: PDF upload, parsing, trust analysis with scoring algorithms
-- **AI Chat Interface**: Streaming GPT-4o-mini integration with conversation management
+- **AI Chat Interface**: Streaming gpt-4o integration with conversation management
 - **Enterprise Prompt Library**: Full CRUD API, multi-tenant database schema, UI components
 - **Trust Scoring Engine**: Automated risk assessment with configurable scoring rules
 - **TurboRepo Monorepo**: Shared packages architecture with proper dependency management
@@ -100,7 +100,7 @@ We ship a **full‑stack flow** that these two personas can complete without ERP
 | **Frontend** | ✅ Complete | Next.js 14 App Router, TypeScript, modern UI components |
 | **Backend** | ✅ Complete | Next.js API routes, Prisma ORM with complex schema |
 | **Database** | ✅ Complete | PostgreSQL via Neon with multi-tenant isolation |
-| **AI Integration** | ✅ Complete | OpenAI GPT-4o-mini with streaming, document analysis |
+| **AI Integration** | ✅ Complete | OpenAI gpt-4o with streaming, document analysis |
 | **File Storage** | ✅ Complete | Vercel Blob with secure upload pipeline |
 | **Real-time** | 🚧 Infrastructure Ready | Liveblocks configured, integration partial |
 | **Authentication** | 🚧 Foundation Ready | Database isolation complete, SSO needs work |

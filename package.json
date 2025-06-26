@@ -8,13 +8,12 @@
     "dist/index.js"
   ],
   "scripts": {
-    "build": "turbo build",
+    "build": "turbo run build",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "dev": "turbo dev",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
+    "dev": "turbo run dev",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "generate": "turbo generate",
-    "lint": "biome lint --write .",
+    "lint": "turbo run lint",
     "lint:check": "biome lint .",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
@@ -25,16 +24,22 @@
     "translate": "turbo translate",
     "boundaries": "turbo boundaries",
     "bump-deps": "npx npm-check-updates --deep -u -x react-day-picker",
-    "bump-ui": "npx shadcn@latest add --all --overwrite -c packages/design-system"
+    "bump-ui": "npx shadcn@latest add --all --overwrite -c packages/design-system",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@auto-it/first-time-contributor": "^11.3.0",
     "@biomejs/biome": "1.9.4",
+    "@changesets/cli": "^2.27.7",
+    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "*",
     "@turbo/gen": "^2.5.3",
     "@types/node": "^22.15.21",
     "@vercel/node": "^5.2.2",
     "@vitejs/plugin-react": "^4.5.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "msw": "^2.10.2",
     "tsup": "^8.5.0",
     "turbo": "^2.5.3",
     "typescript": "^5.8.3",
@@ -51,13 +56,18 @@
     "@clack/prompts": "^0.11.0",
     "ai": "^4.3.16",
     "commander": "^14.0.0",
+    "mammoth": "^1.4.25",
     "openai": "^5.3.0",
-    "zod": "^3.25.64",
-    "mammoth": "^1.4.25"
+    "zod": "^3.25.64"
   },
   "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "msw": {
+    "workerDirectory": [
+      "apps/storybook/public"
+    ]
+  }
 }

@@ -126,7 +126,7 @@ export async function analyzeDocumentText(
     console.log('[AI Scanner] OpenAI client initialized successfully');
     
     const response = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       temperature: 0.1, // Lower temperature for more consistent JSON
       response_format: { type: "json_object" }, // Force JSON response
       messages: [
