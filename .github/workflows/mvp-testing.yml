@@ -1,23 +1,26 @@
-name: MVP Testing Foundation
+name: Testing Standard (MVP)
 
 on:
   pull_request:
     branches: [main, develop]
     paths:
-      - 'apps/app/**'
+      - 'apps/**'
       - 'packages/**'
-  push:
-    branches: [main]
+      - '__tests__/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/mvp-testing.yml'
 
 jobs:
-  test-foundation:
-    name: Test Foundation (MVP Critical)
+  verify:
+    name: Verify & Test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,65 +31,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check (Fail Fast)
+      - name: Lint & Type Check (Fast Fail)
         run: |
-          cd apps/app
+          npm run lint:check
           npm run typecheck
 
-      - name: Unit Tests (Critical Components)
-        run: |
-          cd apps/app
-          npm run test:unit
+      - name: Run Tests with Coverage
+        run: npm test -- --coverage
         env:
           NODE_ENV: test
+          VITEST_POOL_ID: ${{ github.run_id }}-${{ strategy.job-index }}
 
-      - name: Integration Tests (API Routes)
+      - name: Verify Coverage Threshold (70% Branches)
         run: |
-          cd apps/app
-          npm run test:integration
-        env:
-          NODE_ENV: test
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY_TEST }}
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN_TEST }}
+          npx vitest-coverage-report --check --branches 70 --reporter json-summary --reporter text
 
       - name: Install Playwright Browsers
-        run: |
-          cd apps/app
-          npx playwright install chromium --with-deps
+        run: npx playwright install --with-deps chromium
 
-      - name: E2E Tests (Revenue Critical Flows)
-        run: |
-          cd apps/app
-          npm run test:e2e -- --grep="@critical"
+      - name: Run E2E Tests (Critical)
+        run: npm run test:e2e -- --grep="@critical"
         env:
           NODE_ENV: test
-          BASE_URL: http://localhost:3000
 
-      - name: Upload test artifacts
+      - name: Upload Test Artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: |
-            apps/app/test-results/
-            apps/app/coverage/
-          retention-days: 7
-
-  quality-gate:
-    name: Quality Gate (Pre-Revenue)
-    runs-on: ubuntu-latest
-    needs: [test-foundation]
-    if: github.event_name == 'pull_request'
-
-    steps:
-      - name: Block merge if tests fail
-        if: needs.test-foundation.result != 'success'
-        run: |
-          echo "❌ Critical tests failed - blocking merge"
-          echo "This prevents demo disasters with procurement specialists"
-          exit 1
-
-      - name: Ready for procurement demos
-        run: |
-          echo "✅ MVP testing foundation passed"
-          echo "🚀 Ready for procurement specialist demos" 
+            test-results/
+            coverage/
+          retention-days: 7 

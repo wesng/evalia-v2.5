@@ -800,7 +800,7 @@ export async function secureAIRequest(prompt: string, userContext: UserContext) 
   
   try {
     const response = await secureOpenAIClient.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [
         {
           role: 'system',

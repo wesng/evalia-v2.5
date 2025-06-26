@@ -23,6 +23,9 @@ import type { Message } from './types/message-store.types';
 // UNIFIED ARCHITECTURE IMPORTS (replacing legacy hooks)
 import { UnifiedChatProvider } from './context/UnifiedChatProvider';
 import { useUnifiedChatOperations as useChatOperations } from './hooks/use-unified-chat-operations';
+// Citation components
+import { MessageWithCitations } from './components/MessageWithCitations';
+import { type CitationMetadata } from './components/CitationButton';
 
 // Component using unified architecture (inner component)
 function ChatPageContent() {
@@ -49,6 +52,7 @@ function ChatPageContent() {
   const { messages } = chatOperations.messageState;
   const { fileStatus, chatStatus, document, error } = chatOperations.unifiedState;
   const isLoading = fileStatus.type === 'uploading' || fileStatus.type === 'processing' || chatStatus.type === 'sending' || chatStatus.type === 'streaming';
+  const isStreaming = chatStatus.type === 'streaming';
 
   const placeholderText = useMemo(() => {
     if (document) {
@@ -313,27 +317,34 @@ function ChatPageContent() {
                   )}
                   <div
                     className={cn(
-                      'max-w-[80%]',
+                      'max-w-[80%] rounded-xl px-4 py-2',
                       message.role === 'user'
-                        ? 'rounded-bl-xl rounded-tl-xl rounded-tr-xl bg-muted p-3'
-                        : 'rounded-br-xl rounded-tl-xl rounded-tr-xl bg-card p-3 shadow-sm'
+                        ? 'bg-foreground text-background'
+                        : 'bg-muted'
                     )}
                   >
-                    {message.content}
+                    <MessageWithCitations
+                      data={message}
+                      isStreaming={isStreaming && index === messages.length - 1}
+                      onCitationClick={(citation: CitationMetadata) => {
+                        console.log('Citation clicked:', citation);
+                        // TODO: Implement document highlighting when PDF viewer is available
+                      }}
+                    />
                   </div>
                   {message.role === 'user' && (
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
                       <User size={20} />
                     </div>
                   )}
-                   <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 opacity-50 hover:opacity-100"
-                      onClick={() => handleCopyMessage(message.id, message.content)}
-                    >
-                      {copiedMessageId === message.id ? <Check size={16} /> : <Copy size={16} />}
-                    </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 opacity-50 hover:opacity-100"
+                    onClick={() => handleCopyMessage(message.id, message.content)}
+                  >
+                    {copiedMessageId === message.id ? <Check size={16} /> : <Copy size={16} />}
+                  </Button>
                 </div>
               ))}
                <div ref={messagesEndRef} />

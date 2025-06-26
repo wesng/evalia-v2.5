@@ -229,6 +229,7 @@ export async function GET(request: NextRequest) {
           id: true,
           title: true,
           description: true,
+          content: true,
           category: true,
           scope: true,
           tags: true,
@@ -236,8 +237,6 @@ export async function GET(request: NextRequest) {
           createdAt: true,
           updatedAt: true,
           createdBy: true,
-          // Only include content preview for security
-          content: false, // Full content only returned when specifically requested
         },
         orderBy: [
           { usageCount: 'desc' }, // Most popular first
@@ -372,6 +371,7 @@ export async function POST(request: NextRequest) {
         id: true,
         title: true,
         description: true,
+        content: true,
         category: true,
         scope: true,
         tags: true,

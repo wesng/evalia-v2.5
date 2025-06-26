@@ -61,20 +61,6 @@ export const usePromptLibrary = () => {
       const data = await response.json();
       const fetchedPrompts = data.prompts || [];
       setPrompts(fetchedPrompts);
-      
-      // Pre-fetch content for all fetched prompts in the background
-      if (fetchedPrompts.length > 0) {
-        const promises = fetchedPrompts
-          .filter((p: PromptLibrary) => !promptCache.current.has(p.id) || !promptCache.current.get(p.id)?.content)
-          .map((p: PromptLibrary) => fetchPromptContent(p.id));
-
-        Promise.allSettled(promises).then(results => {
-          console.log('[PromptLibrary] Pre-fetching complete.', {
-            successful: results.filter(r => r.status === 'fulfilled').length,
-            failed: results.filter(r => r.status === 'rejected').length,
-          });
-        });
-      }
 
       // Optionally set analytics if provided
       if (data.analytics) {
