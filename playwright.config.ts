@@ -65,13 +65,13 @@ export default defineConfig({
 
   /* Output directory for test artifacts */
   outputDir: 'test-results/artifacts',
-  
+
   /* Ignore Vitest test files to prevent conflicts */
   testIgnore: [
     '**/__tests__/**/*',
     '**/node_modules/**',
     '**/apps/**/vitest*.config.ts',
     '**/*.unit.test.*',
-    '**/*.integration.test.*'
+    '**/*.integration.test.*',
   ],
-}); 
+});

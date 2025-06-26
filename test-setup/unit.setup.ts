@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
 import React from 'react';
+import { vi } from 'vitest';
 
 // Enhanced Next.js App Router mocking for enterprise testing
 const mockRouterState = {
@@ -23,8 +23,14 @@ vi.mock('next/navigation', () => ({
 }));
 
 // Mock Next.js App Router context - critical for component mounting
-const AppRouterContextProvider = ({ children }: { children: React.ReactNode }) => {
-  return React.createElement('div', { 'data-testid': 'app-router-mock' }, children);
+const AppRouterContextProvider = ({
+  children,
+}: { children: React.ReactNode }) => {
+  return React.createElement(
+    'div',
+    { 'data-testid': 'app-router-mock' },
+    children
+  );
 };
 
 vi.mock('next/dist/shared/lib/app-router-context.shared-runtime', () => ({
@@ -81,7 +87,7 @@ global.IntersectionObserver = vi.fn().mockImplementation(() => ({
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -136,28 +142,46 @@ class MockRange implements Range {
     } as any;
   }
 
-  cloneContents(): DocumentFragment { return new DocumentFragment(); }
-  cloneRange(): Range { return new MockRange(); }
-  collapse(toStart?: boolean): void {}
-  compareBoundaryPoints(how: number, sourceRange: Range): number { return 0; }
-  comparePoint(node: Node, offset: number): number { return 0; }
-  createContextualFragment(fragment: string): DocumentFragment { return new DocumentFragment(); }
+  cloneContents(): DocumentFragment {
+    return new DocumentFragment();
+  }
+  cloneRange(): Range {
+    return new MockRange();
+  }
+  collapse(_toStart?: boolean): void {}
+  compareBoundaryPoints(_how: number, _sourceRange: Range): number {
+    return 0;
+  }
+  comparePoint(_node: Node, _offset: number): number {
+    return 0;
+  }
+  createContextualFragment(_fragment: string): DocumentFragment {
+    return new DocumentFragment();
+  }
   deleteContents(): void {}
   detach(): void {}
-  extractContents(): DocumentFragment { return new DocumentFragment(); }
-  insertNode(node: Node): void {}
-  intersectsNode(node: Node): boolean { return false; }
-  isPointInRange(node: Node, offset: number): boolean { return false; }
-  selectNode(node: Node): void {}
-  selectNodeContents(node: Node): void {}
-  setEnd(node: Node, offset: number): void {}
-  setEndAfter(node: Node): void {}
-  setEndBefore(node: Node): void {}
-  setStart(node: Node, offset: number): void {}
-  setStartAfter(node: Node): void {}
-  setStartBefore(node: Node): void {}
-  surroundContents(newParent: Node): void {}
-  toString(): string { return ''; }
+  extractContents(): DocumentFragment {
+    return new DocumentFragment();
+  }
+  insertNode(_node: Node): void {}
+  intersectsNode(_node: Node): boolean {
+    return false;
+  }
+  isPointInRange(_node: Node, _offset: number): boolean {
+    return false;
+  }
+  selectNode(_node: Node): void {}
+  selectNodeContents(_node: Node): void {}
+  setEnd(_node: Node, _offset: number): void {}
+  setEndAfter(_node: Node): void {}
+  setEndBefore(_node: Node): void {}
+  setStart(_node: Node, _offset: number): void {}
+  setStartAfter(_node: Node): void {}
+  setStartBefore(_node: Node): void {}
+  surroundContents(_newParent: Node): void {}
+  toString(): string {
+    return '';
+  }
 }
 
 Object.defineProperty(document, 'createRange', {
@@ -190,10 +214,18 @@ vi.mock('@radix-ui/react-dropdown-menu', async () => {
   return {
     ...original,
     DropdownMenuTrigger: ({ children, ...props }: any) => {
-      return React.createElement('div', { ...props, 'data-testid': 'dropdown-trigger' }, children);
+      return React.createElement(
+        'div',
+        { ...props, 'data-testid': 'dropdown-trigger' },
+        children
+      );
     },
     DropdownMenuContent: ({ children, ...props }: any) => {
-      return React.createElement('div', { ...props, 'data-testid': 'dropdown-content' }, children);
+      return React.createElement(
+        'div',
+        { ...props, 'data-testid': 'dropdown-content' },
+        children
+      );
     },
   };
 });
@@ -206,4 +238,4 @@ vi.mock('sonner', () => ({
     info: vi.fn(),
     warning: vi.fn(),
   },
-})); 
+}));

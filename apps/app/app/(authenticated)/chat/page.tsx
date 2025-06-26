@@ -1,31 +1,41 @@
 'use client';
 
 import { Button } from '@repo/design-system/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@repo/design-system/components/ui/card';
-import { Textarea } from '@repo/design-system/components/ui/textarea';
-import { 
+import { Card, CardContent } from '@repo/design-system/components/ui/card';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@repo/design-system/components/ui/dropdown-menu';
-import { MessageCircle, Send, User, Bot, FileText, Paperclip, X, Copy, Check, ChevronDown, Folder, Upload } from 'lucide-react';
-import { SimplePromptLibrary } from '../components/prompt-library/simple-prompt-library';
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { toast } from 'sonner';
-import { LoadingIndicator } from './components/LoadingIndicator';
-import { ChatErrorDisplay } from './components/ChatErrorDisplay';
-import { ChatEmptyState } from './components/ChatEmptyState';
 import { FileAttachmentChip } from '@repo/design-system/components/ui/file-attachment-chip';
+import { Textarea } from '@repo/design-system/components/ui/textarea';
 import { cn } from '@repo/design-system/lib/utils';
+import {
+  Bot,
+  Check,
+  ChevronDown,
+  Copy,
+  Folder,
+  Paperclip,
+  Send,
+  Upload,
+  User,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { SimplePromptLibrary } from '../components/prompt-library/simple-prompt-library';
+import { ChatEmptyState } from './components/ChatEmptyState';
+import { ChatErrorDisplay } from './components/ChatErrorDisplay';
+import { LoadingIndicator } from './components/LoadingIndicator';
 import type { Message } from './types/message-store.types';
 
+import type { CitationMetadata } from './components/CitationButton';
+// Citation components
+import { MessageWithCitations } from './components/MessageWithCitations';
 // UNIFIED ARCHITECTURE IMPORTS (replacing legacy hooks)
 import { UnifiedChatProvider } from './context/UnifiedChatProvider';
 import { useUnifiedChatOperations as useChatOperations } from './hooks/use-unified-chat-operations';
-// Citation components
-import { MessageWithCitations } from './components/MessageWithCitations';
-import { type CitationMetadata } from './components/CitationButton';
 
 // Component using unified architecture (inner component)
 function ChatPageContent() {
@@ -33,10 +43,10 @@ function ChatPageContent() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  
+
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [input, setInput] = useState('');
-  
+
   // Enhanced scroll state management
   const [isUserScrolling, setIsUserScrolling] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
@@ -47,11 +57,16 @@ function ChatPageContent() {
 
   // UNIFIED ARCHITECTURE - Single source of truth
   const chatOperations = useChatOperations();
-  
+
   // Simplified state access with new state model
   const { messages } = chatOperations.messageState;
-  const { fileStatus, chatStatus, document, error } = chatOperations.unifiedState;
-  const isLoading = fileStatus.type === 'uploading' || fileStatus.type === 'processing' || chatStatus.type === 'sending' || chatStatus.type === 'streaming';
+  const { fileStatus, chatStatus, document, error } =
+    chatOperations.unifiedState;
+  const isLoading =
+    fileStatus.type === 'uploading' ||
+    fileStatus.type === 'processing' ||
+    chatStatus.type === 'sending' ||
+    chatStatus.type === 'streaming';
   const isStreaming = chatStatus.type === 'streaming';
 
   const placeholderText = useMemo(() => {
@@ -65,99 +80,111 @@ function ChatPageContent() {
   }, [document, messages.length]);
 
   // Handle input changes
-  const handleInputChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInput(event.target.value);
-  }, []);
+  const handleInputChange = useCallback(
+    (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+      setInput(event.target.value);
+    },
+    []
+  );
 
   // Handle form submission - SIMPLIFIED with unified operations
-  const handleSubmit = useCallback(async (event?: React.FormEvent) => {
-    if (event) {
-      event.preventDefault();
-    }
+  const handleSubmit = useCallback(
+    async (event?: React.FormEvent) => {
+      if (event) {
+        event.preventDefault();
+      }
 
-    if (isLoading) {
-      console.log('[UnifiedChat] Blocked submit during loading');
-      return;
-    }
+      if (isLoading) {
+        return;
+      }
 
-    const currentInput = input.trim();
-    if (!currentInput) {
-      console.log('[UnifiedChat] Blocked submit with empty input');
-      return;
-    }
+      const currentInput = input.trim();
+      if (!currentInput) {
+        return;
+      }
 
-    console.log('[UnifiedChat] Sending message:', currentInput.slice(0, 100) + '...');
+      // Clear input immediately for better UX
+      setInput('');
 
-    // Clear input immediately for better UX
-    setInput('');
+      // UNIFIED: Single operation call replaces complex legacy coordination
+      const result = await chatOperations.sendMessage(currentInput);
 
-    // UNIFIED: Single operation call replaces complex legacy coordination
-    const result = await chatOperations.sendMessage(currentInput);
-    
-    if (!result.success) {
-      console.error('[UnifiedChat] Send failed:', result);
-      // Restore input on failure
-      setInput(currentInput);
-    }
-  }, [isLoading, input, chatOperations]);
+      if (!result.success) {
+        // Restore input on failure
+        setInput(currentInput);
+      }
+    },
+    [isLoading, input, chatOperations]
+  );
 
   // Handle prompt library selection
-  const handlePromptSelect = useCallback((promptContent: string) => {
-    if (!promptContent || typeof promptContent !== 'string' || !promptContent.trim()) {
-      console.error('Invalid prompt content received:', promptContent);
-      toast.error('Invalid prompt content received');
-      return;
-    }
-
-    const newInput = input.trim() 
-      ? `${input.trim()} ${promptContent}` 
-      : promptContent;
-    
-    try {
-      setInput(newInput);
-      
-      // Focus textarea and set cursor position
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        setTimeout(() => {
-          if (textareaRef.current && newInput) {
-            textareaRef.current.setSelectionRange(newInput.length, newInput.length);
-          }
-        }, 0);
+  const handlePromptSelect = useCallback(
+    (promptContent: string) => {
+      if (
+        !promptContent ||
+        typeof promptContent !== 'string' ||
+        !promptContent.trim()
+      ) {
+        toast.error('Invalid prompt content received');
+        return;
       }
-    } catch (error) {
-      console.error('Error handling prompt selection:', error);
-      toast.error('Failed to add prompt to message');
-    }
-  }, [input]);
+
+      const newInput = input.trim()
+        ? `${input.trim()} ${promptContent}`
+        : promptContent;
+
+      try {
+        setInput(newInput);
+
+        // Focus textarea and set cursor position
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          setTimeout(() => {
+            if (textareaRef.current && newInput) {
+              textareaRef.current.setSelectionRange(
+                newInput.length,
+                newInput.length
+              );
+            }
+          }, 0);
+        }
+      } catch (_error) {
+        toast.error('Failed to add prompt to message');
+      }
+    },
+    [input]
+  );
 
   // Handle file upload - SIMPLIFIED with unified operations
-  const handleFileUpload = useCallback(async (file: File) => {
-    try {
-      console.log('[UnifiedChat] Starting document upload:', file.name);
-      
-      const result = await chatOperations.uploadDocument(file);
-      
-      if (result.success) {
-        toast.success('File is processing in the background.');
-      } else {
-        toast.error('Document upload failed. Please try again.');
+  const handleFileUpload = useCallback(
+    async (file: File) => {
+      try {
+        const result = await chatOperations.uploadDocument(file);
+
+        if (result.success) {
+          toast.success('File is processing in the background.');
+        } else {
+          toast.error('Document upload failed. Please try again.');
+        }
+      } catch (_error) {
+        toast.error('An unexpected error occurred during upload.');
       }
-    } catch (error) {
-      console.error('[UnifiedChat] Document upload failed:', error);
-      toast.error('An unexpected error occurred during upload.');
-    }
-  }, [chatOperations]);
+    },
+    [chatOperations]
+  );
 
   // Handle file selection
-  const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      handleFileUpload(file);
-    }
-    // Reset input
-    event.target.value = '';
-  }, [handleFileUpload]);
+  const handleFileSelect = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        handleFileUpload(file);
+      }
+      // Reset input
+      event.target.value = '';
+    },
+    [handleFileUpload]
+  );
 
   const handleDeviceUpload = useCallback(() => {
     fileInputRef.current?.click();
@@ -175,37 +202,42 @@ function ChatPageContent() {
   }, [chatOperations]);
 
   // Handle message copying
-  const handleCopyMessage = useCallback(async (messageId: string, content: string) => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopiedMessageId(messageId);
-      setTimeout(() => setCopiedMessageId(null), 2000);
-    } catch (error) {
-      console.error('Failed to copy message:', error);
-    }
-  }, []);
+  const handleCopyMessage = useCallback(
+    async (messageId: string, content: string) => {
+      try {
+        await navigator.clipboard.writeText(content);
+        setCopiedMessageId(messageId);
+        setTimeout(() => setCopiedMessageId(null), 2000);
+      } catch (_error) {}
+    },
+    []
+  );
 
   // Handle keyboard events
-  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      
-      if (isLoading) {
-        console.log('[UnifiedChat] Blocked Enter key submission - system is processing');
-        return;
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+
+        if (isLoading) {
+          return;
+        }
+
+        handleSubmit();
       }
-      
-      handleSubmit();
-    }
-  }, [handleSubmit, isLoading]);
+    },
+    [handleSubmit, isLoading]
+  );
 
   // Enhanced scroll management system (keeping this complex but working logic)
-  const scrollToBottom = useCallback((force: boolean = false) => {
+  const scrollToBottom = useCallback((force = false) => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     isScrollingProgrammaticallyRef.current = true;
-    
+
     if (force) {
       container.scrollTop = container.scrollHeight;
       setIsUserScrolling(false);
@@ -213,7 +245,7 @@ function ChatPageContent() {
     } else {
       container.scrollTo({
         top: container.scrollHeight,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
 
@@ -224,20 +256,27 @@ function ChatPageContent() {
 
   const checkScrollPosition = useCallback(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     const { scrollTop, scrollHeight, clientHeight } = container;
     const scrollBottom = scrollHeight - scrollTop - clientHeight;
     const isNearBottom = scrollBottom <= 50;
     const hasScrolled = scrollTop > 100;
 
-    if (isScrollingProgrammaticallyRef.current) return;
+    if (isScrollingProgrammaticallyRef.current) {
+      return;
+    }
 
     if (isNearBottom) {
       setIsUserScrolling(false);
       setShowScrollToBottom(false);
     } else {
-      if (!isUserScrolling && Math.abs(scrollTop - lastScrollTopRef.current) > 10) {
+      if (
+        !isUserScrolling &&
+        Math.abs(scrollTop - lastScrollTopRef.current) > 10
+      ) {
         setIsUserScrolling(true);
       }
       setShowScrollToBottom(hasScrolled && !isNearBottom);
@@ -259,21 +298,24 @@ function ChatPageContent() {
     if (textarea) {
       textarea.style.height = '2.5rem';
       const scrollHeight = textarea.scrollHeight;
-      textarea.style.height = Math.min(scrollHeight, 128) + 'px';
+      textarea.style.height = `${Math.min(scrollHeight, 128)}px`;
     }
   }, [input]);
 
   // Auto-scroll logic - SIMPLIFIED with unified state
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
-    const hasNewMessages = messages.length > (previousMessageCountRef.current || 0);
+    const hasNewMessages =
+      messages.length > (previousMessageCountRef.current || 0);
 
     if (hasNewMessages && !isUserScrolling) {
       scrollToBottom();
     }
-    
+
     previousMessageCountRef.current = messages.length;
   }, [messages.length, isUserScrolling, scrollToBottom]);
 
@@ -291,15 +333,13 @@ function ChatPageContent() {
       {/* Main chat display */}
       <Card className="flex h-[calc(100vh-4rem)] w-full flex-col">
         {/* Chat messages area */}
-        <CardContent 
+        <CardContent
           ref={scrollContainerRef}
           onScroll={handleScroll}
           className="flex-1 overflow-y-auto p-4 lg:p-6"
         >
           {messages.length === 0 && !isLoading ? (
-            <ChatEmptyState 
-              onPromptSelect={handlePromptSelect}
-            />
+            <ChatEmptyState onPromptSelect={handlePromptSelect} />
           ) : (
             <div className="space-y-6">
               {messages.map((message: Message, index: number) => (
@@ -326,8 +366,7 @@ function ChatPageContent() {
                     <MessageWithCitations
                       data={message}
                       isStreaming={isStreaming && index === messages.length - 1}
-                      onCitationClick={(citation: CitationMetadata) => {
-                        console.log('Citation clicked:', citation);
+                      onCitationClick={(_citation: CitationMetadata) => {
                         // TODO: Implement document highlighting when PDF viewer is available
                       }}
                     />
@@ -341,19 +380,25 @@ function ChatPageContent() {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 opacity-50 hover:opacity-100"
-                    onClick={() => handleCopyMessage(message.id, message.content)}
+                    onClick={() =>
+                      handleCopyMessage(message.id, message.content)
+                    }
                   >
-                    {copiedMessageId === message.id ? <Check size={16} /> : <Copy size={16} />}
+                    {copiedMessageId === message.id ? (
+                      <Check size={16} />
+                    ) : (
+                      <Copy size={16} />
+                    )}
                   </Button>
                 </div>
               ))}
-               <div ref={messagesEndRef} />
+              <div ref={messagesEndRef} />
             </div>
           )}
-          
+
           {/* Loading and Error states at the bottom of messages */}
           {isLoading && fileStatus.type === 'uploading' && (
-            <LoadingIndicator 
+            <LoadingIndicator
               type={fileStatus.type}
               message={fileStatus.message || ''}
               progress={fileStatus.progress}
@@ -361,7 +406,7 @@ function ChatPageContent() {
           )}
 
           {error && !isLoading && (
-            <ChatErrorDisplay 
+            <ChatErrorDisplay
               error={error}
               onDismiss={chatOperations.clearAllErrors}
             />
@@ -370,9 +415,9 @@ function ChatPageContent() {
 
         {/* Scroll to bottom button */}
         {showScrollToBottom && (
-          <Button 
+          <Button
             onClick={() => scrollToBottom(true)}
-            className="absolute bottom-24 right-6 z-10 rounded-full"
+            className="absolute right-6 bottom-24 z-10 rounded-full"
             variant="outline"
             size="icon"
           >
@@ -388,7 +433,9 @@ function ChatPageContent() {
               <div className="mb-2">
                 <FileAttachmentChip
                   fileName={document.fileName}
-                  status={fileStatus.type === 'idle' ? 'default' : fileStatus.type}
+                  status={
+                    fileStatus.type === 'idle' ? 'default' : fileStatus.type
+                  }
                   progress={fileStatus.progress}
                   onRemove={handleRemoveDocument}
                 />
@@ -403,7 +450,7 @@ function ChatPageContent() {
                 placeholder={placeholderText}
                 className="min-h-[48px] w-full resize-none rounded-md border-border bg-input px-12 py-3 pr-20 shadow-sm"
               />
-              <div className="absolute left-3 top-1/2 -translate-y-1/2">
+              <div className="-translate-y-1/2 absolute top-1/2 left-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="group">
@@ -423,11 +470,11 @@ function ChatPageContent() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
-                <Button 
-                  type="submit" 
-                  size="icon" 
-                  className="rounded-full" 
+              <div className="-translate-y-1/2 absolute top-1/2 right-3 flex items-center">
+                <Button
+                  type="submit"
+                  size="icon"
+                  className="rounded-full"
                   disabled={isLoading || !input.trim()}
                   aria-label="Send message"
                 >
@@ -437,11 +484,10 @@ function ChatPageContent() {
             </form>
             <div className="mt-2 flex items-center justify-between">
               {/* Helper text for attachments */}
-              <p className="text-xs text-muted-foreground">
-                {document 
-                  ? "You can remove attachments before sending."
-                  : "You can attach a PDF or Word document to start your analysis."
-                }
+              <p className="text-muted-foreground text-xs">
+                {document
+                  ? 'You can remove attachments before sending.'
+                  : 'You can attach a PDF or Word document to start your analysis.'}
               </p>
               {/* Prompt Library Button */}
               <SimplePromptLibrary onPromptSelect={handlePromptSelect} />

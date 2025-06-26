@@ -38,16 +38,8 @@ export async function cacheDocumentContent(
   authContext: AuthContext
 ): Promise<DocumentCacheEntry | null> {
   try {
-    console.log('[DocumentCache] Storing document cache', {
-      correlationId: authContext.correlationId,
-      documentId: document.documentId,
-      fileName: document.fileName,
-      characters: document.characters,
-      organizationId: authContext.orgId,
-    });
-
     const cachedDocument = await database.documentCache.upsert({
-      where: { 
+      where: {
         documentId: document.documentId,
       },
       create: {
@@ -75,20 +67,8 @@ export async function cacheDocumentContent(
       },
     });
 
-    console.log('[DocumentCache] Document cached successfully', {
-      correlationId: authContext.correlationId,
-      cacheId: cachedDocument.id,
-      documentId: document.documentId,
-    });
-
     return cachedDocument;
-
-  } catch (error) {
-    console.error('[DocumentCache] Failed to cache document', error, {
-      correlationId: authContext.correlationId,
-      documentId: document.documentId,
-      organizationId: authContext.orgId,
-    });
+  } catch (_error) {
     return null;
   }
 }
@@ -101,12 +81,6 @@ export async function getCachedDocumentContent(
   authContext: AuthContext
 ): Promise<DocumentCacheEntry | null> {
   try {
-    console.log('[DocumentCache] Looking up cached document', {
-      correlationId: authContext.correlationId,
-      documentId,
-      organizationId: authContext.orgId,
-    });
-
     const cachedDocument = await database.documentCache.findFirst({
       where: {
         documentId,
@@ -115,11 +89,6 @@ export async function getCachedDocumentContent(
     });
 
     if (!cachedDocument) {
-      console.log('[DocumentCache] Cache miss - document not found', {
-        correlationId: authContext.correlationId,
-        documentId,
-        organizationId: authContext.orgId,
-      });
       return null;
     }
 
@@ -132,23 +101,8 @@ export async function getCachedDocumentContent(
       },
     });
 
-    console.log('[DocumentCache] Cache hit - returning cached content', {
-      correlationId: authContext.correlationId,
-      cacheId: cachedDocument.id,
-      documentId,
-      fileName: cachedDocument.fileName,
-      characters: cachedDocument.characters,
-      accessCount: cachedDocument.accessCount + 1,
-    });
-
     return cachedDocument;
-
-  } catch (error) {
-    console.error('[DocumentCache] Failed to retrieve cached document', error, {
-      correlationId: authContext.correlationId,
-      documentId,
-      organizationId: authContext.orgId,
-    });
+  } catch (_error) {
     return null;
   }
 }
@@ -161,12 +115,6 @@ export async function invalidateDocumentCache(
   authContext: AuthContext
 ): Promise<boolean> {
   try {
-    console.log('[DocumentCache] Invalidating cache', {
-      correlationId: authContext.correlationId,
-      documentId,
-      organizationId: authContext.orgId,
-    });
-
     const result = await database.documentCache.deleteMany({
       where: {
         documentId,
@@ -174,20 +122,8 @@ export async function invalidateDocumentCache(
       },
     });
 
-    console.log('[DocumentCache] Cache invalidated', {
-      correlationId: authContext.correlationId,
-      documentId,
-      deletedCount: result.count,
-    });
-
     return result.count > 0;
-
-  } catch (error) {
-    console.error('[DocumentCache] Failed to invalidate cache', error, {
-      correlationId: authContext.correlationId,
-      documentId,
-      organizationId: authContext.orgId,
-    });
+  } catch (_error) {
     return false;
   }
 }
@@ -195,9 +131,7 @@ export async function invalidateDocumentCache(
 /**
  * Get cache statistics for monitoring and analytics
  */
-export async function getCacheStatistics(
-  authContext: AuthContext
-): Promise<{
+export async function getCacheStatistics(authContext: AuthContext): Promise<{
   totalDocuments: number;
   totalCacheHits: number;
   avgAccessCount: number;
@@ -223,13 +157,7 @@ export async function getCacheStatistics(
       oldestCache: stats._min.createdAt,
       newestCache: stats._max.createdAt,
     };
-
-  } catch (error) {
-    console.error('[DocumentCache] Failed to get cache statistics', error, {
-      correlationId: authContext.correlationId,
-      organizationId: authContext.orgId,
-    });
-
+  } catch (_error) {
     return {
       totalDocuments: 0,
       totalCacheHits: 0,
@@ -238,4 +166,4 @@ export async function getCacheStatistics(
       newestCache: null,
     };
   }
-} 
+}

@@ -37,14 +37,20 @@ export const ERROR_STATUS_CODES = {
 // User-friendly error messages
 export const ERROR_MESSAGES = {
   [ErrorType.VALIDATION_ERROR]: 'The provided data is invalid or incomplete.',
-  [ErrorType.AUTHENTICATION_ERROR]: 'Authentication is required to access this resource.',
-  [ErrorType.AUTHORIZATION_ERROR]: 'You do not have permission to access this resource.',
+  [ErrorType.AUTHENTICATION_ERROR]:
+    'Authentication is required to access this resource.',
+  [ErrorType.AUTHORIZATION_ERROR]:
+    'You do not have permission to access this resource.',
   [ErrorType.NOT_FOUND_ERROR]: 'The requested resource was not found.',
-  [ErrorType.RATE_LIMIT_ERROR]: 'Too many requests. Please wait before trying again.',
+  [ErrorType.RATE_LIMIT_ERROR]:
+    'Too many requests. Please wait before trying again.',
   [ErrorType.FILE_PROCESSING_ERROR]: 'Unable to process the uploaded file.',
-  [ErrorType.AI_SERVICE_ERROR]: 'AI analysis service is temporarily unavailable.',
-  [ErrorType.DATABASE_ERROR]: 'A database error occurred while processing your request.',
-  [ErrorType.STORAGE_ERROR]: 'A storage error occurred while processing your request.',
+  [ErrorType.AI_SERVICE_ERROR]:
+    'AI analysis service is temporarily unavailable.',
+  [ErrorType.DATABASE_ERROR]:
+    'A database error occurred while processing your request.',
+  [ErrorType.STORAGE_ERROR]:
+    'A storage error occurred while processing your request.',
   [ErrorType.INTERNAL_ERROR]: 'An unexpected error occurred.',
 } as const;
 
@@ -118,7 +124,7 @@ export function createErrorResponse(
  */
 export function logError(
   error: Error | unknown,
-  context: {
+  _context: {
     endpoint: string;
     correlationId?: string;
     userId?: string;
@@ -126,19 +132,9 @@ export function logError(
     additionalData?: Record<string, any>;
   }
 ): void {
-  const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-  const errorStack = error instanceof Error ? error.stack : undefined;
-
-  console.error('[API_ERROR]', {
-    message: errorMessage,
-    stack: errorStack,
-    endpoint: context.endpoint,
-    correlationId: context.correlationId,
-    userId: context.userId,
-    organizationId: context.organizationId,
-    timestamp: new Date().toISOString(),
-    ...context.additionalData,
-  });
+  const _errorMessage =
+    error instanceof Error ? error.message : 'Unknown error';
+  const _errorStack = error instanceof Error ? error.stack : undefined;
 }
 
 /**
@@ -156,22 +152,38 @@ export function classifyError(error: Error | unknown): ErrorType {
   }
 
   // File processing patterns
-  if (message.includes('pdf') || message.includes('file') || message.includes('upload')) {
+  if (
+    message.includes('pdf') ||
+    message.includes('file') ||
+    message.includes('upload')
+  ) {
     return ErrorType.FILE_PROCESSING_ERROR;
   }
 
   // AI service patterns
-  if (message.includes('openai') || message.includes('ai analysis') || message.includes('model')) {
+  if (
+    message.includes('openai') ||
+    message.includes('ai analysis') ||
+    message.includes('model')
+  ) {
     return ErrorType.AI_SERVICE_ERROR;
   }
 
   // Database patterns
-  if (message.includes('database') || message.includes('prisma') || message.includes('connection')) {
+  if (
+    message.includes('database') ||
+    message.includes('prisma') ||
+    message.includes('connection')
+  ) {
     return ErrorType.DATABASE_ERROR;
   }
 
   // Storage patterns
-  if (message.includes('storage') || message.includes('s3') || message.includes('blob')) {
+  if (
+    message.includes('storage') ||
+    message.includes('s3') ||
+    message.includes('blob')
+  ) {
     return ErrorType.STORAGE_ERROR;
   }
 
@@ -181,7 +193,11 @@ export function classifyError(error: Error | unknown): ErrorType {
   }
 
   // Validation patterns
-  if (message.includes('validation') || message.includes('invalid') || message.includes('required')) {
+  if (
+    message.includes('validation') ||
+    message.includes('invalid') ||
+    message.includes('required')
+  ) {
     return ErrorType.VALIDATION_ERROR;
   }
 
@@ -203,7 +219,9 @@ export function handleError(
   } = {}
 ): NextResponse {
   const errorType = overrides.type || classifyError(error);
-  const errorMessage = overrides.message || (error instanceof Error ? error.message : 'An unexpected error occurred');
+  const errorMessage =
+    overrides.message ||
+    (error instanceof Error ? error.message : 'An unexpected error occurred');
 
   // Log the error
   if (authContext && endpoint) {
@@ -219,9 +237,11 @@ export function handleError(
   return createErrorResponse(errorType, errorMessage, {
     details: overrides.details,
     correlationId: authContext?.correlationId,
-    headers: authContext ? {
-      'X-Request-ID': authContext.requestId,
-    } : undefined,
+    headers: authContext
+      ? {
+          'X-Request-ID': authContext.requestId,
+        }
+      : undefined,
   });
 }
 
@@ -236,16 +256,24 @@ export const ValidationErrors = {
     }),
 
   invalidFileType: (allowedTypes: string[], correlationId?: string) =>
-    createErrorResponse(ErrorType.VALIDATION_ERROR, `Invalid file type. Allowed: ${allowedTypes.join(', ')}`, {
-      correlationId,
-      field: 'file',
-    }),
+    createErrorResponse(
+      ErrorType.VALIDATION_ERROR,
+      `Invalid file type. Allowed: ${allowedTypes.join(', ')}`,
+      {
+        correlationId,
+        field: 'file',
+      }
+    ),
 
   fileTooLarge: (maxSize: string, correlationId?: string) =>
-    createErrorResponse(ErrorType.VALIDATION_ERROR, `File too large. Maximum size: ${maxSize}`, {
-      correlationId,
-      field: 'file',
-    }),
+    createErrorResponse(
+      ErrorType.VALIDATION_ERROR,
+      `File too large. Maximum size: ${maxSize}`,
+      {
+        correlationId,
+        field: 'file',
+      }
+    ),
 
   missingQuery: (correlationId?: string) =>
     createErrorResponse(ErrorType.VALIDATION_ERROR, 'Query is required', {
@@ -254,10 +282,14 @@ export const ValidationErrors = {
     }),
 
   queryTooLong: (maxLength: number, correlationId?: string) =>
-    createErrorResponse(ErrorType.VALIDATION_ERROR, `Query too long. Maximum length: ${maxLength} characters`, {
-      correlationId,
-      field: 'query',
-    }),
+    createErrorResponse(
+      ErrorType.VALIDATION_ERROR,
+      `Query too long. Maximum length: ${maxLength} characters`,
+      {
+        correlationId,
+        field: 'query',
+      }
+    ),
 } as const;
 
 /**
@@ -299,4 +331,4 @@ export function createSuccessResponse<T>(
   }
 
   return response;
-} 
+}

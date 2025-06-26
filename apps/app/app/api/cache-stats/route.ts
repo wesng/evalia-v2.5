@@ -3,12 +3,12 @@
  * Provides analytics on document cache performance for monitoring
  */
 
-import { NextRequest } from 'next/server';
-import { 
-  requireAuthentication, 
-  createAuthErrorResponse, 
-  addCorrelationHeaders, 
-  logAPIRequest 
+import type { NextRequest } from 'next/server';
+import {
+  addCorrelationHeaders,
+  createAuthErrorResponse,
+  logAPIRequest,
+  requireAuthentication,
 } from '../lib/auth-utils';
 import { getCacheStatistics } from '../lib/document-cache';
 
@@ -32,44 +32,44 @@ export async function GET(request: NextRequest) {
     // Get cache statistics for the organization
     const stats = await getCacheStatistics(authContext);
 
-    console.log('[CacheStats] Retrieved cache statistics', {
-      correlationId: authContext.correlationId,
-      userId: authContext.user.id,
-      organizationId: authContext.orgId,
-      totalDocuments: stats.totalDocuments,
-      totalCacheHits: stats.totalCacheHits,
-    });
-
-    const response = new Response(JSON.stringify({
-      success: true,
-      organizationId: authContext.orgId,
-      statistics: stats,
-      correlationId: authContext.correlationId,
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    const response = new Response(
+      JSON.stringify({
+        success: true,
+        organizationId: authContext.orgId,
+        statistics: stats,
+        correlationId: authContext.correlationId,
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
 
     // Add correlation headers for request tracing
-    return addCorrelationHeaders(response, authContext.correlationId, authContext.requestId);
-
+    return addCorrelationHeaders(
+      response,
+      authContext.correlationId,
+      authContext.requestId
+    );
   } catch (error) {
-    console.error('[CacheStats] Failed to retrieve cache statistics:', error, {
-      correlationId: authContext.correlationId,
-      userId: authContext.user.id,
-      organizationId: authContext.orgId,
-    });
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error occurred';
 
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-    
-    const response = new Response(JSON.stringify({ 
-      error: `Failed to retrieve cache statistics: ${errorMessage}`,
-      correlationId: authContext.correlationId,
-    }), { 
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    const response = new Response(
+      JSON.stringify({
+        error: `Failed to retrieve cache statistics: ${errorMessage}`,
+        correlationId: authContext.correlationId,
+      }),
+      {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
 
-    return addCorrelationHeaders(response, authContext.correlationId, authContext.requestId);
+    return addCorrelationHeaders(
+      response,
+      authContext.correlationId,
+      authContext.requestId
+    );
   }
-} 
+}

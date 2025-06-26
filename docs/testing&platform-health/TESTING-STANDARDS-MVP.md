@@ -41,30 +41,32 @@ CI **fails** if any of the following are true:
 - Any AI safety, Resilience, or E2E journey fails.
 
 ## 5 · Directory Convention
+Tests are co-located with the code they test or in the root `__tests__` directory.
 ```
-/tests
-unit/.unit.test.ts[x]
-component/.component.test.tsx
-contract/.contract.test.ts
-prompts/.prompt.snap.test.ts
-/e2e/**.spec.ts
+__tests__/
+  unit/<name>.unit.test.ts[x]
+  component/<name>.component.test.tsx
+  contract/<name>.contract.test.ts
+  prompts/<name>.prompt.snap.test.ts
+e2e/
+  <feature>.spec.ts
 ```
 ## 6 · Mocking & Data
-- Use **MSW** for HTTP mocks (browser & node).  
-  - Install: `pnpm add -D msw`  
-  - Init service worker: `pnpx msw init public/ --save`  
-- Golden fixtures in `test-fixtures/` with **age check** (< 30 days).  
+- Use **MSW** for HTTP mocks (browser & node).
+  - Install: `npm install -D msw`
+  - Init service worker: `npx msw init apps/storybook/public/ --save`
+- Golden fixtures in `test-fixtures/` with **age check** (< 30 days).
 - Shared helpers in `test-setup/`.
 
 ## 7 · CI Workflow
-1. **Pre-commit** – Husky + lint-staged → lint, type-check, *changed* Vitest tests (`vitest --changed`).  
-2. **PR** – full unit, component, AI prompt, contract verify *(when ready)*; branch coverage gate.  
-3. **Post-merge** – E2E suite (parallel shards).  
-4. **Nightly** – contract verify *(planned)*, cross-browser E2E (chromium, webkit), Resilience suite *(planned)*.
+1. **Pre-commit** – Husky script runs `lint:check` and `typecheck` on any staged `.ts` or `.tsx` files.
+2. **PR** – Full unit, component, AI prompt, contract verify *(when ready)*; branch coverage gate.
+3. **Post-merge** – E2E suite (parallel shards).
+4. **Nightly** – Contract verify *(planned)*, cross-browser E2E (Chromium, WebKit), Resilience suite *(planned)*.
 
 ## 8 · Mutation & AI Safety Testing
-- **Planned** – `stryker-js` weekly on pure-function packages; target ≥ 70 % mutant kill-rate.  
-- Assert zero-PII leaks in AI responses (regex + policy checks).  
+- **Planned** – `stryker-js` weekly on pure-function packages; target ≥ 70 % mutant kill-rate.
+- Assert zero-PII leaks in AI responses (regex + policy checks).
 - Stub & chaos-inject OpenAI and other external failures (Resilience layer).
 
 ## 9 · Flaky Test Policy
@@ -77,7 +79,6 @@ prompts/.prompt.snap.test.ts
 - **Code-review checklist** ensures no duplicate assertions across layers.
 
 ## 11 · Review Cycle
-- Metrics reviewed fortnightly.  
-- Standard revisited quarterly.
+- Metrics reviewed fortnightly.
 
 ---

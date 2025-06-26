@@ -14,7 +14,5 @@
     "**/*.tsx",
     ".next/types/**/*.ts"
   ],
-  "exclude": [
-    "app/app/(authenticated)/chat/page-legacy-backup.tsx"
-  ]
+  "exclude": ["app/app/(authenticated)/chat/page-legacy-backup.tsx"]
 }

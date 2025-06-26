@@ -1,7 +1,7 @@
 'use client';
 
-import { AlertTriangle, X } from 'lucide-react';
 import { Button } from '@repo/design-system/components/ui/button';
+import { AlertTriangle, X } from 'lucide-react';
 import type { ChatError } from '../types/message-store.types';
 
 interface ChatErrorDisplayProps {
@@ -19,7 +19,7 @@ export function ChatErrorDisplay({ error, onDismiss }: ChatErrorDisplayProps) {
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <AlertTriangle className="size-5 shrink-0 text-destructive" />
-          <p className="text-sm font-medium text-destructive">
+          <p className="font-medium text-destructive text-sm">
             {error.message || 'An unexpected error occurred. Please try again.'}
           </p>
         </div>
@@ -35,4 +35,4 @@ export function ChatErrorDisplay({ error, onDismiss }: ChatErrorDisplayProps) {
       </div>
     </div>
   );
-} 
+}

@@ -1,6 +1,6 @@
 import type {
-  Message,
   ChatError,
+  Message,
   UnifiedChatState,
 } from '../types/message-store.types';
 
@@ -12,14 +12,23 @@ export type { Message, ChatError, UnifiedChatState };
  */
 export type Action =
   | { type: 'ADD_MESSAGE'; payload: Message }
-  | { type: 'UPDATE_MESSAGE'; payload: { id: string; updates: Partial<Message> } }
+  | {
+      type: 'UPDATE_MESSAGE';
+      payload: { id: string; updates: Partial<Message> };
+    }
   | { type: 'SET_MESSAGES'; payload: Message[] }
   | { type: 'SET_DOCUMENT'; payload: UnifiedChatState['document'] }
-  | { type: 'SET_FILE_STATUS'; payload: Partial<UnifiedChatState['fileStatus']> }
-  | { type: 'SET_CHAT_STATUS'; payload: Partial<UnifiedChatState['chatStatus']> }
+  | {
+      type: 'SET_FILE_STATUS';
+      payload: Partial<UnifiedChatState['fileStatus']>;
+    }
+  | {
+      type: 'SET_CHAT_STATUS';
+      payload: Partial<UnifiedChatState['chatStatus']>;
+    }
   | { type: 'SET_ERROR'; payload: ChatError | null }
   | { type: 'RESET' };
-  
+
 /**
  * Initial state for the unified chat store
  */
@@ -43,7 +52,7 @@ export const initialState: UnifiedChatState = {
  */
 export const chatReducer = (
   state: UnifiedChatState,
-  action: Action,
+  action: Action
 ): UnifiedChatState => {
   switch (action.type) {
     case 'ADD_MESSAGE':
@@ -58,7 +67,7 @@ export const chatReducer = (
         messages: state.messages.map((msg) =>
           msg.id === action.payload.id
             ? { ...msg, ...action.payload.updates }
-            : msg,
+            : msg
         ),
       };
 
@@ -98,4 +107,4 @@ export const chatReducer = (
     default:
       return state;
   }
-}; 
+};

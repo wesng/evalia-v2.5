@@ -1,4 +1,4 @@
-import { type AnalysisReport } from './scanner';
+import type { AnalysisReport } from './scanner';
 
 /**
  * Defines the structure for the final report, including the analysis
@@ -21,13 +21,13 @@ export function calculateTrustScore(report: AnalysisReport): number {
   let score = BASE_SCORE;
 
   const findingTriggers: Record<string, number> = {
-    'soc2': 10,
-    'sandbox': -10,
+    soc2: 10,
+    sandbox: -10,
     'limitation of liability': -5,
     'data privacy': -5,
   };
 
-  report.flaggedClauses.forEach(finding => {
+  report.flaggedClauses.forEach((finding) => {
     const clauseText = finding.clause.toLowerCase();
     for (const trigger in findingTriggers) {
       if (clauseText.includes(trigger)) {
@@ -38,4 +38,4 @@ export function calculateTrustScore(report: AnalysisReport): number {
 
   // Clamp the score to be within the 0-100 range
   return Math.max(MIN_SCORE, Math.min(MAX_SCORE, score));
-} 
+}

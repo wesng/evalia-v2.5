@@ -1,6 +1,6 @@
-import { defineConfig } from 'vitest/config';
-import { resolve } from 'path';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
@@ -8,7 +8,12 @@ export default defineConfig({
     name: 'unit',
     environment: 'jsdom',
     include: ['../../__tests__/unit/**/*.{ts,tsx}', '**/*.unit.test.{ts,tsx}'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/*.integration.test.{ts,tsx}', '**/*.e2e.test.{ts,tsx}'],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/*.integration.test.{ts,tsx}',
+      '**/*.e2e.test.{ts,tsx}',
+    ],
     setupFiles: ['../../test-setup/unit.setup.ts'],
     coverage: {
       provider: 'v8',
@@ -37,4 +42,4 @@ export default defineConfig({
       '@repo': resolve(__dirname, './packages'),
     },
   },
-}); 
+});

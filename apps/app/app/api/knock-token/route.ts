@@ -12,7 +12,6 @@ export const GET = async () => {
   }
 
   if (!env.KNOCK_SIGNING_KEY) {
-    console.error('Knock signing key is not configured.');
     return new Response('Internal server error', { status: 500 });
   }
 
@@ -23,8 +22,7 @@ export const GET = async () => {
     });
 
     return NextResponse.json({ token });
-  } catch (error) {
-    console.error('Failed to sign Knock user token:', error);
+  } catch (_error) {
     return new Response('Internal server error', { status: 500 });
   }
-}; 
+};

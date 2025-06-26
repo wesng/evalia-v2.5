@@ -1,6 +1,6 @@
 'use client';
 
-import { CitationMetadata } from './CitationButton';
+import type { CitationMetadata } from './CitationButton';
 
 export interface ParsedMessage {
   content: string;
@@ -17,13 +17,13 @@ export class RobustCitationParser {
    */
   static parseMessage(content: string): ParsedMessage {
     // Strategy 1: JSON block citation format (primary)
-    const jsonResult = this.parseJSONBlock(content);
+    const jsonResult = RobustCitationParser.parseJSONBlock(content);
     if (jsonResult.citations.length > 0) {
       return jsonResult;
     }
 
     // Strategy 2: Inline citation format fallback
-    const inlineResult = this.parseInlineCitations(content);
+    const inlineResult = RobustCitationParser.parseInlineCitations(content);
     if (inlineResult.citations.length > 0) {
       return inlineResult;
     }
@@ -38,7 +38,8 @@ export class RobustCitationParser {
   private static parseJSONBlock(content: string): ParsedMessage {
     try {
       // Strategy 1: Handle markdown code blocks first (most specific)
-      const markdownResult = this.parseMarkdownCitationBlock(content);
+      const markdownResult =
+        RobustCitationParser.parseMarkdownCitationBlock(content);
       if (markdownResult.citations.length > 0) {
         return markdownResult;
       }
@@ -48,22 +49,21 @@ export class RobustCitationParser {
         /CITATIONS:\s*(\{[\s\S]*?\})/i,
         /Citations:\s*(\{[\s\S]*?\})/i,
         /SOURCES:\s*(\{[\s\S]*?\})/i,
-        /Sources:\s*(\{[\s\S]*?\})/i
+        /Sources:\s*(\{[\s\S]*?\})/i,
       ];
 
       for (const pattern of patterns) {
         const match = content.match(pattern);
         if (match) {
-          return this.extractFromJSONMatch(content, match);
+          return RobustCitationParser.extractFromJSONMatch(content, match);
         }
       }
 
       // Strategy 3: Emergency cleanup - if we found any citation patterns but couldn't parse them
-      return this.emergencyCleanupCitations(content);
-    } catch (error) {
-      console.warn('JSON citation parsing failed:', error);
+      return RobustCitationParser.emergencyCleanupCitations(content);
+    } catch (_error) {
       // Always clean up citation blocks even if parsing fails
-      return this.emergencyCleanupCitations(content);
+      return RobustCitationParser.emergencyCleanupCitations(content);
     }
   }
 
@@ -75,20 +75,20 @@ export class RobustCitationParser {
       // Look for CITATIONS: followed by markdown code block
       const codeBlockPattern = /CITATIONS:\s*```(?:json)?\s*([\s\S]*?)```/i;
       const match = content.match(codeBlockPattern);
-      
+
       if (!match) {
         return { content, citations: [] };
       }
 
       // Extract just the JSON content from the code block
       const jsonContent = match[1].trim();
-      
+
       // Try to parse as JSON
       const parsed = JSON.parse(jsonContent);
-      
+
       // Handle different JSON structures
       let citations: CitationMetadata[] = [];
-      
+
       if (parsed.citations && Array.isArray(parsed.citations)) {
         citations = parsed.citations;
       } else if (Array.isArray(parsed)) {
@@ -99,20 +99,18 @@ export class RobustCitationParser {
 
       // Validate and normalize citations
       const validCitations = citations
-        .filter(this.isValidCitation)
-        .map(this.normalizeCitation);
+        .filter(RobustCitationParser.isValidCitation)
+        .map(RobustCitationParser.normalizeCitation);
 
       // Remove the entire citation block from content (including CITATIONS: label and code block)
       const cleanContent = content.replace(match[0], '').trim();
 
       // Log page number accuracy note for development
       if (validCitations.length > 0) {
-        console.info('📄 Citation parsed successfully. Note: Page numbers may have slight inaccuracies - this is logged for future iteration.');
       }
 
       return { content: cleanContent, citations: validCitations };
-    } catch (error) {
-      console.warn('Failed to parse markdown citation block:', error);
+    } catch (_error) {
       return { content, citations: [] };
     }
   }
@@ -120,14 +118,17 @@ export class RobustCitationParser {
   /**
    * Extract citations from a JSON match
    */
-  private static extractFromJSONMatch(content: string, match: RegExpMatchArray): ParsedMessage {
+  private static extractFromJSONMatch(
+    content: string,
+    match: RegExpMatchArray
+  ): ParsedMessage {
     try {
       const jsonString = match[1];
       const parsed = JSON.parse(jsonString);
-      
+
       // Handle different JSON structures
       let citations: CitationMetadata[] = [];
-      
+
       if (parsed.citations && Array.isArray(parsed.citations)) {
         citations = parsed.citations;
       } else if (Array.isArray(parsed)) {
@@ -138,15 +139,14 @@ export class RobustCitationParser {
 
       // Validate and normalize citations
       const validCitations = citations
-        .filter(this.isValidCitation)
-        .map(this.normalizeCitation);
+        .filter(RobustCitationParser.isValidCitation)
+        .map(RobustCitationParser.normalizeCitation);
 
       // Remove the citation block from content
       const cleanContent = content.replace(match[0], '').trim();
 
       return { content: cleanContent, citations: validCitations };
-    } catch (error) {
-      console.warn('Failed to parse citation JSON:', error);
+    } catch (_error) {
       return { content, citations: [] };
     }
   }
@@ -157,7 +157,7 @@ export class RobustCitationParser {
    */
   private static emergencyCleanupCitations(content: string): ParsedMessage {
     let cleanedContent = content;
-    
+
     // Remove various citation patterns that might be present
     const cleanupPatterns = [
       // Markdown code blocks (complete and incomplete)
@@ -177,7 +177,7 @@ export class RobustCitationParser {
       /\{\s*"sources"\s*:\s*\[[\s\S]*?\]\s*\}/gi,
       // Catch orphaned citation indicators at end of content
       /\s*CITATIONS?:\s*$/gi,
-      /\s*SOURCES?:\s*$/gi
+      /\s*SOURCES?:\s*$/gi,
     ];
 
     for (const pattern of cleanupPatterns) {
@@ -189,8 +189,6 @@ export class RobustCitationParser {
 
     // Log emergency cleanup for debugging
     if (cleanedContent !== content) {
-      console.warn('🧹 Emergency citation cleanup performed - prevented raw JSON exposure to user');
-      console.debug('Original length:', content.length, 'Cleaned length:', cleanedContent.length);
     }
 
     return { content: cleanedContent, citations: [] };
@@ -206,14 +204,14 @@ export class RobustCitationParser {
 
     while ((match = citationPattern.exec(content)) !== null) {
       const id = match[1];
-      
+
       // Create fallback citation
       citations.push({
         id,
         claim: `Reference ${id}`,
-        pageNumber: parseInt(id, 10),
+        pageNumber: Number.parseInt(id, 10),
         textSnippet: `See page ${id} for details`,
-        confidence: 'low' as const
+        confidence: 'low' as const,
       });
     }
 
@@ -237,21 +235,24 @@ export class RobustCitationParser {
    * Normalize citation to ensure consistent structure
    */
   private static normalizeCitation(citation: any): CitationMetadata {
-    const normalizedPageNumber = Math.max(1, parseInt(citation.pageNumber, 10) || 1);
-    
+    const normalizedPageNumber = Math.max(
+      1,
+      Number.parseInt(citation.pageNumber, 10) || 1
+    );
+
     // Log if original page number was problematic for debugging
     if (citation.pageNumber !== normalizedPageNumber) {
-      console.debug(`📝 Page number normalized from ${citation.pageNumber} to ${normalizedPageNumber} for citation ${citation.id}`);
     }
 
     return {
       id: String(citation.id),
       claim: citation.claim || citation.text || `Citation ${citation.id}`,
       pageNumber: normalizedPageNumber,
-      textSnippet: citation.textSnippet || citation.snippet || citation.text || '',
-      confidence: ['high', 'medium', 'low'].includes(citation.confidence) 
-        ? citation.confidence 
-        : 'medium'
+      textSnippet:
+        citation.textSnippet || citation.snippet || citation.text || '',
+      confidence: ['high', 'medium', 'low'].includes(citation.confidence)
+        ? citation.confidence
+        : 'medium',
     };
   }
 
@@ -267,9 +268,9 @@ export class RobustCitationParser {
       return [content];
     }
 
-    const citationMap = new Map(citations.map(c => [c.id, c]));
+    const citationMap = new Map(citations.map((c) => [c.id, c]));
     const parts: React.ReactNode[] = [];
-    
+
     // More robust citation reference detection
     const citationRegex = /\[(\d+)\]/g;
     let lastIndex = 0;
@@ -279,11 +280,14 @@ export class RobustCitationParser {
     // Prevent infinite loops
     const maxMatches = 100;
 
-    while ((match = citationRegex.exec(content)) !== null && matchCount < maxMatches) {
+    while (
+      (match = citationRegex.exec(content)) !== null &&
+      matchCount < maxMatches
+    ) {
       matchCount++;
       const citationId = match[1];
       const citation = citationMap.get(citationId);
-      
+
       if (citation) {
         // Add text before citation
         if (match.index > lastIndex) {
@@ -292,14 +296,16 @@ export class RobustCitationParser {
             parts.push(textBefore);
           }
         }
-        
+
         // Add citation component
-        parts.push(renderCitation(citation, `citation-${citationId}-${match.index}`));
-        
+        parts.push(
+          renderCitation(citation, `citation-${citationId}-${match.index}`)
+        );
+
         lastIndex = match.index + match[0].length;
       }
     }
-    
+
     // Add remaining text
     if (lastIndex < content.length) {
       const remainingText = content.slice(lastIndex);
@@ -310,4 +316,4 @@ export class RobustCitationParser {
 
     return parts.length > 0 ? parts : [content];
   }
-} 
+}

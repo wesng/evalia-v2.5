@@ -7,5 +7,13 @@ export default defineConfig({
   minify: false,
   dts: true,
   format: ['cjs', 'esm'],
-  external: ['react', 'react-dom', '@ai-sdk/react', '@ai-sdk/openai', 'ai', 'openai', 'pdf2json'],
-}); 
+  external: [
+    'react',
+    'react-dom',
+    '@ai-sdk/react',
+    '@ai-sdk/openai',
+    'ai',
+    'openai',
+    'pdf2json',
+  ],
+});

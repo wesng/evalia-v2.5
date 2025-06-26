@@ -1,7 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { database } from '@repo/database';
-import { requireAuthentication, createAuthErrorResponse } from '../../lib/auth-utils';
+import { type NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import {
+  createAuthErrorResponse,
+  requireAuthentication,
+} from '../../lib/auth-utils';
 import { handleError } from '../../lib/error-handling';
 
 const StatusRequestSchema = z.object({
@@ -9,7 +12,9 @@ const StatusRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const authResult = await requireAuthentication(request, { requireOrganization: true });
+  const authResult = await requireAuthentication(request, {
+    requireOrganization: true,
+  });
   if (!authResult.success) {
     return createAuthErrorResponse(authResult.error, authResult.status);
   }
@@ -28,22 +33,24 @@ export async function POST(request: NextRequest) {
 
     if (cachedDocument) {
       if (cachedDocument.parseSource === 'error') {
-        return NextResponse.json({ status: 'error', message: 'Document processing failed.' });
+        return NextResponse.json({
+          status: 'error',
+          message: 'Document processing failed.',
+        });
       }
-      return NextResponse.json({ 
+      return NextResponse.json({
         status: 'ready',
         document: {
-            documentId: cachedDocument.documentId,
-            fileName: cachedDocument.fileName,
-            documentUrl: cachedDocument.documentUrl,
-            pages: cachedDocument.pages,
-            characters: cachedDocument.characters,
-        }
+          documentId: cachedDocument.documentId,
+          fileName: cachedDocument.fileName,
+          documentUrl: cachedDocument.documentUrl,
+          pages: cachedDocument.pages,
+          characters: cachedDocument.characters,
+        },
       });
-    } else {
-      return NextResponse.json({ status: 'processing' });
     }
+    return NextResponse.json({ status: 'processing' });
   } catch (error) {
     return handleError(error, authContext, '/api/documents/status');
   }
-} 
+}

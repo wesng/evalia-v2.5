@@ -65,10 +65,7 @@
           "**/.next/**",
           "**/coverage/**"
         ],
-        "testMatch": [
-          "e2e/**/*.spec.ts",
-          "e2e/**/*.e2e.ts"
-        ],
+        "testMatch": ["e2e/**/*.spec.ts", "e2e/**/*.e2e.ts"],
         "timeout": 60000
       },
       {
@@ -96,10 +93,7 @@
           "**/.next/**",
           "**/coverage/**"
         ],
-        "testMatch": [
-          "e2e/**/*.spec.ts",
-          "e2e/**/*.e2e.ts"
-        ],
+        "testMatch": ["e2e/**/*.spec.ts", "e2e/**/*.e2e.ts"],
         "timeout": 60000
       },
       {
@@ -127,10 +121,7 @@
           "**/.next/**",
           "**/coverage/**"
         ],
-        "testMatch": [
-          "e2e/**/*.spec.ts",
-          "e2e/**/*.e2e.ts"
-        ],
+        "testMatch": ["e2e/**/*.spec.ts", "e2e/**/*.e2e.ts"],
         "timeout": 60000
       }
     ],
@@ -171,9 +162,7 @@
                 {
                   "title": "@critical: Procurement specialist analyzes multiple vendor contracts",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -305,9 +294,7 @@
                 {
                   "title": "@critical: Procurement specialist analyzes multiple vendor contracts",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -434,9 +421,7 @@
                 {
                   "title": "@critical: Procurement specialist analyzes multiple vendor contracts",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -2609,9 +2594,7 @@
                 {
                   "title": "@critical: Complete procurement demo flow without interruption",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -2743,9 +2726,7 @@
                 {
                   "title": "@critical: Complete procurement demo flow without interruption",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -2877,9 +2858,7 @@
                 {
                   "title": "@critical: Complete procurement demo flow without interruption",
                   "ok": false,
-                  "tags": [
-                    "critical:"
-                  ],
+                  "tags": ["critical:"],
                   "tests": [
                     {
                       "timeout": 60000,
@@ -3030,9 +3009,7 @@
             {
               "title": "Procurement specialist completes full trust assessment flow",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3106,9 +3083,7 @@
             {
               "title": "AI Document Chat flow works for Q&A scenarios",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3174,9 +3149,7 @@
             {
               "title": "Error handling prevents demo disasters",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3245,9 +3218,7 @@
             {
               "title": "Procurement specialist completes full trust assessment flow",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3321,9 +3292,7 @@
             {
               "title": "AI Document Chat flow works for Q&A scenarios",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3389,9 +3358,7 @@
             {
               "title": "Error handling prevents demo disasters",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3460,9 +3427,7 @@
             {
               "title": "Procurement specialist completes full trust assessment flow",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3536,9 +3501,7 @@
             {
               "title": "AI Document Chat flow works for Q&A scenarios",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,
@@ -3604,9 +3567,7 @@
             {
               "title": "Error handling prevents demo disasters",
               "ok": false,
-              "tags": [
-                "critical"
-              ],
+              "tags": ["critical"],
               "tests": [
                 {
                   "timeout": 60000,

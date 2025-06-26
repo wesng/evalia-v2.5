@@ -1,5 +1,5 @@
-import { expect, test, describe, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Test utilities
 const createNextRequest = (options: {
@@ -17,7 +17,7 @@ const createNextRequest = (options: {
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
-  
+
   return request;
 };
 
@@ -90,34 +90,34 @@ describe('Prompt Library API Integration Tests', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Default successful authentication
     mockCurrentUser.mockResolvedValue(mockUser);
     mockAuth.mockResolvedValue({ orgId: mockOrgId });
-    
+
     // Default successful rate limiting
     mockRateLimit.mockResolvedValue({
       success: true,
       remaining: 10,
       reset: Date.now() + 60000,
     });
-    
+
     // Default successful security check
     mockSecure.mockResolvedValue(undefined);
-    
+
     // Default successful audit logging
     mockDatabase.userActivityLog.create.mockResolvedValue({
       id: 'audit-log-123',
       createdAt: new Date(),
     });
-    
+
     // Add missing async operation mocks to prevent 500 errors
     mockDatabase.promptLibrary.update.mockResolvedValue({
       id: 'prompt-detail-123',
       usageCount: 16,
       lastUsedAt: new Date(),
     });
-    
+
     mockDatabase.promptUsageLog.create.mockResolvedValue({
       id: 'usage-log-123',
       createdAt: new Date(),
@@ -160,7 +160,9 @@ describe('Prompt Library API Integration Tests', () => {
       mockDatabase.promptLibrary.findMany.mockResolvedValue(mockPrompts);
       mockDatabase.promptLibrary.count.mockResolvedValue(2);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library?scope=ALL&limit=20',
@@ -173,7 +175,7 @@ describe('Prompt Library API Integration Tests', () => {
       expect(responseData.prompts).toHaveLength(2);
       expect(responseData.pagination.total).toBe(2);
       expect(responseData.meta.scopeFilter).toBe('ALL');
-      
+
       // Verify proper database query with multi-tenant isolation
       expect(mockDatabase.promptLibrary.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -184,14 +186,18 @@ describe('Prompt Library API Integration Tests', () => {
                 OR: [
                   { scope: 'EVALIA' },
                   { scope: 'COMPANY', organizationId: mockOrgId },
-                  { scope: 'PERSONAL', userId: mockUser.id, organizationId: mockOrgId },
+                  {
+                    scope: 'PERSONAL',
+                    userId: mockUser.id,
+                    organizationId: mockOrgId,
+                  },
                 ],
               },
             ],
           }),
         })
       );
-      
+
       // Verify audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -208,7 +214,9 @@ describe('Prompt Library API Integration Tests', () => {
     test('enforces authentication requirement', async () => {
       vi.mocked(mockCurrentUser).mockResolvedValue(null);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({ method: 'GET' });
 
       const response = await GET(request);
@@ -226,7 +234,9 @@ describe('Prompt Library API Integration Tests', () => {
         reset: Date.now() + 30000,
       });
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({ method: 'GET' });
 
       const response = await GET(request);
@@ -258,7 +268,9 @@ describe('Prompt Library API Integration Tests', () => {
       mockDatabase.promptLibrary.findMany.mockResolvedValue(personalPrompts);
       mockDatabase.promptLibrary.count.mockResolvedValue(1);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library?scope=PERSONAL',
@@ -270,7 +282,7 @@ describe('Prompt Library API Integration Tests', () => {
       expect(response.status).toBe(200);
       expect(responseData.prompts).toHaveLength(1);
       expect(responseData.prompts[0].scope).toBe('PERSONAL');
-      
+
       // Verify additional security check for personal scope
       expect(mockDatabase.promptLibrary.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -283,7 +295,9 @@ describe('Prompt Library API Integration Tests', () => {
     });
 
     test('validates input parameters with Zod schema', async () => {
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library?limit=invalid&scope=INVALID_SCOPE',
@@ -302,7 +316,8 @@ describe('Prompt Library API Integration Tests', () => {
     test('successfully creates a new prompt with proper validation', async () => {
       const newPromptData = {
         title: 'Test SOC2 Review',
-        content: 'Review this SOC2 report and identify any access control risks.',
+        content:
+          'Review this SOC2 report and identify any access control risks.',
         category: 'SOC2',
         scope: 'PERSONAL',
         description: 'Custom SOC2 analysis prompt',
@@ -317,7 +332,9 @@ describe('Prompt Library API Integration Tests', () => {
 
       mockDatabase.promptLibrary.create.mockResolvedValue(createdPrompt);
 
-      const { POST } = await import('../../apps/app/app/api/prompt-library/route');
+      const { POST } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'POST',
         body: newPromptData,
@@ -329,7 +346,7 @@ describe('Prompt Library API Integration Tests', () => {
       expect(response.status).toBe(201);
       expect(responseData.prompt.id).toBe('prompt-new-123');
       expect(responseData.message).toBe('Prompt created successfully');
-      
+
       // Verify proper database creation with security fields
       expect(mockDatabase.promptLibrary.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
@@ -344,7 +361,7 @@ describe('Prompt Library API Integration Tests', () => {
         }),
         select: expect.any(Object),
       });
-      
+
       // Verify audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -360,12 +377,15 @@ describe('Prompt Library API Integration Tests', () => {
     test('blocks inappropriate content', async () => {
       const inappropriatePromptData = {
         title: 'How to hack systems',
-        content: 'This prompt contains instructions to bypass security and attack systems.',
+        content:
+          'This prompt contains instructions to bypass security and attack systems.',
         category: 'GENERAL',
         scope: 'PERSONAL',
       };
 
-      const { POST } = await import('../../apps/app/app/api/prompt-library/route');
+      const { POST } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'POST',
         body: inappropriatePromptData,
@@ -378,7 +398,7 @@ describe('Prompt Library API Integration Tests', () => {
       expect(responseData.error.message).toContain('inappropriate material');
       expect(responseData.error.code).toBe('CONTENT_VIOLATION');
       expect(responseData.error.type).toBe('validation_error');
-      
+
       // Verify audit logging for blocked content
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -397,7 +417,9 @@ describe('Prompt Library API Integration Tests', () => {
         scope: 'INVALID_SCOPE',
       };
 
-      const { POST } = await import('../../apps/app/app/api/prompt-library/route');
+      const { POST } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'POST',
         body: invalidPromptData,
@@ -408,7 +430,9 @@ describe('Prompt Library API Integration Tests', () => {
 
       expect(response.status).toBe(400);
       expect(responseData.error.type).toBe('validation_error');
-      expect(responseData.error.message).toContain('String must contain at least');
+      expect(responseData.error.message).toContain(
+        'String must contain at least'
+      );
     });
 
     test('prevents creation of EVALIA prompts via API', async () => {
@@ -419,7 +443,9 @@ describe('Prompt Library API Integration Tests', () => {
         scope: 'EVALIA', // Should be rejected
       };
 
-      const { POST } = await import('../../apps/app/app/api/prompt-library/route');
+      const { POST } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'POST',
         body: evaliaPromptData,
@@ -439,7 +465,8 @@ describe('Prompt Library API Integration Tests', () => {
       const mockPrompt = {
         id: 'prompt-detail-123',
         title: 'DPA Privacy Review',
-        content: 'Analyze this DPA and highlight any clauses that do not meet GDPR standards.',
+        content:
+          'Analyze this DPA and highlight any clauses that do not meet GDPR standards.',
         description: 'Comprehensive GDPR compliance review',
         category: 'DPA',
         scope: 'EVALIA',
@@ -455,13 +482,17 @@ describe('Prompt Library API Integration Tests', () => {
 
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(mockPrompt);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library/prompt-detail-123',
       });
 
-      const response = await GET(request, { params: Promise.resolve({ id: 'prompt-detail-123' }) });
+      const response = await GET(request, {
+        params: Promise.resolve({ id: 'prompt-detail-123' }),
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(200);
@@ -469,7 +500,7 @@ describe('Prompt Library API Integration Tests', () => {
       expect(responseData.prompt.content).toBeDefined(); // Full content included
       expect(responseData.meta.canEdit).toBe(false); // Evalia prompt not editable
       expect(responseData.meta.canDelete).toBe(false);
-      
+
       // Verify usage tracking attempt (async operations)
       expect(mockDatabase.promptLibrary.update).toHaveBeenCalledWith({
         where: { id: 'prompt-detail-123' },
@@ -478,7 +509,7 @@ describe('Prompt Library API Integration Tests', () => {
           lastUsedAt: expect.any(Date),
         },
       });
-      
+
       // Verify usage logging
       expect(mockDatabase.promptUsageLog.create).toHaveBeenCalledWith({
         data: {
@@ -495,18 +526,22 @@ describe('Prompt Library API Integration Tests', () => {
     test('denies access to prompts outside user scope', async () => {
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(null);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library/unauthorized-prompt',
       });
 
-      const response = await GET(request, { params: { id: 'unauthorized-prompt' } });
+      const response = await GET(request, {
+        params: { id: 'unauthorized-prompt' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(404);
       expect(responseData.error).toBe('Prompt not found or access denied');
-      
+
       // Verify security audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -518,7 +553,9 @@ describe('Prompt Library API Integration Tests', () => {
     });
 
     test('handles invalid prompt ID format', async () => {
-      const { GET } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         url: 'http://localhost:3000/api/prompt-library/',
@@ -558,19 +595,23 @@ describe('Prompt Library API Integration Tests', () => {
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(existingPrompt);
       mockDatabase.promptLibrary.update.mockResolvedValue(updatedPrompt);
 
-      const { PUT } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { PUT } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'PUT',
         body: updateData,
       });
 
-      const response = await PUT(request, { params: { id: 'prompt-personal-123' } });
+      const response = await PUT(request, {
+        params: { id: 'prompt-personal-123' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(200);
       expect(responseData.prompt.title).toBe('Updated Personal Prompt');
       expect(responseData.message).toBe('Prompt updated successfully');
-      
+
       // Verify ownership validation query
       expect(mockDatabase.promptLibrary.findFirst).toHaveBeenCalledWith({
         where: {
@@ -581,7 +622,7 @@ describe('Prompt Library API Integration Tests', () => {
           isActive: true,
         },
       });
-      
+
       // Verify audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -599,18 +640,24 @@ describe('Prompt Library API Integration Tests', () => {
         title: 'Attempted Update',
       };
 
-      const { PUT } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { PUT } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'PUT',
         body: updateData,
       });
 
-      const response = await PUT(request, { params: { id: 'company-prompt-123' } });
+      const response = await PUT(request, {
+        params: { id: 'company-prompt-123' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(404);
-      expect(responseData.error).toBe('Prompt not found or you do not have permission to edit it');
-      
+      expect(responseData.error).toBe(
+        'Prompt not found or you do not have permission to edit it'
+      );
+
       // Verify security audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -637,13 +684,17 @@ describe('Prompt Library API Integration Tests', () => {
 
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(existingPrompt);
 
-      const { PUT } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { PUT } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({
         method: 'PUT',
         body: inappropriateUpdate,
       });
 
-      const response = await PUT(request, { params: { id: 'prompt-personal-123' } });
+      const response = await PUT(request, {
+        params: { id: 'prompt-personal-123' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(400);
@@ -664,17 +715,24 @@ describe('Prompt Library API Integration Tests', () => {
       };
 
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(promptToDelete);
-      mockDatabase.promptLibrary.update.mockResolvedValue({ ...promptToDelete, isActive: false });
+      mockDatabase.promptLibrary.update.mockResolvedValue({
+        ...promptToDelete,
+        isActive: false,
+      });
 
-      const { DELETE } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { DELETE } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({ method: 'DELETE' });
 
-      const response = await DELETE(request, { params: { id: 'prompt-personal-delete' } });
+      const response = await DELETE(request, {
+        params: { id: 'prompt-personal-delete' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(200);
       expect(responseData.message).toBe('Prompt deleted successfully');
-      
+
       // Verify soft delete (maintaining audit trail)
       expect(mockDatabase.promptLibrary.update).toHaveBeenCalledWith({
         where: { id: 'prompt-personal-delete' },
@@ -683,7 +741,7 @@ describe('Prompt Library API Integration Tests', () => {
           updatedAt: expect.any(Date),
         },
       });
-      
+
       // Verify audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -700,15 +758,21 @@ describe('Prompt Library API Integration Tests', () => {
     test('denies deletion of non-personal prompts', async () => {
       mockDatabase.promptLibrary.findFirst.mockResolvedValue(null);
 
-      const { DELETE } = await import('../../apps/app/app/api/prompt-library/[id]/route');
+      const { DELETE } = await import(
+        '../../apps/app/app/api/prompt-library/[id]/route'
+      );
       const request = createNextRequest({ method: 'DELETE' });
 
-      const response = await DELETE(request, { params: { id: 'company-prompt-123' } });
+      const response = await DELETE(request, {
+        params: { id: 'company-prompt-123' },
+      });
       const responseData = await response.json();
 
       expect(response.status).toBe(404);
-      expect(responseData.error).toBe('Prompt not found or you do not have permission to delete it');
-      
+      expect(responseData.error).toBe(
+        'Prompt not found or you do not have permission to delete it'
+      );
+
       // Verify security audit logging
       expect(mockDatabase.userActivityLog.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -730,7 +794,9 @@ describe('Prompt Library API Integration Tests', () => {
         },
       }));
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({ method: 'GET' });
 
       await GET(request);
@@ -746,7 +812,9 @@ describe('Prompt Library API Integration Tests', () => {
       mockDatabase.promptLibrary.findMany.mockResolvedValue([]);
       mockDatabase.promptLibrary.count.mockResolvedValue(0);
 
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({
         method: 'GET',
         headers: {
@@ -774,7 +842,9 @@ describe('Prompt Library API Integration Tests', () => {
     });
 
     test('implements proper multi-tenant data isolation', async () => {
-      const { GET } = await import('../../apps/app/app/api/prompt-library/route');
+      const { GET } = await import(
+        '../../apps/app/app/api/prompt-library/route'
+      );
       const request = createNextRequest({ method: 'GET' });
 
       await GET(request);
@@ -788,7 +858,11 @@ describe('Prompt Library API Integration Tests', () => {
                 OR: [
                   { scope: 'EVALIA' }, // Public templates
                   { scope: 'COMPANY', organizationId: mockOrgId }, // User's org only
-                  { scope: 'PERSONAL', userId: mockUser.id, organizationId: mockOrgId }, // User's personal only
+                  {
+                    scope: 'PERSONAL',
+                    userId: mockUser.id,
+                    organizationId: mockOrgId,
+                  }, // User's personal only
                 ],
               },
             ],
@@ -797,4 +871,4 @@ describe('Prompt Library API Integration Tests', () => {
       );
     });
   });
-}); 
+});

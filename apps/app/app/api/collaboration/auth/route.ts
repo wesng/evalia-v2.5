@@ -1,12 +1,12 @@
 import { auth, currentUser } from '@repo/auth/server';
 import { authenticate } from '@repo/collaboration/auth';
-import { NextRequest } from 'next/server';
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
+import type { NextRequest } from 'next/server';
 import { apiConfig } from '../../config';
-import { 
-  handleError, 
-  ErrorType, 
-  createErrorResponse 
+import {
+  ErrorType,
+  createErrorResponse,
+  handleError,
 } from '../../lib/error-handling';
 
 const COLORS = [
@@ -55,7 +55,7 @@ export const POST = async (request: NextRequest) => {
     let body: CollaborationAuthRequest;
     try {
       body = await request.json();
-    } catch (parseError) {
+    } catch (_parseError) {
       return createErrorResponse(
         ErrorType.VALIDATION_ERROR,
         'Invalid JSON in request body'
@@ -90,17 +90,14 @@ export const POST = async (request: NextRequest) => {
 
     // Enterprise rate limiting check
     if (apiConfig.enableRateLimiting) {
-      const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || user.id;
-      const rateLimitResult = await collaborationAuthRateLimiter.limit(clientIp);
-      
+      const clientIp =
+        request.headers.get('x-forwarded-for')?.split(',')[0] ||
+        request.headers.get('x-real-ip') ||
+        user.id;
+      const rateLimitResult =
+        await collaborationAuthRateLimiter.limit(clientIp);
+
       if (!rateLimitResult.success) {
-        console.warn('[Collaboration Auth] Rate limit exceeded', {
-          clientIp,
-          userId: user.id,
-          organizationId: orgId,
-          timestamp: new Date().toISOString(),
-        });
-        
         return createErrorResponse(
           ErrorType.RATE_LIMIT_ERROR,
           'Rate limit exceeded. Please wait before making another request.',
@@ -108,7 +105,9 @@ export const POST = async (request: NextRequest) => {
             headers: {
               'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
               'X-RateLimit-Reset': rateLimitResult.reset.toString(),
-              'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+              'Retry-After': Math.ceil(
+                (rateLimitResult.reset - Date.now()) / 1000
+              ).toString(),
             },
           }
         );
@@ -117,13 +116,6 @@ export const POST = async (request: NextRequest) => {
 
     // SECURITY FIX: Validate userId parameter matches authenticated user
     if (body.userId !== user.id) {
-      console.warn('[Collaboration Auth] UserId parameter mismatch', {
-        providedUserId: body.userId,
-        authenticatedUserId: user.id,
-        organizationId: orgId,
-        timestamp: new Date().toISOString(),
-      });
-      
       return createErrorResponse(
         ErrorType.AUTHORIZATION_ERROR,
         'UserId parameter must match authenticated user'
@@ -136,7 +128,10 @@ export const POST = async (request: NextRequest) => {
       userId: user.id,
       orgId,
       userInfo: {
-        name: user.fullName ?? user.emailAddresses.at(0)?.emailAddress ?? 'Unknown User',
+        name:
+          user.fullName ??
+          user.emailAddresses.at(0)?.emailAddress ??
+          'Unknown User',
         avatar: user.imageUrl ?? undefined,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
       },
@@ -146,53 +141,42 @@ export const POST = async (request: NextRequest) => {
     if (authResult.status === 200) {
       // Successful authentication - return collaboration success format
       const authBody = await authResult.text();
-      
-      // Log successful collaboration auth for audit trail
-      console.log('[Collaboration Auth] Access granted', {
-        userId: user.id,
-        organizationId: orgId,
-        room: body.room,
-        timestamp: new Date().toISOString(),
-      });
 
       // Return success response in expected collaboration format
-      return new Response(JSON.stringify({
-        status: 'allow',
-        userId: user.id,
-        userInfo: {
-          name: user.fullName ?? user.emailAddresses.at(0)?.emailAddress ?? 'Unknown User',
-          avatar: user.imageUrl ?? undefined,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        },
-        // Include the Liveblocks token for client-side usage
-        token: authBody,
-      }), { 
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    } else {
-      // Authentication denied - return collaboration denial format
-      console.warn('[Collaboration Auth] Access denied', {
-        userId: user.id,
-        organizationId: orgId,
-        room: body.room,
-        status: authResult.status,
-        timestamp: new Date().toISOString(),
-      });
+      return new Response(
+        JSON.stringify({
+          status: 'allow',
+          userId: user.id,
+          userInfo: {
+            name:
+              user.fullName ??
+              user.emailAddresses.at(0)?.emailAddress ??
+              'Unknown User',
+            avatar: user.imageUrl ?? undefined,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          },
+          // Include the Liveblocks token for client-side usage
+          token: authBody,
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
 
-      return new Response(JSON.stringify({
+    return new Response(
+      JSON.stringify({
         status: 'deny',
         reason: 'insufficient_permissions',
         userId: user.id,
-      }), { 
+      }),
+      {
         status: 403,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
   } catch (error) {
-    console.error('[Collaboration Auth] Authentication error:', error);
-    
     // Use standardized error handling with automatic classification
     return handleError(error, undefined, '/api/collaboration/auth');
   }

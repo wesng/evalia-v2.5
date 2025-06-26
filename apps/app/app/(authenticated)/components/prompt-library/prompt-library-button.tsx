@@ -38,14 +38,14 @@ export const PromptLibraryButton = ({
           className={className}
           aria-label="Open prompt library"
         >
-          <Library className="w-4 h-4" />
+          <Library className="h-4 w-4" />
           {size !== 'icon' && <span className="ml-2">Prompt Library</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-[400px] p-0 bg-white border border-neutral-200 shadow-xl rounded-xl overflow-hidden"
+        className="w-[400px] overflow-hidden rounded-xl border border-neutral-200 bg-white p-0 shadow-xl"
         side="top"
       >
         <PromptLibraryDropdown
@@ -57,4 +57,4 @@ export const PromptLibraryButton = ({
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}; 
+};

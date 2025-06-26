@@ -1,37 +1,37 @@
 'use client';
 
-import { Button } from '@repo/design-system/components/ui/button';
-import { Input } from '@repo/design-system/components/ui/input';
 import { Badge } from '@repo/design-system/components/ui/badge';
-import { ScrollArea } from '@repo/design-system/components/ui/scroll-area';
-import { Separator } from '@repo/design-system/components/ui/separator';
+import { Button } from '@repo/design-system/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@repo/design-system/components/ui/dropdown-menu';
-import {
-  Search,
-  Plus,
-  Filter,
-  Clock,
-  Building2,
-  User,
-  Sparkles,
-  ChevronDown,
-  FileText,
-  Shield,
-  BookOpen,
-  Zap,
-  AlertTriangle,
-  Eye,
-} from 'lucide-react';
-import { useState, useEffect, useMemo } from 'react';
+import { Input } from '@repo/design-system/components/ui/input';
+import { ScrollArea } from '@repo/design-system/components/ui/scroll-area';
+import { Separator } from '@repo/design-system/components/ui/separator';
 import { cn } from '@repo/design-system/lib/utils';
+import {
+  AlertTriangle,
+  BookOpen,
+  Building2,
+  ChevronDown,
+  Clock,
+  Eye,
+  FileText,
+  Filter,
+  Plus,
+  Search,
+  Shield,
+  Sparkles,
+  User,
+  Zap,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { usePromptLibrary } from './hooks/use-prompt-library';
 import { CreatePromptModal } from './create-prompt-modal';
+import { usePromptLibrary } from './hooks/use-prompt-library';
 
 // Type definitions
 export interface PromptLibrary {
@@ -75,7 +75,9 @@ const SCOPE_LABELS: Record<FilterScope, string> = {
   EVALIA: 'Evalia',
 };
 
-export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownProps) => {
+export const PromptLibraryDropdown = ({
+  onPromptSelect,
+}: PromptLibraryDropdownProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedScope, setSelectedScope] = useState<FilterScope>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -100,7 +102,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
       search: searchQuery || undefined,
       limit: 50,
     };
-    
+
     fetchPrompts(params);
   }, [selectedScope, selectedCategory, searchQuery, fetchPrompts]);
 
@@ -127,8 +129,9 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
         case 'ALPHABETICAL':
           return a.title.localeCompare(b.title);
         case 'CREATED':
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case 'RECENT':
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
         default:
           return (
             new Date(b.lastUsedAt || b.updatedAt).getTime() -
@@ -145,13 +148,12 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
     try {
       // Track usage analytics
       await trackPromptUsage(prompt.id);
-      
+
       // Pass content to parent component
       onPromptSelect(prompt.content);
-      
+
       toast.success(`"${prompt.title}" added to your message`);
-    } catch (error) {
-      console.error('Failed to track prompt usage:', error);
+    } catch (_error) {
       // Still allow prompt selection even if tracking fails
       onPromptSelect(prompt.content);
       toast.success(`"${prompt.title}" added to your message`);
@@ -171,7 +173,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
       await createPrompt(promptData);
       toast.success('Prompt created successfully!');
       setIsCreateModalOpen(false);
-      
+
       // Refresh prompts list
       fetchPrompts({
         scope: selectedScope === 'ALL' ? undefined : selectedScope,
@@ -179,7 +181,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
         search: searchQuery || undefined,
         limit: 50,
       });
-    } catch (error) {
+    } catch (_error) {
       toast.error('Failed to create prompt. Please try again.');
     }
   };
@@ -193,7 +195,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
   if (error) {
     return (
       <div className="p-6 text-center">
-        <div className="text-red-600 mb-2">Failed to load prompts</div>
+        <div className="mb-2 text-red-600">Failed to load prompts</div>
         <Button
           variant="outline"
           size="sm"
@@ -206,13 +208,13 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
   }
 
   return (
-    <div className="max-h-[600px] flex flex-col">
+    <div className="flex max-h-[600px] flex-col">
       {/* Header */}
-      <div className="p-4 bg-gradient-to-r from-primary-50 to-primary-100 border-b border-primary-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="border-primary-200 border-b bg-gradient-to-r from-primary-50 to-primary-100 p-4">
+        <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600">
+              <Sparkles className="h-4 w-4 text-white" />
             </div>
             <h3 className="font-semibold text-primary-900">Prompt Library</h3>
           </div>
@@ -221,40 +223,44 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
             onClick={() => setIsCreateModalOpen(true)}
             className="bg-primary-600 hover:bg-primary-700"
           >
-            <Plus className="w-4 h-4 mr-1" />
+            <Plus className="mr-1 h-4 w-4" />
             Create
           </Button>
         </div>
 
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="-translate-y-1/2 absolute top-1/2 left-3 h-4 w-4 transform text-neutral-400" />
           <Input
             placeholder="Search prompts, categories, or tags..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white border-neutral-300 focus:border-primary-500"
+            className="border-neutral-300 bg-white pl-10 focus:border-primary-500"
           />
         </div>
       </div>
 
       {/* Filters */}
-      <div className="p-4 bg-neutral-50 border-b border-neutral-200">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="border-neutral-200 border-b bg-neutral-50 p-4">
+        <div className="mb-3 flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-neutral-600" />
-            <span className="text-sm font-medium text-neutral-700">Filters:</span>
+            <Filter className="h-4 w-4 text-neutral-600" />
+            <span className="font-medium text-neutral-700 text-sm">
+              Filters:
+            </span>
           </div>
-          
+
           {/* Scope Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1 h-8">
-                {selectedScope === 'PERSONAL' && <User className="w-3 h-3" />}
-                {selectedScope === 'COMPANY' && <Building2 className="w-3 h-3" />}
-                {selectedScope === 'EVALIA' && <Sparkles className="w-3 h-3" />}
+              <Button variant="outline" size="sm" className="h-8 gap-1">
+                {selectedScope === 'PERSONAL' && <User className="h-3 w-3" />}
+                {selectedScope === 'COMPANY' && (
+                  <Building2 className="h-3 w-3" />
+                )}
+                {selectedScope === 'EVALIA' && <Sparkles className="h-3 w-3" />}
                 <span className="text-xs">{SCOPE_LABELS[selectedScope]}</span>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-40">
@@ -264,9 +270,11 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
                   onClick={() => setSelectedScope(scope as FilterScope)}
                   className="text-sm"
                 >
-                  {scope === 'PERSONAL' && <User className="w-4 h-4 mr-2" />}
-                  {scope === 'COMPANY' && <Building2 className="w-4 h-4 mr-2" />}
-                  {scope === 'EVALIA' && <Sparkles className="w-4 h-4 mr-2" />}
+                  {scope === 'PERSONAL' && <User className="mr-2 h-4 w-4" />}
+                  {scope === 'COMPANY' && (
+                    <Building2 className="mr-2 h-4 w-4" />
+                  )}
+                  {scope === 'EVALIA' && <Sparkles className="mr-2 h-4 w-4" />}
                   {label}
                 </DropdownMenuItem>
               ))}
@@ -276,11 +284,13 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
           {/* Category Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1 h-8">
+              <Button variant="outline" size="sm" className="h-8 gap-1">
                 <span className="text-xs">
-                  {selectedCategory === 'ALL' ? 'All Categories' : selectedCategory}
+                  {selectedCategory === 'ALL'
+                    ? 'All Categories'
+                    : selectedCategory}
                 </span>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">
@@ -299,7 +309,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
                     onClick={() => setSelectedCategory(category)}
                     className="text-sm"
                   >
-                    <IconComponent className="w-4 h-4 mr-2" />
+                    <IconComponent className="mr-2 h-4 w-4" />
                     {category.replace(/_/g, ' ')}
                   </DropdownMenuItem>
                 );
@@ -310,32 +320,44 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
           {/* Sort Options */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1 h-8 ml-auto">
-                <Clock className="w-3 h-3" />
+              <Button variant="outline" size="sm" className="ml-auto h-8 gap-1">
+                <Clock className="h-3 w-3" />
                 <span className="text-xs">
                   {sortBy === 'RECENT' && 'Recent'}
                   {sortBy === 'POPULAR' && 'Popular'}
                   {sortBy === 'ALPHABETICAL' && 'A-Z'}
                   {sortBy === 'CREATED' && 'Newest'}
                 </span>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-32">
-              <DropdownMenuItem onClick={() => setSortBy('RECENT')} className="text-sm">
-                <Clock className="w-4 h-4 mr-2" />
+              <DropdownMenuItem
+                onClick={() => setSortBy('RECENT')}
+                className="text-sm"
+              >
+                <Clock className="mr-2 h-4 w-4" />
                 Recent
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortBy('POPULAR')} className="text-sm">
-                <Zap className="w-4 h-4 mr-2" />
+              <DropdownMenuItem
+                onClick={() => setSortBy('POPULAR')}
+                className="text-sm"
+              >
+                <Zap className="mr-2 h-4 w-4" />
                 Popular
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortBy('ALPHABETICAL')} className="text-sm">
-                <BookOpen className="w-4 h-4 mr-2" />
+              <DropdownMenuItem
+                onClick={() => setSortBy('ALPHABETICAL')}
+                className="text-sm"
+              >
+                <BookOpen className="mr-2 h-4 w-4" />
                 A-Z
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortBy('CREATED')} className="text-sm">
-                <Plus className="w-4 h-4 mr-2" />
+              <DropdownMenuItem
+                onClick={() => setSortBy('CREATED')}
+                className="text-sm"
+              >
+                <Plus className="mr-2 h-4 w-4" />
                 Newest
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -344,7 +366,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
 
         {/* Quick stats */}
         {analytics && (
-          <div className="flex items-center gap-4 text-xs text-neutral-600">
+          <div className="flex items-center gap-4 text-neutral-600 text-xs">
             <span>{filteredAndSortedPrompts.length} prompts</span>
             {analytics.totalUsage > 0 && (
               <span>{analytics.totalUsage} total uses this month</span>
@@ -357,15 +379,19 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
       <ScrollArea className="flex-1">
         {isLoading ? (
           <div className="p-6 text-center">
-            <div className="w-8 h-8 border-2 border-primary-300 border-t-primary-600 rounded-full animate-spin mx-auto mb-2"></div>
-            <div className="text-sm text-neutral-600">Loading prompts...</div>
+            <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-2 border-primary-300 border-t-primary-600" />
+            <div className="text-neutral-600 text-sm">Loading prompts...</div>
           </div>
         ) : filteredAndSortedPrompts.length === 0 ? (
           <div className="p-6 text-center">
-            <Sparkles className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-            <h4 className="font-medium text-neutral-900 mb-2">No prompts found</h4>
-            <p className="text-sm text-neutral-600 mb-4">
-              {searchQuery || selectedScope !== 'ALL' || selectedCategory !== 'ALL'
+            <Sparkles className="mx-auto mb-3 h-12 w-12 text-neutral-300" />
+            <h4 className="mb-2 font-medium text-neutral-900">
+              No prompts found
+            </h4>
+            <p className="mb-4 text-neutral-600 text-sm">
+              {searchQuery ||
+              selectedScope !== 'ALL' ||
+              selectedCategory !== 'ALL'
                 ? 'Try adjusting your filters or search query'
                 : 'Create your first prompt to get started'}
             </p>
@@ -374,7 +400,7 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
               onClick={() => setIsCreateModalOpen(true)}
               className="bg-primary-600 hover:bg-primary-700"
             >
-              <Plus className="w-4 h-4 mr-1" />
+              <Plus className="mr-1 h-4 w-4" />
               Create Prompt
             </Button>
           </div>
@@ -382,91 +408,105 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
           <div className="p-2">
             {filteredAndSortedPrompts.map((prompt) => {
               const IconComponent = CATEGORY_ICONS[prompt.category] || FileText;
-              
+
               return (
                 <button
                   key={prompt.id}
                   onClick={() => handlePromptSelect(prompt)}
                   className={cn(
-                    'w-full p-3 rounded-lg text-left transition-all duration-200 mb-2',
-                    'hover:bg-primary-50 hover:border-primary-200 border border-transparent',
-                    'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500'
+                    'mb-2 w-full rounded-lg p-3 text-left transition-all duration-200',
+                    'border border-transparent hover:border-primary-200 hover:bg-primary-50',
+                    'focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20'
                   )}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 mt-0.5">
+                    <div className="mt-0.5 flex-shrink-0">
                       <div
                         className={cn(
-                          'w-8 h-8 rounded-lg flex items-center justify-center',
-                          prompt.scope === 'EVALIA' && 'bg-primary-100 text-primary-600',
-                          prompt.scope === 'COMPANY' && 'bg-blue-100 text-blue-600',
-                          prompt.scope === 'PERSONAL' && 'bg-green-100 text-green-600'
+                          'flex h-8 w-8 items-center justify-center rounded-lg',
+                          prompt.scope === 'EVALIA' &&
+                            'bg-primary-100 text-primary-600',
+                          prompt.scope === 'COMPANY' &&
+                            'bg-blue-100 text-blue-600',
+                          prompt.scope === 'PERSONAL' &&
+                            'bg-green-100 text-green-600'
                         )}
                       >
-                        <IconComponent className="w-4 h-4" />
+                        <IconComponent className="h-4 w-4" />
                       </div>
                     </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-neutral-900 truncate">
+
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex items-center gap-2">
+                        <h4 className="truncate font-medium text-neutral-900">
                           {prompt.title}
                         </h4>
                         <div className="flex items-center gap-1">
                           {prompt.scope === 'EVALIA' && (
-                            <Badge variant="secondary" className="text-xs bg-primary-100 text-primary-700 border-primary-200">
-                              <Sparkles className="w-3 h-3 mr-1" />
+                            <Badge
+                              variant="secondary"
+                              className="border-primary-200 bg-primary-100 text-primary-700 text-xs"
+                            >
+                              <Sparkles className="mr-1 h-3 w-3" />
                               Evalia
                             </Badge>
                           )}
                           {prompt.scope === 'COMPANY' && (
-                            <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700 border-blue-200">
-                              <Building2 className="w-3 h-3 mr-1" />
+                            <Badge
+                              variant="secondary"
+                              className="border-blue-200 bg-blue-100 text-blue-700 text-xs"
+                            >
+                              <Building2 className="mr-1 h-3 w-3" />
                               Company
                             </Badge>
                           )}
                           {prompt.scope === 'PERSONAL' && (
-                            <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
-                              <User className="w-3 h-3 mr-1" />
+                            <Badge
+                              variant="secondary"
+                              className="border-green-200 bg-green-100 text-green-700 text-xs"
+                            >
+                              <User className="mr-1 h-3 w-3" />
                               Personal
                             </Badge>
                           )}
                         </div>
                       </div>
-                      
+
                       {prompt.description && (
-                        <p className="text-sm text-neutral-600 mb-2 line-clamp-2">
+                        <p className="mb-2 line-clamp-2 text-neutral-600 text-sm">
                           {prompt.description}
                         </p>
                       )}
-                      
+
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           {prompt.tags.slice(0, 2).map((tag: string) => (
                             <Badge
                               key={tag}
                               variant="outline"
-                              className="text-xs px-2 py-0.5 bg-neutral-50 text-neutral-600 border-neutral-300"
+                              className="border-neutral-300 bg-neutral-50 px-2 py-0.5 text-neutral-600 text-xs"
                             >
                               {tag}
                             </Badge>
                           ))}
                           {prompt.tags.length > 2 && (
-                            <span className="text-xs text-neutral-500">
+                            <span className="text-neutral-500 text-xs">
                               +{prompt.tags.length - 2} more
                             </span>
                           )}
                         </div>
-                        
-                        <div className="flex items-center gap-3 text-xs text-neutral-500">
+
+                        <div className="flex items-center gap-3 text-neutral-500 text-xs">
                           {prompt.usageCount > 0 && (
                             <span className="flex items-center gap-1">
-                              <Zap className="w-3 h-3" />
+                              <Zap className="h-3 w-3" />
                               {prompt.usageCount}
                             </span>
                           )}
                           <span>
-                            {new Date(prompt.lastUsedAt || prompt.updatedAt).toLocaleDateString()}
+                            {new Date(
+                              prompt.lastUsedAt || prompt.updatedAt
+                            ).toLocaleDateString()}
                           </span>
                         </div>
                       </div>
@@ -488,4 +528,4 @@ export const PromptLibraryDropdown = ({ onPromptSelect }: PromptLibraryDropdownP
       />
     </div>
   );
-}; 
+};

@@ -1,34 +1,31 @@
 import { openai } from '@ai-sdk/openai';
-import { streamText } from 'ai';
-import { storage } from '@repo/storage';
 import { parsePDFWithFallback } from '@repo/ai';
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
+import { streamText } from 'ai';
+import type { NextRequest } from 'next/server';
 import { z } from 'zod';
-import { NextRequest } from 'next/server';
 import { apiConfig } from '../config';
-import { baseSystemPrompt, createDocumentChatPrompt, aiModelConfig } from '../prompts';
-import { 
-  requireAuthentication, 
-  createAuthErrorResponse, 
-  addCorrelationHeaders, 
-  logAPIRequest 
+import {
+  addCorrelationHeaders,
+  createAuthErrorResponse,
+  logAPIRequest,
+  requireAuthentication,
 } from '../lib/auth-utils';
 import { getCachedDocumentContent } from '../lib/document-cache';
-import { 
-  validateTextContent, 
-  logSecurityValidation 
-} from '../lib/input-validation';
-import { 
-  handleError, 
-  ErrorType, 
-  createErrorResponse 
+import {
+  ErrorType,
+  createErrorResponse,
+  handleError,
 } from '../lib/error-handling';
 import {
-  extractCitationsFromResponse,
-  validateCitations,
-  createFallbackCitations,
-  logCitationMetrics
-} from '../lib/citation-utils';
+  logSecurityValidation,
+  validateTextContent,
+} from '../lib/input-validation';
+import {
+  aiModelConfig,
+  baseSystemPrompt,
+  createDocumentChatPrompt,
+} from '../prompts';
 
 export const maxDuration = 30;
 
@@ -62,12 +59,21 @@ const ChatRequestSchema = z.object({
 // Content filtering for enterprise compliance
 const isInappropriateContent = (content: string): boolean => {
   const inappropriatePatterns = [
-    /hack/i, /attack/i, /exploit/i, /bypass/i, /penetrate/i,
-    /illegal/i, /fraud/i, /scam/i, /unauthorized/i,
-    /harmful content/i, /inappropriate/i, /malicious/i
+    /hack/i,
+    /attack/i,
+    /exploit/i,
+    /bypass/i,
+    /penetrate/i,
+    /illegal/i,
+    /fraud/i,
+    /scam/i,
+    /unauthorized/i,
+    /harmful content/i,
+    /inappropriate/i,
+    /malicious/i,
   ];
-  
-  return inappropriatePatterns.some(pattern => pattern.test(content));
+
+  return inappropriatePatterns.some((pattern) => pattern.test(content));
 };
 
 export async function POST(req: NextRequest) {
@@ -78,7 +84,10 @@ export async function POST(req: NextRequest) {
   });
 
   if (!authResult.success) {
-    return createAuthErrorResponse((authResult as any).error, (authResult as any).status);
+    return createAuthErrorResponse(
+      (authResult as any).error,
+      (authResult as any).status
+    );
   }
 
   const authContext = authResult.context;
@@ -89,8 +98,10 @@ export async function POST(req: NextRequest) {
 
     // Get client IP for rate limiting
     const forwarded = req.headers.get('x-forwarded-for');
-    const clientIp = forwarded ? forwarded.split(',')[0] : req.headers.get('x-real-ip') || authContext.user.id;
-    
+    const clientIp = forwarded
+      ? forwarded.split(',')[0]
+      : req.headers.get('x-real-ip') || authContext.user.id;
+
     // Enterprise rate limiting check
     if (apiConfig.enableRateLimiting) {
       const rateLimitResult = await chatRateLimiter.limit(clientIp);
@@ -104,21 +115,23 @@ export async function POST(req: NextRequest) {
               'X-Request-ID': authContext.requestId,
               'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
               'X-RateLimit-Reset': rateLimitResult.reset.toString(),
-              'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+              'Retry-After': Math.ceil(
+                (rateLimitResult.reset - Date.now()) / 1000
+              ).toString(),
             },
           }
         );
       }
     }
-    
+
     // Parse and validate request body
     const body = await req.json();
     const validatedInput = ChatRequestSchema.parse(body);
-    
+
     const { messages, documentContext } = validatedInput;
 
     // SECURITY: Validate message content
-    const userMessages = messages.filter(m => m.role === 'user');
+    const userMessages = messages.filter((m) => m.role === 'user');
     for (const message of userMessages) {
       // Validate content length and safety
       const contentValidation = validateTextContent(message.content, 10000);
@@ -127,7 +140,7 @@ export async function POST(req: NextRequest) {
           messageRole: message.role,
           endpoint: '/api/chat',
         });
-        
+
         return createErrorResponse(
           ErrorType.VALIDATION_ERROR,
           `Invalid message content: ${contentValidation.error}`,
@@ -138,17 +151,23 @@ export async function POST(req: NextRequest) {
           }
         );
       }
-      
+
       // Check for inappropriate content patterns
       if (isInappropriateContent(message.content)) {
-        logSecurityValidation('text_content', 
-          { success: false, error: 'Inappropriate content detected', securityRisk: 'high' }, 
-          authContext, {
+        logSecurityValidation(
+          'text_content',
+          {
+            success: false,
+            error: 'Inappropriate content detected',
+            securityRisk: 'high',
+          },
+          authContext,
+          {
             messageRole: message.role,
             endpoint: '/api/chat',
           }
         );
-        
+
         return createErrorResponse(
           ErrorType.VALIDATION_ERROR,
           'Request contains inappropriate content. Please ensure your message complies with our usage policies.',
@@ -161,35 +180,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    console.log('[AI Chat] Processing chat request with', messages.length, 'messages', {
-      correlationId: authContext.correlationId,
-      userId: authContext.user.id,
-      organizationId: authContext.orgId,
-    });
-    
     let systemPrompt = baseSystemPrompt;
-    
+
     // If document context is provided, enhance the system prompt
     if (documentContext) {
       const { documentId, documentUrl, fileName } = documentContext;
 
-      console.log('[AI Chat] Using document context for:', fileName, {
-        correlationId: authContext.correlationId,
-        documentId,
-      });
-      
       try {
         // PERFORMANCE FIX: Use cached content instead of expensive re-parsing
-        const cachedDoc = await getCachedDocumentContent(documentId, authContext);
-        
+        const cachedDoc = await getCachedDocumentContent(
+          documentId,
+          authContext
+        );
+
         if (cachedDoc) {
-          console.log('[AI Chat] Using cached document content', {
-            correlationId: authContext.correlationId,
-            documentId,
-            cacheAccessCount: cachedDoc.accessCount,
-            parseSource: cachedDoc.parseSource,
-          });
-          
           systemPrompt = createDocumentChatPrompt({
             fileName: cachedDoc.fileName,
             pages: cachedDoc.pages,
@@ -197,14 +201,9 @@ export async function POST(req: NextRequest) {
             documentText: cachedDoc.parsedText, // Use cached parsed text!
           });
         } else {
-          console.warn('[AI Chat] Cache miss - falling back to re-parsing', {
-            correlationId: authContext.correlationId,
-            documentId,
-          });
-          
           // Fallback: Parse document content from the stored URL
           const pdfResult = await parsePDFWithFallback(documentUrl);
-          
+
           // Note: The page/character count from the original context might be stale
           // if the document was updated. We use what we can.
           systemPrompt = createDocumentChatPrompt({
@@ -214,12 +213,7 @@ export async function POST(req: NextRequest) {
             documentText: pdfResult.text,
           });
         }
-      } catch (error) {
-        console.error('[AI Chat] Failed to load document context:', error, {
-          correlationId: authContext.correlationId,
-          documentId,
-          organizationId: authContext.orgId,
-        });
+      } catch (_error) {
         // Continue with regular chat if document loading fails
       }
     }
@@ -228,27 +222,35 @@ export async function POST(req: NextRequest) {
       model: openai(aiModelConfig.model),
       messages: [
         { role: 'system', content: systemPrompt } as const,
-        ...messages
+        ...messages,
       ] as any,
       temperature: aiModelConfig.temperature,
-      maxTokens: documentContext ? aiModelConfig.maxTokens.documentAnalysis : aiModelConfig.maxTokens.general,
+      maxTokens: documentContext
+        ? aiModelConfig.maxTokens.documentAnalysis
+        : aiModelConfig.maxTokens.general,
     });
 
     const response = result.toDataStreamResponse();
-    
+
     // Add correlation headers for request tracing
-    return addCorrelationHeaders(response, authContext.correlationId, authContext.requestId);
+    return addCorrelationHeaders(
+      response,
+      authContext.correlationId,
+      authContext.requestId
+    );
   } catch (error) {
     // Handle validation errors specifically
     if (error instanceof z.ZodError) {
-      const fieldErrors = error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+      const fieldErrors = error.errors
+        .map((e) => `${e.path.join('.')}: ${e.message}`)
+        .join(', ');
       return handleError(error, authContext, '/api/chat', {
         type: ErrorType.VALIDATION_ERROR,
         message: `Invalid request format: ${fieldErrors}`,
       });
     }
-    
+
     // Use standardized error handling for all other errors
     return handleError(error, authContext, '/api/chat');
   }
-} 
+}

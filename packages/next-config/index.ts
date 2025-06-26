@@ -3,8 +3,8 @@ import withBundleAnalyzer from '@next/bundle-analyzer';
 // @ts-expect-error No declaration file
 import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 import type { NextConfig } from 'next';
-  
-  const otelRegex = /@opentelemetry\/instrumentation/;
+
+const otelRegex = /@opentelemetry\/instrumentation/;
 
 export const config: NextConfig = {
   images: {

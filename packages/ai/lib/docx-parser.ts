@@ -18,7 +18,9 @@ const estimatePageCount = (characterCount: number): number => {
 /**
  * Parse a DOCX file from a remote URL and extract raw text.
  */
-export async function parseDOCXFromUrl(documentUrl: string): Promise<DocxParseResult> {
+export async function parseDOCXFromUrl(
+  documentUrl: string
+): Promise<DocxParseResult> {
   // Download DOCX
   const response = await fetch(documentUrl);
   if (!response.ok) {
@@ -29,10 +31,13 @@ export async function parseDOCXFromUrl(documentUrl: string): Promise<DocxParseRe
 
   // Dynamically import mammoth (typed as any to avoid missing type defs)
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
-  const mammoth: any = (await import('mammoth')).default ?? (await import('mammoth'));
+  const mammoth: any =
+    (await import('mammoth')).default ?? (await import('mammoth'));
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const { value: rawText } = await mammoth.extractRawText({ buffer: arrayBuffer });
+  const { value: rawText } = await mammoth.extractRawText({
+    buffer: arrayBuffer,
+  });
 
   const text = rawText.trim();
   const pages = estimatePageCount(text.length);
@@ -47,10 +52,12 @@ export async function parseDOCXFromUrl(documentUrl: string): Promise<DocxParseRe
 /**
  * Provide fallback logic (currently DOCX always extracted, but kept for parity with PDF API).
  */
-export async function parseDOCXWithFallback(documentUrl: string): Promise<DocxParseResult> {
+export async function parseDOCXWithFallback(
+  documentUrl: string
+): Promise<DocxParseResult> {
   try {
     return await parseDOCXFromUrl(documentUrl);
-  } catch (error) {
+  } catch (_error) {
     // Fallback: return empty text with error information encoded (non-sensitive).
     return {
       text: '',
@@ -58,4 +65,4 @@ export async function parseDOCXWithFallback(documentUrl: string): Promise<DocxPa
       source: 'fallback',
     };
   }
-} 
+}

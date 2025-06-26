@@ -1,7 +1,27 @@
 import { Badge } from '@repo/design-system/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/design-system/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/design-system/components/ui/table';
-import { AlertTriangle, CheckCircle, XCircle, Clock, FileText, BarChart3 } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@repo/design-system/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@repo/design-system/components/ui/table';
+import {
+  AlertTriangle,
+  BarChart3,
+  CheckCircle,
+  Clock,
+  FileText,
+  XCircle,
+} from 'lucide-react';
 
 interface TrustReportPageProps {
   params: { reportId: string };
@@ -31,7 +51,9 @@ interface TrustReport {
 async function getReportData(url: string): Promise<TrustReport | null> {
   try {
     const response = await fetch(url);
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return null;
+    }
     return await response.json();
   } catch {
     return null;
@@ -41,22 +63,25 @@ async function getReportData(url: string): Promise<TrustReport | null> {
 function getRiskIcon(risk: string) {
   switch (risk) {
     case 'High':
-      return <XCircle className="w-4 h-4" />;
+      return <XCircle className="h-4 w-4" />;
     case 'Medium':
-      return <AlertTriangle className="w-4 h-4" />;
+      return <AlertTriangle className="h-4 w-4" />;
     case 'Low':
-      return <CheckCircle className="w-4 h-4" />;
+      return <CheckCircle className="h-4 w-4" />;
     default:
-      return <AlertTriangle className="w-4 h-4" />;
+      return <AlertTriangle className="h-4 w-4" />;
   }
 }
 
 function getConfidenceBadge(confidence?: number) {
-  if (!confidence) return null;
-  
+  if (!confidence) {
+    return null;
+  }
+
   const percentage = Math.round(confidence * 100);
-  const variant = confidence >= 0.8 ? 'default' : confidence >= 0.6 ? 'secondary' : 'outline';
-  
+  const variant =
+    confidence >= 0.8 ? 'default' : confidence >= 0.6 ? 'secondary' : 'outline';
+
   return (
     <Badge variant={variant} className="ml-2">
       {percentage}% confident
@@ -65,30 +90,46 @@ function getConfidenceBadge(confidence?: number) {
 }
 
 function formatAnalysisDate(timestamp?: string) {
-  if (!timestamp) return 'Unknown';
+  if (!timestamp) {
+    return 'Unknown';
+  }
   return new Date(timestamp).toLocaleString();
 }
 
-export default async function TrustReportPage({ params, searchParams }: TrustReportPageProps) {
+export default async function TrustReportPage({
+  params,
+  searchParams,
+}: TrustReportPageProps) {
   if (!searchParams.url) {
-    return <div className="text-center text-red-500">Report URL not provided.</div>;
+    return (
+      <div className="text-center text-red-500">Report URL not provided.</div>
+    );
   }
 
   const report = await getReportData(searchParams.url);
 
   if (!report) {
-    return <div className="text-center text-red-500">Could not load the report. Please check the URL or try again later.</div>;
+    return (
+      <div className="text-center text-red-500">
+        Could not load the report. Please check the URL or try again later.
+      </div>
+    );
   }
 
-  const scoreColor = report.trustScore >= 80 ? 'text-green-600' : report.trustScore >= 60 ? 'text-yellow-600' : 'text-red-600';
+  const scoreColor =
+    report.trustScore >= 80
+      ? 'text-green-600'
+      : report.trustScore >= 60
+        ? 'text-yellow-600'
+        : 'text-red-600';
 
   return (
-    <div className="container mx-auto max-w-4xl p-4 space-y-6">
+    <div className="container mx-auto max-w-4xl space-y-6 p-4">
       {/* Header */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl flex items-center gap-2">
-            <FileText className="w-6 h-6" />
+          <CardTitle className="flex items-center gap-2 text-2xl">
+            <FileText className="h-6 w-6" />
             Vendor Trust Report
           </CardTitle>
           <CardDescription>Report ID: {params.reportId}</CardDescription>
@@ -99,13 +140,15 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="w-5 h-5" />
+            <BarChart3 className="h-5 w-5" />
             Trust Score
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className={`text-7xl font-bold ${scoreColor}`}>{report.trustScore}</p>
-          <p className="text-muted-foreground mt-2">{report.summary}</p>
+          <p className={`font-bold text-7xl ${scoreColor}`}>
+            {report.trustScore}
+          </p>
+          <p className="mt-2 text-muted-foreground">{report.summary}</p>
         </CardContent>
       </Card>
 
@@ -114,23 +157,31 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5" />
+              <Clock className="h-5 w-5" />
               Analysis Details
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <p className="text-sm font-medium">Pages Analyzed</p>
-                <p className="text-2xl font-bold">{report.documentMetadata.totalPages}</p>
+                <p className="font-medium text-sm">Pages Analyzed</p>
+                <p className="font-bold text-2xl">
+                  {report.documentMetadata.totalPages}
+                </p>
               </div>
               <div>
-                <p className="text-sm font-medium">Characters Processed</p>
-                <p className="text-2xl font-bold">{report.documentMetadata.charactersAnalyzed.toLocaleString()}</p>
+                <p className="font-medium text-sm">Characters Processed</p>
+                <p className="font-bold text-2xl">
+                  {report.documentMetadata.charactersAnalyzed.toLocaleString()}
+                </p>
               </div>
               <div>
-                <p className="text-sm font-medium">Analysis Completed</p>
-                <p className="text-sm text-muted-foreground">{formatAnalysisDate(report.documentMetadata.analysisTimestamp)}</p>
+                <p className="font-medium text-sm">Analysis Completed</p>
+                <p className="text-muted-foreground text-sm">
+                  {formatAnalysisDate(
+                    report.documentMetadata.analysisTimestamp
+                  )}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -143,9 +194,10 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
           <CardTitle>Flagged Clauses</CardTitle>
           <CardDescription>
             The following items were identified during the automated analysis.
-            {report.flaggedClauses.some(clause => clause.confidence !== undefined) && 
-              " Confidence scores indicate how certain the AI is about each finding."
-            }
+            {report.flaggedClauses.some(
+              (clause) => clause.confidence !== undefined
+            ) &&
+              ' Confidence scores indicate how certain the AI is about each finding.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -163,8 +215,16 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
                 <TableRow key={index}>
                   <TableCell>
                     <div className="flex flex-col gap-1">
-                      <Badge variant={item.risk === 'High' ? 'destructive' : item.risk === 'Medium' ? 'secondary' : 'default'} 
-                             className="flex items-center gap-2 w-fit">
+                      <Badge
+                        variant={
+                          item.risk === 'High'
+                            ? 'destructive'
+                            : item.risk === 'Medium'
+                              ? 'secondary'
+                              : 'default'
+                        }
+                        className="flex w-fit items-center gap-2"
+                      >
                         {getRiskIcon(item.risk)}
                         {item.risk}
                       </Badge>
@@ -188,21 +248,26 @@ export default async function TrustReportPage({ params, searchParams }: TrustRep
       </Card>
 
       {/* Analysis Quality Notice */}
-      {report.flaggedClauses.some(clause => clause.clause.includes('MOCK') || clause.clause.includes('DEVELOPMENT FALLBACK')) && (
+      {report.flaggedClauses.some(
+        (clause) =>
+          clause.clause.includes('MOCK') ||
+          clause.clause.includes('DEVELOPMENT FALLBACK')
+      ) && (
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader>
-            <CardTitle className="text-yellow-800 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5" />
+            <CardTitle className="flex items-center gap-2 text-yellow-800">
+              <AlertTriangle className="h-5 w-5" />
               Development Mode Notice
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-yellow-800">
-              This report contains development/demo data. In production, this would show genuine AI analysis results.
+              This report contains development/demo data. In production, this
+              would show genuine AI analysis results.
             </p>
           </CardContent>
         </Card>
       )}
     </div>
   );
-} 
+}

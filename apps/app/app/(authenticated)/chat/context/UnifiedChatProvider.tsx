@@ -1,7 +1,18 @@
 'use client';
 
-import { createContext, useContext, useReducer, useMemo, type Dispatch } from 'react';
-import { chatReducer, initialState, type UnifiedChatState, type Action } from '../state/chat-store';
+import {
+  type Dispatch,
+  createContext,
+  useContext,
+  useMemo,
+  useReducer,
+} from 'react';
+import {
+  type Action,
+  type UnifiedChatState,
+  chatReducer,
+  initialState,
+} from '../state/chat-store';
 
 // 1. CREATE CONTEXT
 interface UnifiedChatContextType {
@@ -9,7 +20,9 @@ interface UnifiedChatContextType {
   dispatch: Dispatch<Action>;
 }
 
-const UnifiedChatContext = createContext<UnifiedChatContextType | undefined>(undefined);
+const UnifiedChatContext = createContext<UnifiedChatContextType | undefined>(
+  undefined
+);
 
 // 2. CREATE PROVIDER
 interface UnifiedChatProviderProps {
@@ -19,10 +32,13 @@ interface UnifiedChatProviderProps {
 export const UnifiedChatProvider = ({ children }: UnifiedChatProviderProps) => {
   const [state, dispatch] = useReducer(chatReducer, initialState);
 
-  const contextValue = useMemo(() => ({
-    state,
-    dispatch,
-  }), [state]);
+  const contextValue = useMemo(
+    () => ({
+      state,
+      dispatch,
+    }),
+    [state]
+  );
 
   return (
     <UnifiedChatContext.Provider value={contextValue}>
@@ -35,7 +51,9 @@ export const UnifiedChatProvider = ({ children }: UnifiedChatProviderProps) => {
 export const useUnifiedChatState = () => {
   const context = useContext(UnifiedChatContext);
   if (context === undefined) {
-    throw new Error('useUnifiedChatState must be used within a UnifiedChatProvider');
+    throw new Error(
+      'useUnifiedChatState must be used within a UnifiedChatProvider'
+    );
   }
   return context.state;
 };
@@ -43,16 +61,18 @@ export const useUnifiedChatState = () => {
 export const useUnifiedChatDispatch = () => {
   const context = useContext(UnifiedChatContext);
   if (context === undefined) {
-    throw new Error('useUnifiedChatDispatch must be used within a UnifiedChatProvider');
+    throw new Error(
+      'useUnifiedChatDispatch must be used within a UnifiedChatProvider'
+    );
   }
   return context.dispatch;
 };
 
 // Optional: Combined hook
 export const useUnifiedChat = () => {
-    const context = useContext(UnifiedChatContext);
-    if (context === undefined) {
-      throw new Error('useUnifiedChat must be used within a UnifiedChatProvider');
-    }
-    return context;
-}; 
+  const context = useContext(UnifiedChatContext);
+  if (context === undefined) {
+    throw new Error('useUnifiedChat must be used within a UnifiedChatProvider');
+  }
+  return context;
+};

@@ -1,4 +1,4 @@
-import { vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 // Mock environment variables for integration tests
 Object.assign(process.env, {
@@ -11,7 +11,9 @@ Object.assign(process.env, {
 // Mock external dependencies that break in test environment
 vi.mock('@repo/storage', () => ({
   storage: {
-    upload: vi.fn().mockResolvedValue({ url: 'https://test.com/uploaded-file.pdf' }),
+    upload: vi
+      .fn()
+      .mockResolvedValue({ url: 'https://test.com/uploaded-file.pdf' }),
     download: vi.fn().mockResolvedValue(Buffer.from('mock file content')),
   },
 }));
@@ -41,43 +43,53 @@ vi.mock('ai', () => ({
 if (process.env.NODE_ENV === 'test') {
   // Mock the server-only constraint
   vi.mock('server-only', () => ({}));
-  
+
   // Mock Clerk auth server functions with comprehensive enterprise test data
   vi.mock('@repo/auth/server', () => ({
-    auth: vi.fn(() => Promise.resolve({
-      userId: 'test-user-123',
-      orgId: 'test-org-456',
-      sessionClaims: {
-        metadata: {
-          role: 'admin',
-          permissions: ['read', 'write', 'collaborate']
-        }
-      }
-    })),
-    currentUser: vi.fn(() => Promise.resolve({
-      id: 'test-user-123',
-      fullName: 'Test Enterprise User',
-      emailAddresses: [{
-        emailAddress: 'test@enterprise.com'
-      }],
-      imageUrl: 'https://test.com/avatar.jpg',
-      organizationMemberships: [{
-        organization: {
-          id: 'test-org-456',
-          name: 'Test Enterprise Org'
+    auth: vi.fn(() =>
+      Promise.resolve({
+        userId: 'test-user-123',
+        orgId: 'test-org-456',
+        sessionClaims: {
+          metadata: {
+            role: 'admin',
+            permissions: ['read', 'write', 'collaborate'],
+          },
         },
-        role: 'admin'
-      }]
-    })),
+      })
+    ),
+    currentUser: vi.fn(() =>
+      Promise.resolve({
+        id: 'test-user-123',
+        fullName: 'Test Enterprise User',
+        emailAddresses: [
+          {
+            emailAddress: 'test@enterprise.com',
+          },
+        ],
+        imageUrl: 'https://test.com/avatar.jpg',
+        organizationMemberships: [
+          {
+            organization: {
+              id: 'test-org-456',
+              name: 'Test Enterprise Org',
+            },
+            role: 'admin',
+          },
+        ],
+      })
+    ),
     clerkClient: {
       users: {
-        getUser: vi.fn(() => Promise.resolve({
-          id: 'test-user-123',
-          fullName: 'Test Enterprise User',
-          emailAddresses: [{ emailAddress: 'test@enterprise.com' }]
-        }))
-      }
-    }
+        getUser: vi.fn(() =>
+          Promise.resolve({
+            id: 'test-user-123',
+            fullName: 'Test Enterprise User',
+            emailAddresses: [{ emailAddress: 'test@enterprise.com' }],
+          })
+        ),
+      },
+    },
   }));
 
   // Mock collaboration auth with enterprise-ready authentication logic
@@ -86,34 +98,44 @@ if (process.env.NODE_ENV === 'test') {
       // Simulate enterprise authentication logic
       if (!params.userId || !params.orgId) {
         return Promise.resolve(
-          new Response(JSON.stringify({ error: 'Authentication failed: missing credentials' }), 
-          { status: 401 })
+          new Response(
+            JSON.stringify({
+              error: 'Authentication failed: missing credentials',
+            }),
+            { status: 401 }
+          )
         );
       }
 
       // Simulate different authentication scenarios for comprehensive testing
       const room = params.room || 'default-room';
-      
+
       if (room.includes('restricted')) {
         return Promise.resolve(
-          new Response(JSON.stringify({ 
-            status: 'deny', 
-            reason: 'insufficient_permissions' 
-          }), { status: 403 })
+          new Response(
+            JSON.stringify({
+              status: 'deny',
+              reason: 'insufficient_permissions',
+            }),
+            { status: 403 }
+          )
         );
       }
 
       return Promise.resolve(
-        new Response(JSON.stringify({
-          status: 'allow',
-          userId: params.userId,
-          userInfo: params.userInfo || {
-            name: 'Test Enterprise User',
-            color: 'var(--color-blue-500)'
-          }
-        }), { status: 200 })
+        new Response(
+          JSON.stringify({
+            status: 'allow',
+            userId: params.userId,
+            userInfo: params.userInfo || {
+              name: 'Test Enterprise User',
+              color: 'var(--color-blue-500)',
+            },
+          }),
+          { status: 200 }
+        )
       );
-    })
+    }),
   }));
 }
 
@@ -125,7 +147,7 @@ export const createNextRequest = (options: {
   url?: string;
 }) => {
   const url = options.url || 'http://localhost:3000/api/test';
-  
+
   return new Request(url, {
     method: options.method,
     body: options.body ? JSON.stringify(options.body) : undefined,
@@ -139,10 +161,10 @@ export const createNextRequest = (options: {
 // Global test setup
 beforeEach(() => {
   // Don't clear mocks - keep implementations and reset call count manually if needed
-  
+
   // Reset mock call count
   mockStreamText.mockClear();
-  
+
   // Mock console to reduce noise in tests
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -160,14 +182,16 @@ vi.mock('@ai-sdk/openai', () => ({
     chat: {
       completions: {
         create: vi.fn().mockResolvedValue({
-          choices: [{
-            message: {
-              content: 'Mock AI response'
-            }
-          }]
-        })
-      }
-    }
+          choices: [
+            {
+              message: {
+                content: 'Mock AI response',
+              },
+            },
+          ],
+        }),
+      },
+    },
   }),
 }));
 
@@ -191,7 +215,7 @@ global.fetch = vi.fn().mockImplementation((url: string) => {
       arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
     });
   }
-  
+
   return Promise.resolve({
     ok: false,
     status: 404,
@@ -201,4 +225,4 @@ global.fetch = vi.fn().mockImplementation((url: string) => {
 
 // Console spy for integration test debugging
 console.error = vi.fn();
-console.warn = vi.fn(); 
+console.warn = vi.fn();
