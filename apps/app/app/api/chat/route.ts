@@ -230,14 +230,17 @@ export async function POST(req: NextRequest) {
         : aiModelConfig.maxTokens.general,
     });
 
-    const response = result.toDataStreamResponse();
+    const response = result.toDataStreamResponse({
+      headers: {
+        'X-Correlation-ID': authContext.correlationId,
+        'X-Request-ID': authContext.requestId,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      },
+    });
 
-    // Add correlation headers for request tracing
-    return addCorrelationHeaders(
-      response,
-      authContext.correlationId,
-      authContext.requestId
-    );
+    return response;
   } catch (error) {
     // Handle validation errors specifically
     if (error instanceof z.ZodError) {

@@ -20,7 +20,6 @@ interface CitationParsingResult {
   citations: ParsedCitation[];
   isStreaming: boolean;
   hasPartialCitations: boolean;
-  rawCitationsRemoved: number;
 }
 
 const STREAMING_INDICATORS = [
@@ -72,7 +71,6 @@ export function useSafeCitationParsing(
         citations: [],
         isStreaming,
         hasPartialCitations: false,
-        rawCitationsRemoved: 0,
       };
     }
 
@@ -108,24 +106,23 @@ export function useSafeCitationParsing(
       );
 
       if (isLikelyIncomplete) {
+        // Strip any partial citation block to avoid exposing raw JSON during stream
+        const placeholderCleaned = workingContent.replace(
+          /(CITATIONS?|SOURCES?):[\s\S]*$/i,
+          ''
+        ).trim();
+
         return {
-          cleanedContent: workingContent,
+          cleanedContent: placeholderCleaned,
           citations: [],
           isStreaming: true,
           hasPartialCitations: true,
-          rawCitationsRemoved: 0,
-        };
+        } as CitationParsingResult;
       }
     }
 
     try {
       const parsed = RobustCitationParser.parseMessage(workingContent);
-
-      // Track if we actually removed any raw citation blocks
-      const rawCitationsRemoved =
-        workingContent.length - parsed.content.length > 50
-          ? Math.floor((workingContent.length - parsed.content.length) / 100)
-          : 0;
 
       // Update last processed content for debugging
       setLastProcessedContent(workingContent);
@@ -145,13 +142,15 @@ export function useSafeCitationParsing(
         })),
         isStreaming,
         hasPartialCitations:
-          hasStreamingIndicators && parsed.citations.length === 0,
-        rawCitationsRemoved,
+          hasStreamingIndicators &&
+          parsed.citations.length === 0 &&
+          STREAMING_INDICATORS.some((indicator) =>
+            parsed.content.includes(indicator)
+          ),
       };
     } catch (_error) {
       // Fallback: Clean obvious citation markers during streaming
       let cleanedContent = workingContent;
-      let rawCitationsRemoved = 0;
 
       if (isStreaming) {
         // Remove incomplete JSON blocks
@@ -163,10 +162,6 @@ export function useSafeCitationParsing(
           /SOURCES?:\s*```json[\s\S]*?(?:```|$)/gi,
           ''
         );
-
-        // Count removals
-        rawCitationsRemoved =
-          workingContent.length !== cleanedContent.length ? 1 : 0;
       }
 
       return {
@@ -174,7 +169,6 @@ export function useSafeCitationParsing(
         citations: [],
         isStreaming,
         hasPartialCitations: hasStreamingIndicators,
-        rawCitationsRemoved,
       };
     }
   }, [

@@ -6,6 +6,7 @@ import { CitationErrorBoundary } from './CitationErrorBoundary';
 import { RobustCitationParser } from './RobustCitationParser';
 import { SecureTextRenderer } from './SecureTextRenderer';
 import { useSafeCitationParsing } from './useSafeCitationParsing';
+import { Loader2 } from 'lucide-react';
 
 type MessageWithCitationsProps = {
   data: Message;
@@ -18,11 +19,24 @@ export const MessageWithCitations = ({
   onCitationClick,
   isStreaming = false,
 }: MessageWithCitationsProps) => {
-  // Use streaming-aware citation parsing hook
-  const parseResult = useSafeCitationParsing(data.content, isStreaming, {
-    enableStreaming: true,
+  // During streaming: show content immediately, skip citation processing
+  // After streaming: process citations normally
+  if (isStreaming) {
+    return (
+      <CitationErrorBoundary fallbackContent={data.content}>
+        <div className="flex flex-col gap-2">
+          {/* Show content immediately during streaming with JSON filtering */}
+          <SecureTextRenderer content={data.content} isStreaming={true} />
+        </div>
+      </CitationErrorBoundary>
+    );
+  }
+
+  // After streaming completes: full citation processing
+  const parseResult = useSafeCitationParsing(data.content, false, {
+    enableStreaming: false,
     minContentLength: 10,
-    debounceMs: 100,
+    debounceMs: 0,
   });
 
   // Convert hook results to expected format
@@ -39,10 +53,11 @@ export const MessageWithCitations = ({
   return (
     <CitationErrorBoundary fallbackContent={parseResult.cleanedContent}>
       <div className="flex flex-col gap-2">
-        {/* Show streaming indicator if content is being processed */}
+        {/* Show loading spinner inline when content is being processed */}
         {parseResult.hasPartialCitations && (
-          <div className="text-muted-foreground text-xs italic">
-            Processing citations...
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Processing citations...</span>
           </div>
         )}
 
@@ -85,15 +100,6 @@ export const MessageWithCitations = ({
             </div>
           </div>
         )}
-
-        {/* Debug info for development */}
-        {process.env.NODE_ENV === 'development' &&
-          parseResult.rawCitationsRemoved > 0 && (
-            <div className="rounded bg-orange-50 p-1 text-orange-600 text-xs">
-              Debug: Removed {parseResult.rawCitationsRemoved} raw citation
-              blocks
-            </div>
-          )}
       </div>
     </CitationErrorBoundary>
   );
