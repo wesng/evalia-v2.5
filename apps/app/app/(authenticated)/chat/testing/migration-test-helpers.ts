@@ -1,19 +1,19 @@
 /**
  * Migration Test Helpers
- * 
+ *
  * TODO: Complete implementation when legacy adapters are created
  * Currently disabled to allow main implementation testing
  */
 
 // TODO: Create legacy adapters when needed
-// import { 
+// import {
 //   LegacyMessage,
-//   LegacyDocumentContext 
+//   LegacyDocumentContext
 // } from '../hooks/use-legacy-chat-adapter';
 
 /**
  * Migration test utilities - TEMPORARILY DISABLED
- * 
+ *
  * These will be implemented when legacy adapters are created
  * for Phase 4 migration testing
  */
@@ -21,7 +21,7 @@
 export const migrationTestHelpers = {
   // TODO: Implement when legacy adapters exist
   disabled: true,
-  message: 'Migration test helpers will be implemented with legacy adapters'
+  message: 'Migration test helpers will be implemented with legacy adapters',
 };
 
 // TODO: Uncomment and implement when legacy adapters are ready
@@ -58,7 +58,7 @@ export function createLegacyTestMessage(
     id,
     role,
     content,
-    parts: [{ type: 'text', text: content }]
+    parts: [{ type: 'text', text: content }],
   };
 }
 
@@ -66,16 +66,16 @@ export function createLegacyTestMessage(
  * Creates test document context in legacy format
  */
 export function createLegacyTestDocument(
-  fileName: string = 'test-document.pdf',
-  pages: number = 10,
-  characters: number = 5000
+  fileName = 'test-document.pdf',
+  pages = 10,
+  characters = 5000
 ): LegacyDocumentContext {
   return {
     fileName,
     pages,
     characters,
     documentId: `doc-${Date.now()}`,
-    documentUrl: `https://example.com/documents/${fileName}`
+    documentUrl: `https://example.com/documents/${fileName}`,
   };
 }
 
@@ -95,12 +95,12 @@ export interface ApiCompatibilityCheck {
 export function validateChatAdapterAPI(adapter: any): ApiCompatibilityCheck {
   const requiredMethods = [
     'messages',
-    'input', 
+    'input',
     'handleInputChange',
     'handleSubmit',
     'isLoading',
     'error',
-    'setMessages'
+    'setMessages',
   ];
 
   const typeChecks = {
@@ -110,26 +110,32 @@ export function validateChatAdapterAPI(adapter: any): ApiCompatibilityCheck {
     handleSubmit: (val: any) => typeof val === 'function',
     isLoading: (val: any) => typeof val === 'boolean',
     error: (val: any) => val === null || val instanceof Error,
-    setMessages: (val: any) => typeof val === 'function'
+    setMessages: (val: any) => typeof val === 'function',
   };
 
-  const missingMethods = requiredMethods.filter(method => !(method in adapter));
-  const incorrectTypes = requiredMethods.filter(method => 
-    method in adapter && !typeChecks[method as keyof typeof typeChecks](adapter[method])
+  const missingMethods = requiredMethods.filter(
+    (method) => !(method in adapter)
+  );
+  const incorrectTypes = requiredMethods.filter(
+    (method) =>
+      method in adapter &&
+      !typeChecks[method as keyof typeof typeChecks](adapter[method])
   );
 
   return {
     hasAllRequiredMethods: missingMethods.length === 0,
     hasCorrectReturnTypes: incorrectTypes.length === 0,
     missingMethods,
-    incorrectTypes
+    incorrectTypes,
   };
 }
 
 /**
  * Validates document processor adapter API compatibility
  */
-export function validateDocumentProcessorAPI(adapter: any): ApiCompatibilityCheck {
+export function validateDocumentProcessorAPI(
+  adapter: any
+): ApiCompatibilityCheck {
   const requiredMethods = [
     'documentContext',
     'isUploading',
@@ -138,7 +144,7 @@ export function validateDocumentProcessorAPI(adapter: any): ApiCompatibilityChec
     'documentMessages',
     'processDocument',
     'removeDocument',
-    'clearMessages'
+    'clearMessages',
   ];
 
   const typeChecks = {
@@ -149,46 +155,53 @@ export function validateDocumentProcessorAPI(adapter: any): ApiCompatibilityChec
     documentMessages: (val: any) => Array.isArray(val),
     processDocument: (val: any) => typeof val === 'function',
     removeDocument: (val: any) => typeof val === 'function',
-    clearMessages: (val: any) => typeof val === 'function'
+    clearMessages: (val: any) => typeof val === 'function',
   };
 
-  const missingMethods = requiredMethods.filter(method => !(method in adapter));
-  const incorrectTypes = requiredMethods.filter(method => 
-    method in adapter && !typeChecks[method as keyof typeof typeChecks](adapter[method])
+  const missingMethods = requiredMethods.filter(
+    (method) => !(method in adapter)
+  );
+  const incorrectTypes = requiredMethods.filter(
+    (method) =>
+      method in adapter &&
+      !typeChecks[method as keyof typeof typeChecks](adapter[method])
   );
 
   return {
     hasAllRequiredMethods: missingMethods.length === 0,
     hasCorrectReturnTypes: incorrectTypes.length === 0,
     missingMethods,
-    incorrectTypes
+    incorrectTypes,
   };
 }
 
 /**
  * Validates message integration adapter API compatibility
  */
-export function validateMessageIntegrationAPI(adapter: any): ApiCompatibilityCheck {
-  const requiredMethods = [
-    'integrateMessages',
-    'clearDocumentMessages'
-  ];
+export function validateMessageIntegrationAPI(
+  adapter: any
+): ApiCompatibilityCheck {
+  const requiredMethods = ['integrateMessages', 'clearDocumentMessages'];
 
   const typeChecks = {
     integrateMessages: (val: any) => typeof val === 'function',
-    clearDocumentMessages: (val: any) => typeof val === 'function'
+    clearDocumentMessages: (val: any) => typeof val === 'function',
   };
 
-  const missingMethods = requiredMethods.filter(method => !(method in adapter));
-  const incorrectTypes = requiredMethods.filter(method => 
-    method in adapter && !typeChecks[method as keyof typeof typeChecks](adapter[method])
+  const missingMethods = requiredMethods.filter(
+    (method) => !(method in adapter)
+  );
+  const incorrectTypes = requiredMethods.filter(
+    (method) =>
+      method in adapter &&
+      !typeChecks[method as keyof typeof typeChecks](adapter[method])
   );
 
   return {
     hasAllRequiredMethods: missingMethods.length === 0,
     hasCorrectReturnTypes: incorrectTypes.length === 0,
     missingMethods,
-    incorrectTypes
+    incorrectTypes,
   };
 }
 
@@ -215,13 +228,13 @@ export function generateCompatibilityReport(
 
   const totalChecks = 3;
   const passedChecks = [chatCheck, docCheck, integrationCheck].filter(
-    check => check.hasAllRequiredMethods && check.hasCorrectReturnTypes
+    (check) => check.hasAllRequiredMethods && check.hasCorrectReturnTypes
   ).length;
 
   const compatibilityScore = (passedChecks / totalChecks) * 100;
   const overallCompatibility = compatibilityScore >= 95;
 
-  const summary = overallCompatibility 
+  const summary = overallCompatibility
     ? `✅ Migration compatibility achieved (${compatibilityScore}%)`
     : `❌ Migration compatibility issues found (${compatibilityScore}%)`;
 
@@ -231,7 +244,7 @@ export function generateCompatibilityReport(
     messageIntegration: integrationCheck,
     overallCompatibility,
     compatibilityScore,
-    summary
+    summary,
   };
 }
 
@@ -239,8 +252,8 @@ export function generateCompatibilityReport(
  * Mocks for testing document upload operations
  */
 export const createMockFile = (
-  name: string = 'test.pdf',
-  type: string = 'application/pdf',
+  name = 'test.pdf',
+  type = 'application/pdf',
   size: number = 1024 * 1024 // 1MB
 ): File => {
   const content = new ArrayBuffer(size);
@@ -256,11 +269,11 @@ export const mockFetchResponses = {
     status: 200,
     body: {
       getReader: () => ({
-        read: () => Promise.resolve({ done: true, value: undefined })
-      })
-    }
+        read: () => Promise.resolve({ done: true, value: undefined }),
+      }),
+    },
   },
-  
+
   documentUploadSuccess: {
     ok: true,
     status: 200,
@@ -270,19 +283,19 @@ export const mockFetchResponses = {
           'X-Document-Id': 'test-doc-123',
           'X-Document-Pages': '10',
           'X-Document-Characters': '5000',
-          'X-Document-Url': 'https://example.com/doc.pdf'
+          'X-Document-Url': 'https://example.com/doc.pdf',
         };
         return headers[header] || null;
-      }
+      },
     },
-    json: () => Promise.resolve({ message: 'Document uploaded successfully' })
+    json: () => Promise.resolve({ message: 'Document uploaded successfully' }),
   },
-  
+
   error: {
     ok: false,
     status: 500,
-    json: () => Promise.resolve({ error: 'Test error' })
-  }
+    json: () => Promise.resolve({ error: 'Test error' }),
+  },
 };
 
 /**
@@ -292,27 +305,27 @@ export const MIGRATION_CHECKLIST = {
   // Legacy API Compatibility
   legacyAPIs: [
     'useCustomChat interface maintained',
-    'useDocumentProcessor interface maintained', 
+    'useDocumentProcessor interface maintained',
     'useMessageIntegration interface maintained',
     'Message types backward compatible',
-    'DocumentContext types backward compatible'
+    'DocumentContext types backward compatible',
   ],
-  
+
   // New Architecture Integration
   integration: [
     'Legacy adapters delegate to new Phase 1 infrastructure',
     'Message store integration working',
     'Document context integration working',
     'Chat operations service integration working',
-    'Error handling preserved from legacy'
+    'Error handling preserved from legacy',
   ],
-  
+
   // Migration Safety
   safety: [
     'Components can be migrated one at a time',
     'No breaking changes during transition',
     'Performance not degraded in legacy mode',
     'Memory usage acceptable with both systems',
-    'TypeScript compilation working'
-  ]
-} as const; 
+    'TypeScript compilation working',
+  ],
+} as const;

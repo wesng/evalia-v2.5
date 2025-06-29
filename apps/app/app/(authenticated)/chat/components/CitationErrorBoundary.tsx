@@ -27,15 +27,13 @@ export class CitationErrorBoundary extends React.Component<
   }
 
   static getDerivedStateFromError(error: Error): CitationErrorBoundaryState {
-    console.error('Citation rendering error:', error);
     return {
       hasError: true,
-      errorMessage: error.message
+      errorMessage: error.message,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Citation component error details:', error, errorInfo);
+  componentDidCatch(_error: Error, _errorInfo: React.ErrorInfo) {
     // In production, you might want to send this to an error reporting service
   }
 
@@ -45,7 +43,7 @@ export class CitationErrorBoundary extends React.Component<
       return (
         <div className="flex flex-col gap-2">
           <SecureTextRenderer content={this.props.fallbackContent} />
-          <div className="text-xs text-muted-foreground italic">
+          <div className="text-muted-foreground text-xs italic">
             Citations temporarily unavailable
           </div>
         </div>
@@ -54,4 +52,4 @@ export class CitationErrorBoundary extends React.Component<
 
     return this.props.children;
   }
-} 
+}

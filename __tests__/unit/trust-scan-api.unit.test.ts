@@ -1,6 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { createMocks } from 'node-mocks-http';
 import { POST } from '@/app/api/trust-scan/route';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Mock the AI and storage dependencies
 vi.mock('@repo/ai', () => ({
@@ -34,7 +33,7 @@ describe('Trust Scan API - Revenue Critical', () => {
   test('rejects requests without file', async () => {
     const formData = new FormData();
     formData.append('documentType', 'contract');
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -52,11 +51,11 @@ describe('Trust Scan API - Revenue Critical', () => {
     const wordFile = new File(['test'], 'contract.docx', {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
-    
+
     const formData = new FormData();
     formData.append('file', wordFile);
     formData.append('documentType', 'contract');
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -72,7 +71,8 @@ describe('Trust Scan API - Revenue Critical', () => {
 
   test('successfully processes valid PDF and returns report', async () => {
     // Mock successful PDF processing
-    const { parsePDFWithFallback, analyzeDocumentText, calculateTrustScore } = await import('@repo/ai');
+    const { parsePDFWithFallback, analyzeDocumentText, calculateTrustScore } =
+      await import('@repo/ai');
     const { storage } = await import('@repo/storage');
 
     vi.mocked(storage.upload)
@@ -108,7 +108,7 @@ describe('Trust Scan API - Revenue Critical', () => {
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -129,13 +129,17 @@ describe('Trust Scan API - Revenue Critical', () => {
     const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
-    vi.mocked(parsePDFWithFallback).mockRejectedValue(new Error('Parsing failed'));
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
+    vi.mocked(parsePDFWithFallback).mockRejectedValue(
+      new Error('Parsing failed')
+    );
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
     formData.append('documentType', 'contract');
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -150,10 +154,14 @@ describe('Trust Scan API - Revenue Critical', () => {
   });
 
   test('handles AI analysis failures with proper error messages', async () => {
-    const { parsePDFWithFallback, analyzeDocumentText } = await import('@repo/ai');
+    const { parsePDFWithFallback, analyzeDocumentText } = await import(
+      '@repo/ai'
+    );
     const { storage } = await import('@repo/storage');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Valid PDF content',
       pages: 2,
@@ -161,11 +169,13 @@ describe('Trust Scan API - Revenue Critical', () => {
       pageContents: ['Page 1'],
     });
 
-    vi.mocked(analyzeDocumentText).mockRejectedValue(new Error('AI analysis failed: Service unavailable'));
+    vi.mocked(analyzeDocumentText).mockRejectedValue(
+      new Error('AI analysis failed: Service unavailable')
+    );
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -181,10 +191,13 @@ describe('Trust Scan API - Revenue Critical', () => {
   });
 
   test('logs processing steps for debugging', async () => {
-    const { parsePDFWithFallback, analyzeDocumentText, calculateTrustScore } = await import('@repo/ai');
+    const { parsePDFWithFallback, analyzeDocumentText, calculateTrustScore } =
+      await import('@repo/ai');
     const { storage } = await import('@repo/storage');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'PDF content',
       pages: 1,
@@ -205,7 +218,7 @@ describe('Trust Scan API - Revenue Critical', () => {
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
-    
+
     const request = new Request('http://localhost/api/trust-scan', {
       method: 'POST',
       body: formData,
@@ -214,7 +227,9 @@ describe('Trust Scan API - Revenue Critical', () => {
     await POST(request);
 
     expect(console.log).toHaveBeenCalledWith(
-      expect.stringContaining('[Trust Scan] Starting analysis for file: test-contract.pdf')
+      expect.stringContaining(
+        '[Trust Scan] Starting analysis for file: test-contract.pdf'
+      )
     );
     expect(console.log).toHaveBeenCalledWith(
       expect.stringContaining('[Trust Scan] Document parsing complete')
@@ -223,4 +238,4 @@ describe('Trust Scan API - Revenue Critical', () => {
       expect.stringContaining('[Trust Scan] Trust Score calculated: 85')
     );
   });
-}); 
+});

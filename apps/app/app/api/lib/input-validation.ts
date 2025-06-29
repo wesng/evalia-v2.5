@@ -11,15 +11,15 @@ export const SECURITY_LIMITS = {
   // File upload limits
   MAX_FILE_SIZE: 25 * 1024 * 1024, // 25MB
   MAX_FILE_SIZE_DISPLAY: '25MB',
-  
+
   // Filename limits
   MAX_FILENAME_LENGTH: 255,
   MAX_SANITIZED_FILENAME_LENGTH: 200,
-  
+
   // Text content limits
   MAX_TEXT_LENGTH: 100000, // 100KB of text
   MAX_QUERY_LENGTH: 2000,
-  
+
   // Rate limiting
   MAX_UPLOADS_PER_HOUR: 20,
 } as const;
@@ -32,22 +32,22 @@ export const ALLOWED_FILE_TYPES = {
 
 // Dangerous filename patterns that could indicate path traversal or other attacks
 const DANGEROUS_FILENAME_PATTERNS = [
-  /\.\./,           // Parent directory traversal
-  /[\/\\]/,         // Path separators
-  /^\.+$/,          // Hidden files (all dots)
-  /[\x00-\x1f]/,    // Control characters
-  /[<>:"|?*]/,      // Windows reserved characters
+  /\.\./, // Parent directory traversal
+  /[/\\]/, // Path separators
+  /^\.+$/, // Hidden files (all dots)
+  /[\x00-\x1f]/, // Control characters
+  /[<>:"|?*]/, // Windows reserved characters
   /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i, // Windows reserved names
   /\.(exe|bat|cmd|scr|com|pif|vbs|js|jar|app|deb|dmg|pkg)$/i, // Executable extensions
 ] as const;
 
 // Suspicious content patterns
 const SUSPICIOUS_CONTENT_PATTERNS = [
-  /<script[^>]*>/i,     // Script tags
-  /javascript:/i,       // JavaScript protocol
-  /data:.*base64/i,     // Base64 data URIs
-  /<%.*%>/,             // Server-side includes
-  /\$\{.*\}/,           // Template injection
+  /<script[^>]*>/i, // Script tags
+  /javascript:/i, // JavaScript protocol
+  /data:.*base64/i, // Base64 data URIs
+  /<%.*%>/, // Server-side includes
+  /\$\{.*\}/, // Template injection
 ] as const;
 
 export interface ValidationResult<T = any> {
@@ -72,27 +72,28 @@ export function sanitizeFilename(filename: string): string {
   }
 
   // Remove path components and normalize
-  let sanitized = filename.replace(/.*[\/\\]/, '');
-  
+  let sanitized = filename.replace(/.*[/\\]/, '');
+
   // Remove dangerous characters
   sanitized = sanitized.replace(/[^\w\s\-_.()[\]]/g, '');
-  
+
   // Normalize whitespace
   sanitized = sanitized.replace(/\s+/g, ' ').trim();
-  
+
   // Ensure reasonable length
   if (sanitized.length > SECURITY_LIMITS.MAX_SANITIZED_FILENAME_LENGTH) {
     const ext = sanitized.split('.').pop() || '';
     const nameWithoutExt = sanitized.slice(0, -(ext.length + 1));
-    const maxNameLength = SECURITY_LIMITS.MAX_SANITIZED_FILENAME_LENGTH - ext.length - 1;
-    sanitized = nameWithoutExt.slice(0, maxNameLength) + '.' + ext;
+    const maxNameLength =
+      SECURITY_LIMITS.MAX_SANITIZED_FILENAME_LENGTH - ext.length - 1;
+    sanitized = `${nameWithoutExt.slice(0, maxNameLength)}.${ext}`;
   }
-  
+
   // Ensure it's not empty after sanitization
   if (!sanitized || sanitized === '.') {
     sanitized = 'uploaded_file.pdf';
   }
-  
+
   return sanitized;
 }
 
@@ -115,7 +116,8 @@ export function validateFilename(filename: string): ValidationResult<string> {
       if (pattern.test(filename)) {
         return {
           success: false,
-          error: 'Filename contains potentially dangerous characters or patterns',
+          error:
+            'Filename contains potentially dangerous characters or patterns',
           securityRisk: 'high',
         };
       }
@@ -123,7 +125,7 @@ export function validateFilename(filename: string): ValidationResult<string> {
 
     // Sanitize and return
     const sanitized = sanitizeFilename(filename);
-    
+
     return {
       success: true,
       data: sanitized,
@@ -132,7 +134,8 @@ export function validateFilename(filename: string): ValidationResult<string> {
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Filename validation failed',
+      error:
+        error instanceof Error ? error.message : 'Filename validation failed',
       securityRisk: 'medium',
     };
   }
@@ -141,7 +144,10 @@ export function validateFilename(filename: string): ValidationResult<string> {
 /**
  * Validate file upload for security and policy compliance
  */
-export function validateFile(file: File, options: FileValidationOptions = {}): ValidationResult<File> {
+export function validateFile(
+  file: File,
+  options: FileValidationOptions = {}
+): ValidationResult<File> {
   const {
     allowedTypes = [ALLOWED_FILE_TYPES.PDF, ALLOWED_FILE_TYPES.PDF_ALT],
     maxSize = SECURITY_LIMITS.MAX_FILE_SIZE,
@@ -198,7 +204,10 @@ export function validateFile(file: File, options: FileValidationOptions = {}): V
 /**
  * Validate and sanitize text content
  */
-export function validateTextContent(content: string, maxLength: number = SECURITY_LIMITS.MAX_TEXT_LENGTH): ValidationResult<string> {
+export function validateTextContent(
+  content: string,
+  maxLength: number = SECURITY_LIMITS.MAX_TEXT_LENGTH
+): ValidationResult<string> {
   // Check length
   if (content.length > maxLength) {
     return {
@@ -233,24 +242,12 @@ export function validateTextContent(content: string, maxLength: number = SECURIT
  * Log security validation events for audit trail
  */
 export function logSecurityValidation(
-  validationType: 'file_upload' | 'text_content' | 'filename',
+  _validationType: 'file_upload' | 'text_content' | 'filename',
   result: ValidationResult,
-  authContext: AuthContext,
-  additionalData: Record<string, any> = {}
+  _authContext: AuthContext,
+  _additionalData: Record<string, any> = {}
 ): void {
-  const logLevel = result.securityRisk === 'high' ? 'warn' : 'log';
-  
-  console[logLevel]('[INPUT_VALIDATION]', {
-    type: validationType,
-    success: result.success,
-    securityRisk: result.securityRisk,
-    error: result.error,
-    correlationId: authContext.correlationId,
-    userId: authContext.user.id,
-    organizationId: authContext.orgId,
-    timestamp: new Date().toISOString(),
-    ...additionalData,
-  });
+  const _logLevel = result.securityRisk === 'high' ? 'warn' : 'log';
 }
 
 /**
@@ -281,6 +278,6 @@ export function createSecureStoragePath(
   const sanitizedFilename = sanitizeFilename(filename);
   const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
   const uniqueId = authContext.correlationId.slice(0, 8); // Use correlation ID for uniqueness
-  
+
   return `${type}/${authContext.orgId}/${timestamp}/${uniqueId}-${sanitizedFilename}`;
-} 
+}

@@ -4,29 +4,29 @@
  */
 
 import { openai } from '@ai-sdk/openai';
-import { generateText } from 'ai';
 import { parsePDFWithFallback } from '@repo/ai';
-import { NextRequest } from 'next/server';
-import { createDocumentChatPrompt, aiModelConfig } from '../../prompts';
-import { 
-  requireAuthentication, 
-  createAuthErrorResponse, 
-  addCorrelationHeaders, 
-  logAPIRequest 
+import { generateText } from 'ai';
+import type { NextRequest } from 'next/server';
+import { z } from 'zod';
+import {
+  addCorrelationHeaders,
+  createAuthErrorResponse,
+  logAPIRequest,
+  requireAuthentication,
 } from '../../lib/auth-utils';
+import {
+  createFallbackCitations,
+  extractCitationsFromResponse,
+  logCitationMetrics,
+  validateCitations,
+} from '../../lib/citation-utils';
 import { getCachedDocumentContent } from '../../lib/document-cache';
 import {
-  extractCitationsFromResponse,
-  validateCitations,
-  createFallbackCitations,
-  logCitationMetrics
-} from '../../lib/citation-utils';
-import { 
-  handleError, 
-  ErrorType, 
-  createErrorResponse 
+  ErrorType,
+  createErrorResponse,
+  handleError,
 } from '../../lib/error-handling';
-import { z } from 'zod';
+import { aiModelConfig, createDocumentChatPrompt } from '../../prompts';
 
 export const maxDuration = 30;
 
@@ -46,7 +46,10 @@ export async function POST(req: NextRequest) {
   });
 
   if (!authResult.success) {
-    return createAuthErrorResponse((authResult as any).error, (authResult as any).status);
+    return createAuthErrorResponse(
+      (authResult as any).error,
+      (authResult as any).status
+    );
   }
 
   const authContext = authResult.context;
@@ -56,45 +59,27 @@ export async function POST(req: NextRequest) {
 
     // Parse and validate request
     const body = await req.json();
-    const { message, documentId, documentUrl, fileName } = TestCitationRequestSchema.parse(body);
-
-    console.log('[Citation Test] Processing test request', {
-      correlationId: authContext.correlationId,
-      documentId,
-      fileName,
-      message: message.substring(0, 100) + '...'
-    });
+    const { message, documentId, documentUrl, fileName } =
+      TestCitationRequestSchema.parse(body);
 
     // Get document content (with page breakdown)
     let documentText = '';
     let pageContents: Array<{ pageNumber: number; text: string }> = [];
-    
+
     const cachedDoc = await getCachedDocumentContent(documentId, authContext);
-    
+
     if (cachedDoc) {
       documentText = cachedDoc.parsedText;
-      
+
       // For testing, we need to recreate page breakdown
       // In production, this should be stored in cache
       const pdfResult = await parsePDFWithFallback(documentUrl);
       pageContents = pdfResult.pageContents || [];
-      
-      console.log('[Citation Test] Using cached document', {
-        correlationId: authContext.correlationId,
-        pages: pageContents.length,
-        characters: documentText.length
-      });
     } else {
       // Fallback: parse document
       const pdfResult = await parsePDFWithFallback(documentUrl);
       documentText = pdfResult.text;
       pageContents = pdfResult.pageContents || [];
-      
-      console.log('[Citation Test] Parsed document on-demand', {
-        correlationId: authContext.correlationId,
-        pages: pageContents.length,
-        characters: documentText.length
-      });
     }
 
     if (pageContents.length === 0) {
@@ -103,7 +88,7 @@ export async function POST(req: NextRequest) {
         'Document does not have page-level content for citation validation',
         {
           correlationId: authContext.correlationId,
-          headers: { 'X-Request-ID': authContext.requestId }
+          headers: { 'X-Request-ID': authContext.requestId },
         }
       );
     }
@@ -113,39 +98,23 @@ export async function POST(req: NextRequest) {
       fileName,
       pages: pageContents.length,
       characters: documentText.length,
-      documentText
-    });
-
-    // Generate AI response (non-streaming for citation processing)
-    console.log('[Citation Test] Generating AI response', {
-      correlationId: authContext.correlationId,
-      promptLength: systemPrompt.length
+      documentText,
     });
 
     const result = await generateText({
       model: openai(aiModelConfig.model),
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: message }
+        { role: 'user', content: message },
       ],
       temperature: aiModelConfig.temperature,
       maxTokens: aiModelConfig.maxTokens.documentAnalysis,
     });
 
     const responseText = result.text;
-    
-    console.log('[Citation Test] AI response generated', {
-      correlationId: authContext.correlationId,
-      responseLength: responseText.length
-    });
 
     // Extract citations from response
     const citationResponse = extractCitationsFromResponse(responseText);
-    
-    console.log('[Citation Test] Citations extracted', {
-      correlationId: authContext.correlationId,
-      citationCount: citationResponse.citations.length
-    });
 
     // Validate citations against document content
     const validationResult = validateCitations(
@@ -158,11 +127,6 @@ export async function POST(req: NextRequest) {
     let fallbackCitations: any[] = [];
     if (citationResponse.citations.length === 0) {
       fallbackCitations = createFallbackCitations(responseText, pageContents);
-      
-      console.log('[Citation Test] Created fallback citations', {
-        correlationId: authContext.correlationId,
-        fallbackCount: fallbackCitations.length
-      });
     }
 
     // Log metrics for analysis
@@ -171,7 +135,7 @@ export async function POST(req: NextRequest) {
       fileName,
       messageLength: message.length,
       responseLength: responseText.length,
-      fallbackUsed: fallbackCitations.length > 0
+      fallbackUsed: fallbackCitations.length > 0,
     });
 
     // Prepare test results
@@ -183,36 +147,29 @@ export async function POST(req: NextRequest) {
         validated: validationResult.validCitations,
         invalid: validationResult.invalidCitations,
         fallback: fallbackCitations,
-        accuracy: validationResult.accuracy
+        accuracy: validationResult.accuracy,
       },
       document: {
         fileName,
         pages: pageContents.length,
-        characters: documentText.length
+        characters: documentText.length,
       },
       metrics: {
         citationCount: citationResponse.citations.length,
         validCount: validationResult.validCitations.length,
         invalidCount: validationResult.invalidCitations.length,
         accuracy: validationResult.accuracy,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     };
 
-    console.log('[Citation Test] Test completed successfully', {
-      correlationId: authContext.correlationId,
-      accuracy: validationResult.accuracy,
-      citationCount: citationResponse.citations.length
-    });
-
     const response = Response.json(testResults);
-    return addCorrelationHeaders(response, authContext.correlationId, authContext.requestId);
-
+    return addCorrelationHeaders(
+      response,
+      authContext.correlationId,
+      authContext.requestId
+    );
   } catch (error) {
-    console.error('[Citation Test] Test failed', error, {
-      correlationId: authContext.correlationId
-    });
-
     return handleError(error, authContext, '/api/chat/test-citations');
   }
-} 
+}

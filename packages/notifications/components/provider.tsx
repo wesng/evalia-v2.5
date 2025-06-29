@@ -1,10 +1,7 @@
 'use client';
 
-import {
-  KnockFeedProvider,
-  KnockProvider,
-} from '@knocklabs/react';
 import { useAuth } from '@clerk/nextjs';
+import { KnockFeedProvider, KnockProvider } from '@knocklabs/react';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { keys } from '../keys';
 
@@ -34,8 +31,7 @@ export const NotificationsProvider = ({
       }
       const data = await response.json();
       return data.token;
-    } catch (error) {
-      console.error('Error fetching Knock user token:', error);
+    } catch (_error) {
       // Set token to undefined on error to unblock rendering
       setUserToken(undefined);
       return undefined;
@@ -43,7 +39,9 @@ export const NotificationsProvider = ({
   };
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded) {
+      return;
+    }
 
     if (!userId) {
       setUserToken(undefined);
@@ -53,7 +51,7 @@ export const NotificationsProvider = ({
     const initToken = async () => {
       const token = await fetchToken();
       setUserToken(token);
-    }
+    };
 
     initToken();
   }, [isLoaded, userId]);

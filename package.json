@@ -4,9 +4,7 @@
   "bin": {
     "next-forge": "dist/index.js"
   },
-  "files": [
-    "dist/index.js"
-  ],
+  "files": ["dist/index.js"],
   "scripts": {
     "build": "turbo run build",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
@@ -61,13 +59,8 @@
     "zod": "^3.25.64"
   },
   "type": "module",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "workspaces": ["apps/*", "packages/*"],
   "msw": {
-    "workerDirectory": [
-      "apps/storybook/public"
-    ]
+    "workerDirectory": ["apps/storybook/public"]
   }
 }

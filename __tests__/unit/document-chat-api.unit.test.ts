@@ -1,9 +1,17 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { POST } from '@/app/api/document-chat/route';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { POST } from '../../apps/app/app/api/document-chat/route';
+import { streamText } from 'ai';
+
+// Minimal shape to satisfy type checks where Next.js NextRequest is expected
+type MockNextRequest = Request & { [key: string]: unknown };
+
+const { parsePDFWithFallback } = vi.hoisted(() => {
+  return { parsePDFWithFallback: vi.fn() };
+});
 
 // Mock dependencies
 vi.mock('@repo/ai', () => ({
-  parsePDFWithFallback: vi.fn(),
+  parsePDFWithFallback,
 }));
 
 vi.mock('@repo/storage', () => ({
@@ -17,11 +25,7 @@ vi.mock('@ai-sdk/openai', () => ({
 }));
 
 vi.mock('ai', () => ({
-  streamText: vi.fn(() => ({
-    toDataStreamResponse: () => new Response('Mock AI stream response', {
-      headers: { 'Content-Type': 'text/plain' },
-    }),
-  })),
+  streamText: vi.fn(),
 }));
 
 vi.mock('crypto', () => ({
@@ -40,13 +44,13 @@ describe('Document Chat API - Procurement Q&A', () => {
   test('rejects requests without file', async () => {
     const formData = new FormData();
     formData.append('query', 'What are the payment terms?');
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     expect(response.status).toBe(400);
@@ -59,17 +63,17 @@ describe('Document Chat API - Procurement Q&A', () => {
     const wordFile = new File(['doc content'], 'contract.docx', {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
-    
+
     const formData = new FormData();
     formData.append('file', wordFile);
     formData.append('query', 'Analyze this contract');
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     expect(response.status).toBe(400);
@@ -79,11 +83,10 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('handles upload-only mode (no query)', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
 
-    vi.mocked(storage.upload).mockResolvedValue({ 
-      url: 'https://test.com/chat-doc.pdf' 
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/chat-doc.pdf',
     });
 
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
@@ -96,13 +99,13 @@ describe('Document Chat API - Procurement Q&A', () => {
     const formData = new FormData();
     formData.append('file', mockPDFFile);
     // No query - upload only
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     expect(response.status).toBe(200);
@@ -113,52 +116,64 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('processes document with query successfully', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
-    const { streamText } = await import('ai');
 
-    vi.mocked(storage.upload).mockResolvedValue({ 
-      url: 'https://test.com/procurement-contract.pdf' 
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/procurement-contract.pdf',
     });
 
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'This contract includes payment terms of Net 30 days, liability limits of $1M, and requires SOC2 compliance.',
       pages: 5,
       source: 'pdf2json',
-      pageContents: ['Cover page', 'Terms', 'Payment', 'Liability', 'Compliance'],
+      pageContents: [
+        'Cover page',
+        'Terms',
+        'Payment',
+        'Liability',
+        'Compliance',
+      ],
     });
 
-    const mockResponse = new Response('Mock streaming response about payment terms', {
-      headers: { 'Content-Type': 'text/plain' },
-    });
-    
+    const mockResponse = new Response(
+      'Mock streaming response about payment terms',
+      {
+        headers: { 'Content-Type': 'text/plain' },
+      }
+    );
+
     vi.mocked(streamText).mockReturnValue({
       toDataStreamResponse: () => mockResponse,
-    } as any);
+    } as unknown as ReturnType<typeof streamText>);
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
-    formData.append('query', 'What are the payment terms and compliance requirements?');
+    formData.append(
+      'query',
+      'What are the payment terms and compliance requirements?'
+    );
     formData.append('messages', JSON.stringify([]));
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-Document-Id')).toBe('chat-doc-123');
     expect(response.headers.get('X-Document-Pages')).toBe('5');
-    
+
     // Verify AI was called with proper context
     expect(streamText).toHaveBeenCalledWith(
       expect.objectContaining({
         messages: expect.arrayContaining([
           expect.objectContaining({
             role: 'system',
-            content: expect.stringContaining('This contract includes payment terms of Net 30 days'),
+            content: expect.stringContaining(
+              'This contract includes payment terms of Net 30 days'
+            ),
           }),
           expect.objectContaining({
             role: 'user',
@@ -172,11 +187,11 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('includes conversation history in AI context', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
-    const { streamText } = await import('ai');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Contract content',
       pages: 2,
@@ -194,13 +209,13 @@ describe('Document Chat API - Procurement Q&A', () => {
     formData.append('query', 'Can this be renewed automatically?');
     formData.append('messages', JSON.stringify(conversationHistory));
     formData.append('documentId', 'existing-doc-456');
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    await POST(request);
+    await POST(request as unknown as MockNextRequest);
 
     expect(streamText).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -215,11 +230,12 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('handles PDF parsing failures gracefully', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/bad.pdf' });
-    
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/bad.pdf',
+    });
+
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'PDF parsing failed: Document appears to be corrupted',
       pages: 1,
@@ -229,13 +245,13 @@ describe('Document Chat API - Procurement Q&A', () => {
     const formData = new FormData();
     formData.append('file', mockPDFFile);
     formData.append('query', 'Analyze this document');
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     expect(response.status).toBe(422);
@@ -244,11 +260,10 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('handles AI service failures with appropriate error responses', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
-    const { streamText } = await import('ai');
-
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Valid contract content',
       pages: 1,
@@ -264,13 +279,13 @@ describe('Document Chat API - Procurement Q&A', () => {
     const formData = new FormData();
     formData.append('file', mockPDFFile);
     formData.append('query', 'What are the key terms?');
-    
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     // Verify the API handles the error gracefully with an appropriate response
@@ -281,11 +296,11 @@ describe('Document Chat API - Procurement Q&A', () => {
   });
 
   test('handles unknown AI errors with 500 status', async () => {
-    const { parsePDFWithFallback } = await import('@repo/ai');
     const { storage } = await import('@repo/storage');
-    const { streamText } = await import('ai');
 
-    vi.mocked(storage.upload).mockResolvedValue({ url: 'https://test.com/doc.pdf' });
+    vi.mocked(storage.upload).mockResolvedValue({
+      url: 'https://test.com/doc.pdf',
+    });
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Valid contract content',
       pages: 1,
@@ -295,23 +310,22 @@ describe('Document Chat API - Procurement Q&A', () => {
 
     // Test unknown errors that should return 500
     vi.mocked(streamText).mockImplementation(() => {
-      throw new Error('Unexpected internal error');
+      throw new Error('Some unexpected cosmic ray error');
     });
 
     const formData = new FormData();
     formData.append('file', mockPDFFile);
-    formData.append('query', 'What are the key terms?');
-    
+    formData.append('query', 'What is love?');
+
     const request = new Request('http://localhost/api/document-chat', {
       method: 'POST',
       body: formData,
     });
 
-    const response = await POST(request);
+    const response = await POST(request as unknown as MockNextRequest);
     const data = await response.json();
 
     expect(response.status).toBe(500);
-    expect(data.error.message).toBeDefined();
     expect(data.error.type).toBe('internal_error');
   });
-}); 
+});

@@ -1,9 +1,9 @@
-import { z } from 'zod';
-import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@repo/auth/server';
 import { database } from '@repo/database';
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
 import { secure } from '@repo/security';
+import { type NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { apiConfig } from '../../config';
 
 // Enterprise rate limiting for analytics queries
@@ -16,7 +16,21 @@ const analyticsRateLimiter = createRateLimiter({
 const AnalyticsQuerySchema = z.object({
   timeframe: z.enum(['7d', '30d', '90d', '1y']).default('30d'),
   scope: z.enum(['PERSONAL', 'COMPANY', 'EVALIA', 'ALL']).default('ALL'),
-  category: z.enum(['DPA', 'SOC2', 'TERMS_OF_SERVICE', 'PRIVACY_POLICY', 'COMPLIANCE', 'RISK_ASSESSMENT', 'CONTRACT_REVIEW', 'VENDOR_ASSESSMENT', 'SECURITY_AUDIT', 'GENERAL', 'ALL']).default('ALL'),
+  category: z
+    .enum([
+      'DPA',
+      'SOC2',
+      'TERMS_OF_SERVICE',
+      'PRIVACY_POLICY',
+      'COMPLIANCE',
+      'RISK_ASSESSMENT',
+      'CONTRACT_REVIEW',
+      'VENDOR_ASSESSMENT',
+      'SECURITY_AUDIT',
+      'GENERAL',
+      'ALL',
+    ])
+    .default('ALL'),
   metric: z.enum(['usage', 'creation', 'popular', 'trends']).default('usage'),
 });
 
@@ -30,16 +44,7 @@ const logSecurityEvent = async (
 ) => {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
   const userAgent = request.headers.get('user-agent') || 'unknown';
-  
-  console.log(`[SECURITY_AUDIT] PROMPT_ANALYTICS:${eventType}`, {
-    userId,
-    organizationId,
-    ipAddress: ip,
-    userAgent,
-    timestamp: new Date().toISOString(),
-    details,
-  });
-  
+
   // Store in audit database for SOC2 compliance
   await database.userActivityLog.create({
     data: {
@@ -86,9 +91,9 @@ export async function GET(request: NextRequest) {
 
     if (!user || !orgId) {
       return NextResponse.json(
-        { 
+        {
           error: 'Authentication required',
-          code: 'AUTH_REQUIRED'
+          code: 'AUTH_REQUIRED',
         },
         { status: 401 }
       );
@@ -98,7 +103,7 @@ export async function GET(request: NextRequest) {
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await analyticsRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         await logSecurityEvent(
           'RATE_LIMIT_EXCEEDED',
@@ -107,10 +112,11 @@ export async function GET(request: NextRequest) {
           { endpoint: 'GET /api/prompt-library/analytics' },
           request
         );
-        
+
         return NextResponse.json(
           {
-            error: 'Rate limit exceeded. Please wait before making another request.',
+            error:
+              'Rate limit exceeded. Please wait before making another request.',
             type: 'rate_limit_exceeded',
             resetTime: new Date(rateLimitResult.reset).toISOString(),
           },
@@ -148,12 +154,12 @@ export async function GET(request: NextRequest) {
     // Apply scope filter
     if (validatedQuery.scope !== 'ALL') {
       baseWhereClause.scope = validatedQuery.scope;
-      
+
       // Additional security for personal scope
       if (validatedQuery.scope === 'PERSONAL') {
         baseWhereClause.userId = user.id;
       }
-      
+
       // Additional security for company scope
       if (validatedQuery.scope === 'COMPANY') {
         baseWhereClause.organizationId = orgId;
@@ -169,73 +175,80 @@ export async function GET(request: NextRequest) {
 
     // Generate analytics based on requested metric
     switch (validatedQuery.metric) {
-             case 'usage':
-         // Usage analytics - prompt usage over time
-         const [usageLogs, accessiblePrompts] = await Promise.all([
-           database.promptUsageLog.findMany({
-             where: {
-               organizationId: orgId,
-               usedAt: { gte: startDate },
-             },
-             select: {
-               promptId: true,
-               usedAt: true,
-             },
-           }),
-           database.promptLibrary.findMany({
-             where: baseWhereClause,
-             select: {
-               id: true,
-               title: true,
-               category: true,
-               scope: true,
-             },
-           }),
-         ]);
-         
-         // Create a map of accessible prompts for quick lookup
-         const accessiblePromptMap = new Map(
-           accessiblePrompts.map(prompt => [prompt.id, prompt])
-         );
-         
-         // Filter usage logs to only include accessible prompts
-         const filteredUsageLogs = usageLogs.filter(log => 
-           accessiblePromptMap.has(log.promptId)
-         );
+      case 'usage': {
+        // Usage analytics - prompt usage over time
+        const [usageLogs, accessiblePrompts] = await Promise.all([
+          database.promptUsageLog.findMany({
+            where: {
+              organizationId: orgId,
+              usedAt: { gte: startDate },
+            },
+            select: {
+              promptId: true,
+              usedAt: true,
+            },
+          }),
+          database.promptLibrary.findMany({
+            where: baseWhereClause,
+            select: {
+              id: true,
+              title: true,
+              category: true,
+              scope: true,
+            },
+          }),
+        ]);
 
-         // Group usage by day
-         const usageByDay = filteredUsageLogs.reduce((acc, log) => {
-           const day = log.usedAt.toISOString().split('T')[0];
-           acc[day] = (acc[day] || 0) + 1;
-           return acc;
-         }, {} as Record<string, number>);
+        // Create a map of accessible prompts for quick lookup
+        const accessiblePromptMap = new Map(
+          accessiblePrompts.map((prompt) => [prompt.id, prompt])
+        );
 
-         // Top prompts by usage
-         const promptUsageCounts = filteredUsageLogs.reduce((acc, log) => {
-           const prompt = accessiblePromptMap.get(log.promptId);
-           if (prompt) {
-             const key = prompt.id;
-             acc[key] = {
-               ...prompt,
-               usageCount: (acc[key]?.usageCount || 0) + 1,
-             };
-           }
-           return acc;
-         }, {} as Record<string, any>);
+        // Filter usage logs to only include accessible prompts
+        const filteredUsageLogs = usageLogs.filter((log) =>
+          accessiblePromptMap.has(log.promptId)
+        );
 
-         const topPrompts = Object.values(promptUsageCounts)
-           .sort((a: any, b: any) => b.usageCount - a.usageCount)
-           .slice(0, 10);
+        // Group usage by day
+        const usageByDay = filteredUsageLogs.reduce(
+          (acc, log) => {
+            const day = log.usedAt.toISOString().split('T')[0];
+            acc[day] = (acc[day] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
-         analyticsData = {
-           totalUsage: filteredUsageLogs.length,
-           usageByDay,
-           topPrompts,
-           uniquePromptsUsed: Object.keys(promptUsageCounts).length,
-         };
-         break;
+        // Top prompts by usage
+        const promptUsageCounts = filteredUsageLogs.reduce(
+          (acc, log) => {
+            const prompt = accessiblePromptMap.get(log.promptId);
+            if (prompt) {
+              const key = prompt.id;
+              acc[key] = {
+                ...prompt,
+                usageCount: (acc[key]?.usageCount || 0) + 1,
+              };
+            }
+            return acc;
+          },
+          {} as Record<string, any>
+        );
 
-      case 'creation':
+        const topPrompts = Object.values(promptUsageCounts)
+          .sort((a: any, b: any) => b.usageCount - a.usageCount)
+          .slice(0, 10);
+
+        analyticsData = {
+          totalUsage: filteredUsageLogs.length,
+          usageByDay,
+          topPrompts,
+          uniquePromptsUsed: Object.keys(promptUsageCounts).length,
+        };
+        break;
+      }
+
+      case 'creation': {
         // Creation analytics - prompt creation over time
         const createdPrompts = await database.promptLibrary.findMany({
           where: {
@@ -253,23 +266,32 @@ export async function GET(request: NextRequest) {
         });
 
         // Group creation by day
-        const creationByDay = createdPrompts.reduce((acc, prompt) => {
-          const day = prompt.createdAt.toISOString().split('T')[0];
-          acc[day] = (acc[day] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
+        const creationByDay = createdPrompts.reduce(
+          (acc, prompt) => {
+            const day = prompt.createdAt.toISOString().split('T')[0];
+            acc[day] = (acc[day] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
         // Creation by category
-        const creationByCategory = createdPrompts.reduce((acc, prompt) => {
-          acc[prompt.category] = (acc[prompt.category] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
+        const creationByCategory = createdPrompts.reduce(
+          (acc, prompt) => {
+            acc[prompt.category] = (acc[prompt.category] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
         // Creation by scope
-        const creationByScope = createdPrompts.reduce((acc, prompt) => {
-          acc[prompt.scope] = (acc[prompt.scope] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
+        const creationByScope = createdPrompts.reduce(
+          (acc, prompt) => {
+            acc[prompt.scope] = (acc[prompt.scope] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
         analyticsData = {
           totalCreated: createdPrompts.length,
@@ -279,8 +301,9 @@ export async function GET(request: NextRequest) {
           recentPrompts: createdPrompts.slice(0, 5),
         };
         break;
+      }
 
-      case 'popular':
+      case 'popular': {
         // Popular prompts analytics
         const popularPrompts = await database.promptLibrary.findMany({
           where: baseWhereClause,
@@ -294,93 +317,106 @@ export async function GET(request: NextRequest) {
             lastUsedAt: true,
             createdAt: true,
           },
-          orderBy: [
-            { usageCount: 'desc' },
-            { lastUsedAt: 'desc' },
-          ],
+          orderBy: [{ usageCount: 'desc' }, { lastUsedAt: 'desc' }],
           take: 20,
         });
 
         // Category popularity
-        const categoryPopularity = popularPrompts.reduce((acc, prompt) => {
-          acc[prompt.category] = (acc[prompt.category] || 0) + prompt.usageCount;
-          return acc;
-        }, {} as Record<string, number>);
+        const categoryPopularity = popularPrompts.reduce(
+          (acc, prompt) => {
+            acc[prompt.category] =
+              (acc[prompt.category] || 0) + prompt.usageCount;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
         analyticsData = {
           popularPrompts,
           categoryPopularity,
           totalPrompts: popularPrompts.length,
-          averageUsage: popularPrompts.reduce((sum, p) => sum + p.usageCount, 0) / popularPrompts.length,
+          averageUsage:
+            popularPrompts.reduce((sum, p) => sum + p.usageCount, 0) /
+            popularPrompts.length,
         };
         break;
+      }
 
-             case 'trends':
-         // Trends analytics - usage trends and patterns
-         const [trendUsageLogs, trendAccessiblePrompts] = await Promise.all([
-           database.promptUsageLog.findMany({
-             where: {
-               organizationId: orgId,
-               usedAt: { gte: startDate },
-             },
-             select: {
-               promptId: true,
-               usedAt: true,
-             },
-           }),
-           database.promptLibrary.findMany({
-             where: baseWhereClause,
-             select: {
-               id: true,
-               category: true,
-               scope: true,
-             },
-           }),
-         ]);
-         
-         // Create a map of accessible prompts for trend analysis
-         const trendPromptMap = new Map(
-           trendAccessiblePrompts.map(prompt => [prompt.id, prompt])
-         );
-         
-         // Filter usage logs to only include accessible prompts
-         const filteredTrendLogs = trendUsageLogs.filter(log => 
-           trendPromptMap.has(log.promptId)
-         );
+      case 'trends': {
+        // Trends analytics - usage trends and patterns
+        const [trendUsageLogs, trendAccessiblePrompts] = await Promise.all([
+          database.promptUsageLog.findMany({
+            where: {
+              organizationId: orgId,
+              usedAt: { gte: startDate },
+            },
+            select: {
+              promptId: true,
+              usedAt: true,
+            },
+          }),
+          database.promptLibrary.findMany({
+            where: baseWhereClause,
+            select: {
+              id: true,
+              category: true,
+              scope: true,
+            },
+          }),
+        ]);
 
-         // Weekly trends
-         const weeklyTrends = filteredTrendLogs.reduce((acc, log) => {
-           const week = new Date(log.usedAt);
-           week.setDate(week.getDate() - week.getDay()); // Start of week
-           const weekKey = week.toISOString().split('T')[0];
-           acc[weekKey] = (acc[weekKey] || 0) + 1;
-           return acc;
-         }, {} as Record<string, number>);
+        // Create a map of accessible prompts for trend analysis
+        const trendPromptMap = new Map(
+          trendAccessiblePrompts.map((prompt) => [prompt.id, prompt])
+        );
 
-         // Category trends
-         const categoryTrends = filteredTrendLogs.reduce((acc, log) => {
-           const prompt = trendPromptMap.get(log.promptId);
-           if (prompt) {
-             const category = prompt.category;
-             acc[category] = (acc[category] || 0) + 1;
-           }
-           return acc;
-         }, {} as Record<string, number>);
+        // Filter usage logs to only include accessible prompts
+        const filteredTrendLogs = trendUsageLogs.filter((log) =>
+          trendPromptMap.has(log.promptId)
+        );
 
-         // Growth rate calculation
-         const totalDays = Math.ceil((new Date().getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-         const averageDailyUsage = filteredTrendLogs.length / totalDays;
+        // Weekly trends
+        const weeklyTrends = filteredTrendLogs.reduce(
+          (acc, log) => {
+            const week = new Date(log.usedAt);
+            week.setDate(week.getDate() - week.getDay()); // Start of week
+            const weekKey = week.toISOString().split('T')[0];
+            acc[weekKey] = (acc[weekKey] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
-         analyticsData = {
-           weeklyTrends,
-           categoryTrends,
-           growthMetrics: {
-             totalUsage: filteredTrendLogs.length,
-             averageDailyUsage: Math.round(averageDailyUsage * 100) / 100,
-             periodDays: totalDays,
-           },
-         };
-         break;
+        // Category trends
+        const categoryTrends = filteredTrendLogs.reduce(
+          (acc, log) => {
+            const prompt = trendPromptMap.get(log.promptId);
+            if (prompt) {
+              const category = prompt.category;
+              acc[category] = (acc[category] || 0) + 1;
+            }
+            return acc;
+          },
+          {} as Record<string, number>
+        );
+
+        // Growth rate calculation
+        const totalDays = Math.ceil(
+          (Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+        );
+        const averageDailyUsage = filteredTrendLogs.length / totalDays;
+
+        analyticsData = {
+          weeklyTrends,
+          categoryTrends,
+          growthMetrics: {
+            totalUsage: filteredTrendLogs.length,
+            averageDailyUsage: Math.round(averageDailyUsage * 100) / 100,
+            periodDays: totalDays,
+          },
+        };
+        break;
+      }
     }
 
     // Security audit log
@@ -409,10 +445,7 @@ export async function GET(request: NextRequest) {
         startDate: startDate.toISOString(),
       },
     });
-
   } catch (error) {
-    console.error('[Prompt Analytics API] GET failed:', error);
-    
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -424,10 +457,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
     return NextResponse.json(
@@ -435,4 +465,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-} 
+}

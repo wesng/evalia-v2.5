@@ -6,7 +6,7 @@
 /**
  * Base system prompt for general AI assistance
  */
-export const baseSystemPrompt = 
+export const baseSystemPrompt =
   'You are a helpful AI assistant specializing in business document analysis and procurement support.';
 
 /**
@@ -50,7 +50,11 @@ Rules for citations:
 /**
  * Creates document information section for prompts
  */
-const createDocumentInfoSection = (fileName: string, pages: number, characters: number) => 
+const createDocumentInfoSection = (
+  fileName: string,
+  pages: number,
+  characters: number
+) =>
   `DOCUMENT INFORMATION:
 - Filename: ${fileName}
 - Pages: ${pages}
@@ -59,7 +63,7 @@ const createDocumentInfoSection = (fileName: string, pages: number, characters: 
 /**
  * Creates document content section for prompts
  */
-const createDocumentContentSection = (documentText: string) => 
+const createDocumentContentSection = (documentText: string) =>
   `DOCUMENT CONTENT:
 ---
 ${documentText}
@@ -76,7 +80,7 @@ export const createDocumentAnalysisPrompt = (options: {
   userQuery?: string;
 }) => {
   const { fileName, pages, characters, documentText, userQuery } = options;
-  
+
   return `You are an expert document analysis assistant. You have been provided with the full text of a document that the user has uploaded.
 
 ${createDocumentInfoSection(fileName, pages, characters)}
@@ -85,9 +89,13 @@ ${createDocumentContentSection(documentText)}
 
 ${DOCUMENT_ANALYSIS_INSTRUCTIONS}
 
-${CITATION_INSTRUCTIONS}${userQuery ? `
+${CITATION_INSTRUCTIONS}${
+  userQuery
+    ? `
 
-The user is asking: "${userQuery}"` : ''}`;
+The user is asking: "${userQuery}"`
+    : ''
+}`;
 };
 
 /**
@@ -100,7 +108,7 @@ export const createDocumentChatPrompt = (options: {
   documentText: string;
 }) => {
   const { fileName, pages, characters, documentText } = options;
-  
+
   return `You are an expert document analysis assistant. You have been provided with the full text of a document that the user has uploaded.
 
 ${createDocumentInfoSection(fileName, pages, characters)}
@@ -134,13 +142,13 @@ export interface CitationResponse {
 export const aiModelConfig = {
   /** Standard model for document analysis */
   model: 'gpt-4o',
-  
+
   /** Lower temperature for consistent, factual responses */
   temperature: 0.1,
-  
+
   /** Token limits by use case */
   maxTokens: {
     general: 2000,
     documentAnalysis: 3000,
   },
-} as const; 
+} as const;

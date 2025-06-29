@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useUnifiedChat } from '../context/UnifiedChatProvider';
-import {
-  ChatOperationsService,
-} from '../services/ChatOperationsService';
-import type { SendMessageOptions, UploadDocumentOptions, OperationResult, DocumentContext } from '../types/message-store.types';
+import { ChatOperationsService } from '../services/ChatOperationsService';
+import type {
+  SendMessageOptions,
+  UploadDocumentOptions,
+} from '../types/message-store.types';
 
 const service = new ChatOperationsService();
 
@@ -15,7 +16,10 @@ export function useUnifiedChatOperations() {
   const { state, dispatch } = useUnifiedChat();
 
   const sendMessage = useCallback(
-    (content: string, options?: Partial<Omit<SendMessageOptions, 'content'>>) => {
+    (
+      content: string,
+      options?: Partial<Omit<SendMessageOptions, 'content'>>
+    ) => {
       return service.sendMessage({ content, ...options }, dispatch, state);
     },
     [state]
@@ -31,7 +35,7 @@ export function useUnifiedChatOperations() {
   const removeDocument = useCallback(() => {
     return service.removeDocument(dispatch);
   }, [dispatch]);
-  
+
   const cancelOperation = useCallback(() => {
     service.cancel();
   }, []);
@@ -45,23 +49,36 @@ export function useUnifiedChatOperations() {
     dispatch({ type: 'RESET' });
   }, [dispatch]);
 
-  return useMemo(() => ({
-    // --- Actions ---
-    sendMessage,
-    uploadDocument,
-    removeDocument,
-    cancelOperation,
-    clearAllErrors,
-    resetAll,
+  return useMemo(
+    () => ({
+      // --- Actions ---
+      sendMessage,
+      uploadDocument,
+      removeDocument,
+      cancelOperation,
+      clearAllErrors,
+      resetAll,
 
-    // --- State Access ---
-    unifiedState: state,
-    messageState: {
+      // --- State Access ---
+      unifiedState: state,
+      messageState: {
         messages: state.messages,
-    },
-    
-    // --- Derived State for Convenience ---
-    isBusy: state.fileStatus.type !== 'idle' || state.chatStatus.type === 'sending' || state.chatStatus.type === 'streaming',
-    
-  }), [state, sendMessage, uploadDocument, removeDocument, cancelOperation, clearAllErrors, resetAll]);
-} 
+      },
+
+      // --- Derived State for Convenience ---
+      isBusy:
+        state.fileStatus.type !== 'idle' ||
+        state.chatStatus.type === 'sending' ||
+        state.chatStatus.type === 'streaming',
+    }),
+    [
+      state,
+      sendMessage,
+      uploadDocument,
+      removeDocument,
+      cancelOperation,
+      clearAllErrors,
+      resetAll,
+    ]
+  );
+}

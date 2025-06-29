@@ -28,11 +28,11 @@ export const LoadingIndicator = ({
     <div
       className={cn(
         'flex min-h-[80px] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-gray-50 p-4 text-center',
-        className,
+        className
       )}
     >
       <div className="mb-2">{icon}</div>
-      <p className="text-sm font-semibold text-gray-700">{message}</p>
+      <p className="font-semibold text-gray-700 text-sm">{message}</p>
       {type === 'uploading' && progress !== undefined && (
         <div className="mt-2 w-full">
           <div className="h-2 w-full rounded-full bg-gray-200">
@@ -41,9 +41,9 @@ export const LoadingIndicator = ({
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="mt-1 text-xs text-gray-500">{progress}% complete</p>
+          <p className="mt-1 text-gray-500 text-xs">{progress}% complete</p>
         </div>
       )}
     </div>
   );
-}; 
+};

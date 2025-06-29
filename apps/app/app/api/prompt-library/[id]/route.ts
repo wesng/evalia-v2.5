@@ -1,9 +1,9 @@
-import { z } from 'zod';
-import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@repo/auth/server';
 import { database } from '@repo/database';
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
 import { secure } from '@repo/security';
+import { type NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { apiConfig } from '../../config';
 
 // Enterprise rate limiting for individual prompt access
@@ -30,16 +30,7 @@ const logSecurityEvent = async (
 ) => {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
   const userAgent = request.headers.get('user-agent') || 'unknown';
-  
-  console.log(`[SECURITY_AUDIT] PROMPT_DETAILS:${eventType}`, {
-    userId,
-    organizationId,
-    ipAddress: ip,
-    userAgent,
-    timestamp: new Date().toISOString(),
-    details,
-  });
-  
+
   // Store in audit database for SOC2 compliance (skip in development if database is not ready)
   try {
     await database.userActivityLog.create({
@@ -56,7 +47,6 @@ const logSecurityEvent = async (
     });
   } catch (error) {
     if (apiConfig.isDevelopment) {
-      console.warn('[DEV MODE] Security audit logging skipped:', error instanceof Error ? error.message : 'Unknown error');
     } else {
       throw error; // In production, audit logging failures should fail the request
     }
@@ -70,14 +60,12 @@ const getAuthContext = async () => {
     try {
       const user = await currentUser();
       const { orgId } = await auth();
-      
+
       if (user && orgId) {
         return { user, orgId };
       }
-    } catch (error) {
-      console.warn('[DEV MODE] Authentication failed, using mock auth:', error instanceof Error ? error.message : 'Unknown error');
-    }
-    
+    } catch (_error) {}
+
     // Fallback to mock auth for development
     return {
       user: {
@@ -89,28 +77,39 @@ const getAuthContext = async () => {
       orgId: 'dev-org-123',
     };
   }
-  
+
   // Production mode requires real authentication
   const user = await currentUser();
   const { orgId } = await auth();
-  
+
   if (!user || !orgId) {
     throw new Error('Authentication required');
   }
-  
+
   return { user, orgId };
 };
 
 // Content filtering for enterprise compliance
 const isInappropriateContent = (content: string): boolean => {
   const inappropriatePatterns = [
-    /hack/i, /attack/i, /exploit/i, /bypass/i, /penetrate/i,
-    /illegal/i, /fraud/i, /scam/i, /unauthorized/i,
-    /harmful content/i, /inappropriate/i, /malicious/i,
-    /piracy/i, /copyright violation/i, /stolen/i,
+    /hack/i,
+    /attack/i,
+    /exploit/i,
+    /bypass/i,
+    /penetrate/i,
+    /illegal/i,
+    /fraud/i,
+    /scam/i,
+    /unauthorized/i,
+    /harmful content/i,
+    /inappropriate/i,
+    /malicious/i,
+    /piracy/i,
+    /copyright violation/i,
+    /stolen/i,
   ];
-  
-  return inappropriatePatterns.some(pattern => pattern.test(content));
+
+  return inappropriatePatterns.some((pattern) => pattern.test(content));
 };
 
 // GET /api/prompt-library/[id] - Get full prompt details with content
@@ -126,7 +125,7 @@ export async function GET(
 
     // Authentication check with development fallback
     const { user, orgId } = await getAuthContext();
-    
+
     // Await params to comply with Next.js async dynamic routes
     const { id } = await params;
 
@@ -134,7 +133,7 @@ export async function GET(
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await promptDetailsRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         await logSecurityEvent(
           'RATE_LIMIT_EXCEEDED',
@@ -143,10 +142,11 @@ export async function GET(
           { endpoint: `GET /api/prompt-library/${id}` },
           request
         );
-        
+
         return NextResponse.json(
           {
-            error: 'Rate limit exceeded. Please wait before making another request.',
+            error:
+              'Rate limit exceeded. Please wait before making another request.',
             type: 'rate_limit_exceeded',
             resetTime: new Date(rateLimitResult.reset).toISOString(),
           },
@@ -157,10 +157,7 @@ export async function GET(
 
     // Validate prompt ID format
     if (!id || typeof id !== 'string') {
-      return NextResponse.json(
-        { error: 'Invalid prompt ID' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid prompt ID' }, { status: 400 });
     }
 
     // Fetch prompt with security checks
@@ -201,7 +198,7 @@ export async function GET(
         { promptId: id, reason: 'Not found or access denied' },
         request
       );
-      
+
       return NextResponse.json(
         { error: 'Prompt not found or access denied' },
         { status: 404 }
@@ -209,30 +206,32 @@ export async function GET(
     }
 
     // Track usage for analytics (async, don't wait, skip in development if it fails)
-    database.promptLibrary.update({
-      where: { id: id },
-      data: {
-        usageCount: { increment: 1 },
-        lastUsedAt: new Date(),
-      },
-    }).catch(error => {
-      console.warn('[Prompt Library] Failed to update usage count:', error);
-    });
+    database.promptLibrary
+      .update({
+        where: { id: id },
+        data: {
+          usageCount: { increment: 1 },
+          lastUsedAt: new Date(),
+        },
+      })
+      .catch((_error) => {});
 
     // Log usage for SOC2 compliance (skip in development if it fails)
     if (!apiConfig.isDevelopment) {
-      database.promptUsageLog.create({
-        data: {
-          promptId: id,
-          userId: user.id,
-          organizationId: orgId,
-          usedAt: new Date(),
-          ipAddress: request.headers.get('x-forwarded-for')?.split(',')[0] || undefined,
-          userAgent: request.headers.get('user-agent') || undefined,
-        },
-      }).catch(error => {
-        console.warn('[Prompt Library] Failed to log usage:', error);
-      });
+      database.promptUsageLog
+        .create({
+          data: {
+            promptId: id,
+            userId: user.id,
+            organizationId: orgId,
+            usedAt: new Date(),
+            ipAddress:
+              request.headers.get('x-forwarded-for')?.split(',')[0] ||
+              undefined,
+            userAgent: request.headers.get('user-agent') || undefined,
+          },
+        })
+        .catch((_error) => {});
     }
 
     // Security audit log
@@ -257,25 +256,23 @@ export async function GET(
         isOwner: prompt.createdBy === user.id,
       },
     });
-
   } catch (error) {
-    console.error('[Prompt Library API] GET prompt details failed:', error);
-    
     if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
     // Enhanced error handling for development
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    const statusCode = error instanceof Error && error.message.includes('Authentication required') ? 401 : 500;
-    
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    const statusCode =
+      error instanceof Error &&
+      error.message.includes('Authentication required')
+        ? 401
+        : 500;
+
     if (apiConfig.isDevelopment) {
-      console.error('[DEV MODE] Full error details:', error);
       return NextResponse.json(
-        { 
+        {
           error: 'Development mode error',
           details: errorMessage,
           stack: error instanceof Error ? error.stack : undefined,
@@ -308,9 +305,9 @@ export async function PUT(
 
     if (!user || !orgId) {
       return NextResponse.json(
-        { 
+        {
           error: 'Authentication required',
-          code: 'AUTH_REQUIRED'
+          code: 'AUTH_REQUIRED',
         },
         { status: 401 }
       );
@@ -320,7 +317,7 @@ export async function PUT(
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await promptDetailsRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         await logSecurityEvent(
           'UPDATE_RATE_LIMITED',
@@ -329,10 +326,11 @@ export async function PUT(
           { endpoint: `PUT /api/prompt-library/${params.id}` },
           request
         );
-        
+
         return NextResponse.json(
           {
-            error: 'Rate limit exceeded. Please wait before making another request.',
+            error:
+              'Rate limit exceeded. Please wait before making another request.',
             type: 'rate_limit_exceeded',
             resetTime: new Date(rateLimitResult.reset).toISOString(),
           },
@@ -343,10 +341,7 @@ export async function PUT(
 
     // Validate prompt ID format
     if (!params.id || typeof params.id !== 'string') {
-      return NextResponse.json(
-        { error: 'Invalid prompt ID' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid prompt ID' }, { status: 400 });
     }
 
     // Parse and validate request body
@@ -373,11 +368,12 @@ export async function PUT(
           },
           request
         );
-        
+
         return NextResponse.json(
           {
-            error: 'Content contains inappropriate material. Please ensure your prompt complies with our usage policies.',
-            code: 'CONTENT_VIOLATION'
+            error:
+              'Content contains inappropriate material. Please ensure your prompt complies with our usage policies.',
+            code: 'CONTENT_VIOLATION',
           },
           { status: 400 }
         );
@@ -400,10 +396,13 @@ export async function PUT(
         'PROMPT_UPDATE_DENIED',
         user.id,
         orgId,
-        { promptId: params.id, reason: 'Not found, not owned, or not personal' },
+        {
+          promptId: params.id,
+          reason: 'Not found, not owned, or not personal',
+        },
         request
       );
-      
+
       return NextResponse.json(
         { error: 'Prompt not found or you do not have permission to edit it' },
         { status: 404 }
@@ -446,10 +445,7 @@ export async function PUT(
       prompt: updatedPrompt,
       message: 'Prompt updated successfully',
     });
-
   } catch (error) {
-    console.error('[Prompt Library API] PUT prompt failed:', error);
-    
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
@@ -461,10 +457,7 @@ export async function PUT(
     }
 
     if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
     return NextResponse.json(
@@ -491,9 +484,9 @@ export async function DELETE(
 
     if (!user || !orgId) {
       return NextResponse.json(
-        { 
+        {
           error: 'Authentication required',
-          code: 'AUTH_REQUIRED'
+          code: 'AUTH_REQUIRED',
         },
         { status: 401 }
       );
@@ -503,11 +496,12 @@ export async function DELETE(
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await promptDetailsRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         return NextResponse.json(
           {
-            error: 'Rate limit exceeded. Please wait before making another request.',
+            error:
+              'Rate limit exceeded. Please wait before making another request.',
             type: 'rate_limit_exceeded',
             resetTime: new Date(rateLimitResult.reset).toISOString(),
           },
@@ -518,10 +512,7 @@ export async function DELETE(
 
     // Validate prompt ID format
     if (!params.id || typeof params.id !== 'string') {
-      return NextResponse.json(
-        { error: 'Invalid prompt ID' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid prompt ID' }, { status: 400 });
     }
 
     // Verify ownership and perform soft delete
@@ -540,12 +531,17 @@ export async function DELETE(
         'PROMPT_DELETE_DENIED',
         user.id,
         orgId,
-        { promptId: params.id, reason: 'Not found, not owned, or not personal' },
+        {
+          promptId: params.id,
+          reason: 'Not found, not owned, or not personal',
+        },
         request
       );
-      
+
       return NextResponse.json(
-        { error: 'Prompt not found or you do not have permission to delete it' },
+        {
+          error: 'Prompt not found or you do not have permission to delete it',
+        },
         { status: 404 }
       );
     }
@@ -576,15 +572,9 @@ export async function DELETE(
     return NextResponse.json({
       message: 'Prompt deleted successfully',
     });
-
   } catch (error) {
-    console.error('[Prompt Library API] DELETE prompt failed:', error);
-    
     if (error instanceof Error && error.message.includes('Rate limit')) {
-      return NextResponse.json(
-        { error: 'Access denied' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
     return NextResponse.json(
@@ -592,4 +582,4 @@ export async function DELETE(
       { status: 500 }
     );
   }
-} 
+}

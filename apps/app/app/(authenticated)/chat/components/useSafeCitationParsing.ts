@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { RobustCitationParser } from './RobustCitationParser';
 
 interface CitationParsingOptions {
@@ -20,7 +20,6 @@ interface CitationParsingResult {
   citations: ParsedCitation[];
   isStreaming: boolean;
   hasPartialCitations: boolean;
-  rawCitationsRemoved: number;
 }
 
 const STREAMING_INDICATORS = [
@@ -30,22 +29,22 @@ const STREAMING_INDICATORS = [
   'Sources:',
   '```json',
   '"citations"',
-  '"sources"'
+  '"sources"',
 ];
 
 export function useSafeCitationParsing(
   content: string,
-  isStreaming: boolean = false,
+  isStreaming = false,
   options: CitationParsingOptions = {}
 ): CitationParsingResult {
   const {
     enableStreaming = true,
     minContentLength = 10,
-    debounceMs = 100
+    debounceMs = 100,
   } = options;
 
   const [debouncedContent, setDebouncedContent] = useState(content);
-  const [lastProcessedContent, setLastProcessedContent] = useState('');
+  const [_lastProcessedContent, setLastProcessedContent] = useState('');
 
   // Debounce content updates during streaming
   useEffect(() => {
@@ -62,8 +61,9 @@ export function useSafeCitationParsing(
   }, [content, isStreaming, enableStreaming, debounceMs]);
 
   const result = useMemo((): CitationParsingResult => {
-    const workingContent = enableStreaming && isStreaming ? debouncedContent : content;
-    
+    const workingContent =
+      enableStreaming && isStreaming ? debouncedContent : content;
+
     // Don't process very short content
     if (workingContent.length < minContentLength) {
       return {
@@ -71,12 +71,11 @@ export function useSafeCitationParsing(
         citations: [],
         isStreaming,
         hasPartialCitations: false,
-        rawCitationsRemoved: 0
       };
     }
 
     // Check for streaming citation indicators
-    const hasStreamingIndicators = STREAMING_INDICATORS.some(indicator => 
+    const hasStreamingIndicators = STREAMING_INDICATORS.some((indicator) =>
       workingContent.includes(indicator)
     );
 
@@ -85,37 +84,45 @@ export function useSafeCitationParsing(
       // More sophisticated check for incomplete content
       const isLikelyIncomplete = !!(
         // Case 1: CITATIONS: at end with no opening brace
-        workingContent.match(/CITATIONS?:\s*$/i) ||
-        // Case 2: CITATIONS: with opening brace but no closing brace after the last opening brace
-        (workingContent.includes('CITATIONS:') && workingContent.includes('{') && 
-         !workingContent.includes('}', workingContent.lastIndexOf('{'))) ||
-        // Case 3: Incomplete markdown code block
-        (workingContent.includes('```json') && 
-         !workingContent.includes('```', workingContent.indexOf('```json') + 7)) ||
-        // Case 4: Incomplete JSON structure (has opening but clearly incomplete)
-        workingContent.match(/CITATIONS?:\s*\{\s*"citations"\s*:\s*\[\s*$/i) ||
-        // Case 5: Citation indicator with opening but incomplete structure
-        workingContent.match(/CITATIONS?:\s*\{\s*$/i)
+        (
+          workingContent.match(/CITATIONS?:\s*$/i) ||
+          // Case 2: CITATIONS: with opening brace but no closing brace after the last opening brace
+          (workingContent.includes('CITATIONS:') &&
+            workingContent.includes('{') &&
+            !workingContent.includes('}', workingContent.lastIndexOf('{'))) ||
+          // Case 3: Incomplete markdown code block
+          (workingContent.includes('```json') &&
+            !workingContent.includes(
+              '```',
+              workingContent.indexOf('```json') + 7
+            )) ||
+          // Case 4: Incomplete JSON structure (has opening but clearly incomplete)
+          workingContent.match(
+            /CITATIONS?:\s*\{\s*"citations"\s*:\s*\[\s*$/i
+          ) ||
+          // Case 5: Citation indicator with opening but incomplete structure
+          workingContent.match(/CITATIONS?:\s*\{\s*$/i)
+        )
       );
 
       if (isLikelyIncomplete) {
+        // Strip any partial citation block to avoid exposing raw JSON during stream
+        const placeholderCleaned = workingContent.replace(
+          /(CITATIONS?|SOURCES?):[\s\S]*$/i,
+          ''
+        ).trim();
+
         return {
-          cleanedContent: workingContent,
+          cleanedContent: placeholderCleaned,
           citations: [],
           isStreaming: true,
           hasPartialCitations: true,
-          rawCitationsRemoved: 0
-        };
+        } as CitationParsingResult;
       }
     }
 
     try {
       const parsed = RobustCitationParser.parseMessage(workingContent);
-      
-      // Track if we actually removed any raw citation blocks
-      const rawCitationsRemoved = workingContent.length - parsed.content.length > 50 
-        ? Math.floor((workingContent.length - parsed.content.length) / 100)
-        : 0;
 
       // Update last processed content for debugging
       setLastProcessedContent(workingContent);
@@ -124,22 +131,27 @@ export function useSafeCitationParsing(
         cleanedContent: parsed.content,
         citations: parsed.citations.map((citation: any) => ({
           id: citation.id,
-          title: citation.claim || citation.title || citation.source || 'Unknown Source',
+          title:
+            citation.claim ||
+            citation.title ||
+            citation.source ||
+            'Unknown Source',
           page: citation.pageNumber,
           excerpt: citation.textSnippet,
-          confidence: citation.confidence || 'medium'
+          confidence: citation.confidence || 'medium',
         })),
         isStreaming,
-        hasPartialCitations: hasStreamingIndicators && parsed.citations.length === 0,
-        rawCitationsRemoved
+        hasPartialCitations:
+          hasStreamingIndicators &&
+          parsed.citations.length === 0 &&
+          STREAMING_INDICATORS.some((indicator) =>
+            parsed.content.includes(indicator)
+          ),
       };
-    } catch (error) {
-      console.warn('Citation parsing failed:', error);
-      
+    } catch (_error) {
       // Fallback: Clean obvious citation markers during streaming
       let cleanedContent = workingContent;
-      let rawCitationsRemoved = 0;
-      
+
       if (isStreaming) {
         // Remove incomplete JSON blocks
         cleanedContent = cleanedContent.replace(
@@ -150,9 +162,6 @@ export function useSafeCitationParsing(
           /SOURCES?:\s*```json[\s\S]*?(?:```|$)/gi,
           ''
         );
-        
-        // Count removals
-        rawCitationsRemoved = workingContent.length !== cleanedContent.length ? 1 : 0;
       }
 
       return {
@@ -160,10 +169,15 @@ export function useSafeCitationParsing(
         citations: [],
         isStreaming,
         hasPartialCitations: hasStreamingIndicators,
-        rawCitationsRemoved
       };
     }
-  }, [debouncedContent, content, isStreaming, enableStreaming, minContentLength]);
+  }, [
+    debouncedContent,
+    content,
+    isStreaming,
+    enableStreaming,
+    minContentLength,
+  ]);
 
   return result;
 }
@@ -177,16 +191,21 @@ export function useCitationDebugInfo() {
   }>({
     lastParsed: '',
     lastCitationCount: 0,
-    lastError: null
+    lastError: null,
   });
 
-  const updateDebugInfo = (content: string, citationCount: number, error?: string) => {
+  const updateDebugInfo = (
+    content: string,
+    citationCount: number,
+    error?: string
+  ) => {
     setDebugInfo({
-      lastParsed: content.substring(0, 200) + (content.length > 200 ? '...' : ''),
+      lastParsed:
+        content.substring(0, 200) + (content.length > 200 ? '...' : ''),
       lastCitationCount: citationCount,
-      lastError: error || null
+      lastError: error || null,
     });
   };
 
   return { debugInfo, updateDebugInfo };
-} 
+}

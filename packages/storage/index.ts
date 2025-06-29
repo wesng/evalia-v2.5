@@ -40,10 +40,10 @@ export function createStorageProvider(config: StorageConfig): StorageProvider {
  */
 function createVercelBlobProvider(): StorageProvider {
   return {
-    async upload(file: File, folder: string = 'files'): Promise<{ url: string }> {
+    async upload(file: File, folder = 'files'): Promise<{ url: string }> {
       // Dynamic import to avoid bundling issues
       const { put } = await import('@vercel/blob');
-      
+
       if (!file.name) {
         throw new Error('A file name must be provided for the upload.');
       }
@@ -56,36 +56,34 @@ function createVercelBlobProvider(): StorageProvider {
       });
 
       return { url: blob.url };
-    }
+    },
   };
 }
 
 /**
  * Local filesystem storage implementation (for development)
  */
-function createLocalProvider(basePath: string): StorageProvider {
+function createLocalProvider(_basePath: string): StorageProvider {
   return {
-    async upload(file: File, folder: string = 'files'): Promise<{ url: string }> {
+    async upload(file: File, folder = 'files'): Promise<{ url: string }> {
       // In a real implementation, this would save to the filesystem
       // For now, return a mock URL for development
       const fileName = file.name || 'unnamed-file';
       const mockUrl = `http://localhost:3000/uploads/${folder}/${fileName}`;
-      
-      console.log(`[Local Storage] Mock upload: ${file.name} → ${mockUrl}`);
-      
+
       return { url: mockUrl };
-    }
+    },
   };
 }
 
 /**
  * AWS S3 storage implementation (placeholder)
  */
-function createS3Provider(config: any): StorageProvider {
+function createS3Provider(_config: any): StorageProvider {
   return {
-    async upload(file: File, folder: string = 'files'): Promise<{ url: string }> {
+    async upload(_file: File, _folder = 'files'): Promise<{ url: string }> {
       throw new Error('S3 storage provider not implemented yet');
-    }
+    },
   };
 }
 
@@ -94,14 +92,13 @@ function createS3Provider(config: any): StorageProvider {
  */
 function createDefaultStorage(): StorageProvider {
   // Check environment variables to determine which provider to use
-  const hasVercelBlob = typeof process !== 'undefined' && process.env?.BLOB_READ_WRITE_TOKEN;
-  
+  const hasVercelBlob =
+    typeof process !== 'undefined' && process.env?.BLOB_READ_WRITE_TOKEN;
+
   if (hasVercelBlob) {
     return createStorageProvider({ provider: 'vercel-blob' });
-  } else {
-    console.warn('[Storage] No BLOB_READ_WRITE_TOKEN found, using local storage for development');
-    return createStorageProvider({ provider: 'local' });
   }
+  return createStorageProvider({ provider: 'local' });
 }
 
 /**

@@ -28,7 +28,7 @@ function parseMessageWithCitations(content: string): ParsedMessage {
   try {
     // Look for CITATIONS: followed by JSON
     const citationMatch = content.match(/CITATIONS:\s*(\{[\s\S]*\})/);
-    
+
     if (!citationMatch) {
       return { content, citations: [] };
     }
@@ -42,8 +42,7 @@ function parseMessageWithCitations(content: string): ParsedMessage {
     const cleanContent = content.replace(/CITATIONS:\s*\{[\s\S]*\}/, '').trim();
 
     return { content: cleanContent, citations };
-  } catch (error) {
-    console.warn('Failed to parse citations:', error);
+  } catch (_error) {
     return { content, citations: [] };
   }
 }
@@ -52,7 +51,7 @@ function parseMessageWithCitations(content: string): ParsedMessage {
  * Renders content with inline citation buttons
  */
 function renderContentWithCitations(
-  content: string, 
+  content: string,
   citations: CitationMetadata[],
   onCitationClick?: (citation: CitationMetadata) => void
 ): React.ReactNode {
@@ -61,9 +60,9 @@ function renderContentWithCitations(
   }
 
   // Split content into parts and insert citation buttons
-  let result = content;
-  const citationMap = new Map(citations.map(c => [c.id, c]));
-  
+  const _result = content;
+  const citationMap = new Map(citations.map((c) => [c.id, c]));
+
   // Find and replace citation references like [1], [2], etc.
   const citationRegex = /\[(\d+)\]/g;
   const parts: React.ReactNode[] = [];
@@ -73,13 +72,13 @@ function renderContentWithCitations(
   while ((match = citationRegex.exec(content)) !== null) {
     const citationId = match[1];
     const citation = citationMap.get(citationId);
-    
+
     if (citation) {
       // Add text before citation
       if (match.index > lastIndex) {
         parts.push(content.slice(lastIndex, match.index));
       }
-      
+
       // Add citation button
       parts.push(
         <CitationButton
@@ -88,11 +87,11 @@ function renderContentWithCitations(
           onClick={() => onCitationClick?.(citation)}
         />
       );
-      
+
       lastIndex = match.index + match[0].length;
     }
   }
-  
+
   // Add remaining text
   if (lastIndex < content.length) {
     parts.push(content.slice(lastIndex));
@@ -101,12 +100,12 @@ function renderContentWithCitations(
   return parts.length > 0 ? parts : content;
 }
 
-export const MessageWithCitations = ({ 
-  data, 
-  onCitationClick 
+export const MessageWithCitations = ({
+  data,
+  onCitationClick,
 }: MessageWithCitationsProps) => {
   const { content, citations } = parseMessageWithCitations(data.content);
-  
+
   return (
     <div
       className={twMerge(
@@ -125,12 +124,12 @@ export const MessageWithCitations = ({
         // For user messages or messages without citations, use plain text with formatting
         <div className="whitespace-pre-wrap">{content}</div>
       )}
-      
+
       {/* Citation summary for assistant messages */}
       {data.role === 'assistant' && citations.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-muted-foreground/20">
-          <div className="flex flex-wrap gap-1 items-center">
-            <span className="text-xs text-muted-foreground mr-2">Sources:</span>
+        <div className="mt-2 border-muted-foreground/20 border-t pt-2">
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="mr-2 text-muted-foreground text-xs">Sources:</span>
             {citations.map((citation) => (
               <CitationButton
                 key={`summary-${citation.id}`}
@@ -144,4 +143,4 @@ export const MessageWithCitations = ({
       )}
     </div>
   );
-}; 
+};

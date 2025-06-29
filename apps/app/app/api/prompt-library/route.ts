@@ -1,14 +1,14 @@
-import { z } from 'zod';
-import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@repo/auth/server';
-import { database, type PromptLibrary, PromptCategory, PromptScope } from '@repo/database';
+import { database } from '@repo/database';
 import { createRateLimiter, slidingWindow } from '@repo/rate-limit';
 import { secure } from '@repo/security';
+import { type NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { apiConfig } from '../config';
-import { 
-  handleError, 
-  ErrorType, 
-  createErrorResponse 
+import {
+  ErrorType,
+  createErrorResponse,
+  handleError,
 } from '../lib/error-handling';
 
 // Enterprise rate limiting - 30 requests per minute for prompt library operations
@@ -20,7 +20,20 @@ const promptLibraryRateLimiter = createRateLimiter({
 // SOC2-compliant input validation schemas
 const GetPromptsSchema = z.object({
   scope: z.enum(['PERSONAL', 'COMPANY', 'EVALIA']).optional(),
-  category: z.enum(['DPA', 'SOC2', 'TERMS_OF_SERVICE', 'PRIVACY_POLICY', 'COMPLIANCE', 'RISK_ASSESSMENT', 'CONTRACT_REVIEW', 'VENDOR_ASSESSMENT', 'SECURITY_AUDIT', 'GENERAL']).optional(),
+  category: z
+    .enum([
+      'DPA',
+      'SOC2',
+      'TERMS_OF_SERVICE',
+      'PRIVACY_POLICY',
+      'COMPLIANCE',
+      'RISK_ASSESSMENT',
+      'CONTRACT_REVIEW',
+      'VENDOR_ASSESSMENT',
+      'SECURITY_AUDIT',
+      'GENERAL',
+    ])
+    .optional(),
   search: z.string().max(100).optional(),
   limit: z.number().min(1).max(50).default(20),
   offset: z.number().min(0).default(0),
@@ -29,7 +42,18 @@ const GetPromptsSchema = z.object({
 const CreatePromptSchema = z.object({
   title: z.string().min(1).max(200),
   content: z.string().min(10).max(5000),
-  category: z.enum(['DPA', 'SOC2', 'TERMS_OF_SERVICE', 'PRIVACY_POLICY', 'COMPLIANCE', 'RISK_ASSESSMENT', 'CONTRACT_REVIEW', 'VENDOR_ASSESSMENT', 'SECURITY_AUDIT', 'GENERAL']),
+  category: z.enum([
+    'DPA',
+    'SOC2',
+    'TERMS_OF_SERVICE',
+    'PRIVACY_POLICY',
+    'COMPLIANCE',
+    'RISK_ASSESSMENT',
+    'CONTRACT_REVIEW',
+    'VENDOR_ASSESSMENT',
+    'SECURITY_AUDIT',
+    'GENERAL',
+  ]),
   scope: z.enum(['PERSONAL', 'COMPANY']), // Cannot create EVALIA prompts via API
   description: z.string().max(1000).optional(),
   tags: z.array(z.string().max(50)).max(10).optional(),
@@ -38,13 +62,24 @@ const CreatePromptSchema = z.object({
 // Content filtering for enterprise compliance
 const isInappropriateContent = (content: string): boolean => {
   const inappropriatePatterns = [
-    /hack/i, /attack/i, /exploit/i, /bypass/i, /penetrate/i,
-    /illegal/i, /fraud/i, /scam/i, /unauthorized/i,
-    /harmful content/i, /inappropriate/i, /malicious/i,
-    /piracy/i, /copyright violation/i, /stolen/i,
+    /hack/i,
+    /attack/i,
+    /exploit/i,
+    /bypass/i,
+    /penetrate/i,
+    /illegal/i,
+    /fraud/i,
+    /scam/i,
+    /unauthorized/i,
+    /harmful content/i,
+    /inappropriate/i,
+    /malicious/i,
+    /piracy/i,
+    /copyright violation/i,
+    /stolen/i,
   ];
-  
-  return inappropriatePatterns.some(pattern => pattern.test(content));
+
+  return inappropriatePatterns.some((pattern) => pattern.test(content));
 };
 
 // Security audit logging with development mode safety
@@ -57,16 +92,7 @@ const logSecurityEvent = async (
 ) => {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
   const userAgent = request.headers.get('user-agent') || 'unknown';
-  
-  console.log(`[SECURITY_AUDIT] PROMPT_LIBRARY:${eventType}`, {
-    userId,
-    organizationId,
-    ipAddress: ip,
-    userAgent,
-    timestamp: new Date().toISOString(),
-    details,
-  });
-  
+
   // Store in audit database for SOC2 compliance (skip in development if database is not ready)
   try {
     await database.userActivityLog.create({
@@ -83,7 +109,6 @@ const logSecurityEvent = async (
     });
   } catch (error) {
     if (apiConfig.isDevelopment) {
-      console.warn('[DEV MODE] Security audit logging skipped:', error instanceof Error ? error.message : 'Unknown error');
     } else {
       throw error; // In production, audit logging failures should fail the request
     }
@@ -97,14 +122,12 @@ const getAuthContext = async () => {
     try {
       const user = await currentUser();
       const { orgId } = await auth();
-      
+
       if (user && orgId) {
         return { user, orgId };
       }
-    } catch (error) {
-      console.warn('[DEV MODE] Authentication failed, using mock auth:', error instanceof Error ? error.message : 'Unknown error');
-    }
-    
+    } catch (_error) {}
+
     // Fallback to mock auth for development
     return {
       user: {
@@ -116,15 +139,15 @@ const getAuthContext = async () => {
       orgId: 'dev-org-123',
     };
   }
-  
+
   // Production mode requires real authentication
   const user = await currentUser();
   const { orgId } = await auth();
-  
+
   if (!user || !orgId) {
     throw new Error('Authentication required');
   }
-  
+
   return { user, orgId };
 };
 
@@ -143,7 +166,7 @@ export async function GET(request: NextRequest) {
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await promptLibraryRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         await logSecurityEvent(
           'RATE_LIMIT_EXCEEDED',
@@ -152,7 +175,7 @@ export async function GET(request: NextRequest) {
           { endpoint: 'GET /api/prompt-library' },
           request
         );
-        
+
         return createErrorResponse(
           ErrorType.RATE_LIMIT_ERROR,
           'Rate limit exceeded. Please wait before making another request.',
@@ -160,7 +183,9 @@ export async function GET(request: NextRequest) {
             headers: {
               'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
               'X-RateLimit-Reset': rateLimitResult.reset.toString(),
-              'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+              'Retry-After': Math.ceil(
+                (rateLimitResult.reset - Date.now()) / 1000
+              ).toString(),
             },
           }
         );
@@ -173,8 +198,12 @@ export async function GET(request: NextRequest) {
       scope: searchParams.get('scope') || undefined,
       category: searchParams.get('category') || undefined,
       search: searchParams.get('search') || undefined,
-      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined,
-      offset: searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined,
+      limit: searchParams.get('limit')
+        ? Number.parseInt(searchParams.get('limit')!)
+        : undefined,
+      offset: searchParams.get('offset')
+        ? Number.parseInt(searchParams.get('offset')!)
+        : undefined,
     };
 
     const validatedQuery = GetPromptsSchema.parse(queryInput);
@@ -197,12 +226,12 @@ export async function GET(request: NextRequest) {
     // Apply filters
     if (validatedQuery.scope) {
       whereClause.scope = validatedQuery.scope;
-      
+
       // Additional security: personal prompts must belong to the user
       if (validatedQuery.scope === 'PERSONAL') {
         whereClause.userId = user.id;
       }
-      
+
       // Additional security: company prompts must belong to user's organization
       if (validatedQuery.scope === 'COMPANY') {
         whereClause.organizationId = orgId;
@@ -216,7 +245,9 @@ export async function GET(request: NextRequest) {
     if (validatedQuery.search) {
       whereClause.OR = [
         { title: { contains: validatedQuery.search, mode: 'insensitive' } },
-        { description: { contains: validatedQuery.search, mode: 'insensitive' } },
+        {
+          description: { contains: validatedQuery.search, mode: 'insensitive' },
+        },
         { tags: { has: validatedQuery.search } },
       ];
     }
@@ -276,10 +307,7 @@ export async function GET(request: NextRequest) {
         searchQuery: validatedQuery.search,
       },
     });
-
   } catch (error) {
-    console.error('[Prompt Library API] GET failed:', error);
-    
     // Use standardized error handling with automatic classification
     return handleError(error, undefined, '/api/prompt-library');
   }
@@ -300,7 +328,7 @@ export async function POST(request: NextRequest) {
     if (apiConfig.enableRateLimiting) {
       const identifier = `user:${user.id}`;
       const rateLimitResult = await promptLibraryRateLimiter.limit(identifier);
-      
+
       if (!rateLimitResult.success) {
         await logSecurityEvent(
           'CREATE_RATE_LIMITED',
@@ -309,7 +337,7 @@ export async function POST(request: NextRequest) {
           { endpoint: 'POST /api/prompt-library' },
           request
         );
-        
+
         return createErrorResponse(
           ErrorType.RATE_LIMIT_ERROR,
           'Rate limit exceeded. Please wait before creating another prompt.',
@@ -317,7 +345,9 @@ export async function POST(request: NextRequest) {
             headers: {
               'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
               'X-RateLimit-Reset': rateLimitResult.reset.toString(),
-              'Retry-After': Math.ceil((rateLimitResult.reset - Date.now()) / 1000).toString(),
+              'Retry-After': Math.ceil(
+                (rateLimitResult.reset - Date.now()) / 1000
+              ).toString(),
             },
           }
         );
@@ -329,10 +359,12 @@ export async function POST(request: NextRequest) {
     const validatedInput = CreatePromptSchema.parse(body);
 
     // Content security validation
-    if (isInappropriateContent(validatedInput.title) || 
-        isInappropriateContent(validatedInput.content) ||
-        (validatedInput.description && isInappropriateContent(validatedInput.description))) {
-      
+    if (
+      isInappropriateContent(validatedInput.title) ||
+      isInappropriateContent(validatedInput.content) ||
+      (validatedInput.description &&
+        isInappropriateContent(validatedInput.description))
+    ) {
       await logSecurityEvent(
         'INAPPROPRIATE_CONTENT_BLOCKED',
         user.id,
@@ -343,7 +375,7 @@ export async function POST(request: NextRequest) {
         },
         request
       );
-      
+
       return createErrorResponse(
         ErrorType.VALIDATION_ERROR,
         'Content contains inappropriate material. Please ensure your prompt complies with our usage policies.',
@@ -394,15 +426,15 @@ export async function POST(request: NextRequest) {
       request
     );
 
-    return NextResponse.json({
-      prompt: newPrompt,
-      message: 'Prompt created successfully',
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        prompt: newPrompt,
+        message: 'Prompt created successfully',
+      },
+      { status: 201 }
+    );
   } catch (error) {
-    console.error('[Prompt Library API] POST failed:', error);
-    
     // Use standardized error handling with automatic classification
     return handleError(error, undefined, '/api/prompt-library');
   }
-} 
+}

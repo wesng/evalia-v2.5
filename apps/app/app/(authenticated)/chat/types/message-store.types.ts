@@ -1,6 +1,6 @@
 /**
  * Unified Message Store Types
- * 
+ *
  * Defines all TypeScript interfaces for the new single-source-of-truth
  * message state management architecture, replacing the complex 3-source
  * synchronization pattern.
@@ -60,7 +60,7 @@ export interface DocumentContext {
 export interface UnifiedChatState {
   messages: Message[];
   document: DocumentContext | null;
-  
+
   // Status for file-related operations
   fileStatus: {
     type: 'idle' | 'uploading' | 'processing' | 'ready' | 'error';
@@ -73,7 +73,7 @@ export interface UnifiedChatState {
     type: 'idle' | 'awaiting_input' | 'sending' | 'streaming';
     message: string | null;
   };
-  
+
   // A single, unified error field
   error: ChatError | null;
 }
@@ -130,4 +130,4 @@ export interface StateValidationResult {
   valid: boolean;
   errors: string[];
   warnings: string[];
-} 
+}

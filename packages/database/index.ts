@@ -12,9 +12,8 @@ const globalForPrisma = global as unknown as { prisma: PrismaClient };
 const initializeDatabase = () => {
   try {
     const databaseUrl = keys().DATABASE_URL;
-    
+
     if (!databaseUrl) {
-      console.warn('[DATABASE] No DATABASE_URL found, using fallback configuration');
       // Use standard PrismaClient without adapter for development
       return new PrismaClient();
     }
@@ -22,21 +21,19 @@ const initializeDatabase = () => {
     // Only use Neon adapter if WebSocket is available and URL is valid
     if (typeof WebSocket !== 'undefined' || ws) {
       neonConfig.webSocketConstructor = ws;
-      
+
       try {
         const pool = new Pool({ connectionString: databaseUrl });
         const adapter = new PrismaNeon(pool);
         return new PrismaClient({ adapter });
-      } catch (adapterError) {
-        console.warn('[DATABASE] Neon adapter failed, falling back to standard client:', adapterError instanceof Error ? adapterError.message : 'Unknown error');
+      } catch (_adapterError) {
         return new PrismaClient();
       }
     }
-    
+
     // Fallback to standard Prisma client
     return new PrismaClient();
-  } catch (error) {
-    console.error('[DATABASE] Database initialization failed:', error);
+  } catch (_error) {
     // Return a standard PrismaClient as fallback
     return new PrismaClient();
   }

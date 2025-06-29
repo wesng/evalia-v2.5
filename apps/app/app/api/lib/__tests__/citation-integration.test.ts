@@ -2,7 +2,7 @@
  * Integration test for citation feature with real document processing
  */
 
-import { describe, test, expect, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 // Mock external dependencies
 vi.mock('@repo/ai', () => ({
@@ -17,7 +17,7 @@ describe('Citation Integration Test', () => {
   test('end-to-end citation extraction with mock document', async () => {
     const { parsePDFWithFallback } = await import('@repo/ai');
     const { getCachedDocumentContent } = await import('../document-cache');
-    
+
     // Mock PDF parser result
     vi.mocked(parsePDFWithFallback).mockResolvedValue({
       text: 'Sample contract text with payment terms.',
@@ -46,9 +46,10 @@ describe('Citation Integration Test', () => {
 
     // Test citation processing
     const { processCitationsInResponse } = await import('../citation-utils');
-    
-    const mockAIResponse = 'The payment terms specify Net 30 days. This is standard practice. CITATIONS: {"citations": [{"id": "1", "claim": "Payment terms are Net 30 days", "pageNumber": 2, "textSnippet": "Payment terms are Net 30 days from invoice", "confidence": "high"}]}';
-    
+
+    const mockAIResponse =
+      'The payment terms specify Net 30 days. This is standard practice. CITATIONS: {"citations": [{"id": "1", "claim": "Payment terms are Net 30 days", "pageNumber": 2, "textSnippet": "Payment terms are Net 30 days from invoice", "confidence": "high"}]}';
+
     const result = await processCitationsInResponse(
       mockAIResponse,
       [
@@ -63,6 +64,8 @@ describe('Citation Integration Test', () => {
     expect(result.citations).toHaveLength(1);
     expect(result.citations[0].pageNumber).toBe(2);
     expect(result.citations[0].confidence).toBe('high');
-    expect(result.citations[0].textSnippet).toContain('Payment terms are Net 30 days');
+    expect(result.citations[0].textSnippet).toContain(
+      'Payment terms are Net 30 days'
+    );
   });
-}); 
+});

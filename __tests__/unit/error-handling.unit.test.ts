@@ -1,4 +1,18 @@
-import { expect, test, describe, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+
+const PDF_CORRUPTED_REGEX = /corrupted.*try uploading a different PDF/i;
+const PDF_TIMEOUT_REGEX = /taking longer.*try again/i;
+const CONTACT_SUPPORT_REGEX = /contact support/i;
+const AI_RATE_LIMITED_REGEX = /too many requests.*wait.*try again/i;
+const AI_QUOTA_EXCEEDED_REGEX = /temporarily unavailable.*working to restore/i;
+const AI_SERVICE_ERROR_REGEX = /temporarily unavailable.*try again later/i;
+const FILE_TOO_LARGE_REGEX = /exceeds.*10MB.*smaller file/i;
+const FILE_INVALID_TYPE_REGEX = /only PDF files.*upload a PDF/i;
+const FILE_UPLOAD_FAILED_REGEX = /check.*connection.*try again/i;
+const UNDEFINED_NULL_ERROR_REGEX = /undefined|null|error/i;
+const RECOVERY_INSTRUCTIONS_REGEX = /(try|upload|wait|contact|check)/i;
+const NO_TECHNICAL_JARGON_REGEX = /(api|service|internal|debug)/i;
+const NO_UNPROFESSIONAL_LANGUAGE_REGEX = /(oops|uh oh|broken|crashed)/i;
 
 // Mock error handling utilities
 interface ErrorDetails {
@@ -10,10 +24,10 @@ interface ErrorDetails {
 }
 
 class ApplicationError extends Error {
-  public code: string;
-  public userMessage: string;
-  public shouldRetry: boolean;
-  public logLevel: 'error' | 'warn' | 'info';
+  code: string;
+  userMessage: string;
+  shouldRetry: boolean;
+  logLevel: 'error' | 'warn' | 'info';
 
   constructor(details: ErrorDetails) {
     super(details.message);
@@ -32,28 +46,31 @@ const errorHandler = {
       return new ApplicationError({
         code: 'PDF_MALFORMED',
         message: `PDF processing failed: ${error.message}`,
-        userMessage: 'The uploaded file appears to be corrupted. Please try uploading a different PDF.',
+        userMessage:
+          'The uploaded file appears to be corrupted. Please try uploading a different PDF.',
         shouldRetry: false,
-        logLevel: 'error'
+        logLevel: 'error',
       });
     }
-    
+
     if (error.message.includes('timeout')) {
       return new ApplicationError({
         code: 'PDF_TIMEOUT',
         message: `PDF processing timed out: ${error.message}`,
-        userMessage: 'The document is taking longer than expected to process. Please try again.',
+        userMessage:
+          'The document is taking longer than expected to process. Please try again.',
         shouldRetry: true,
-        logLevel: 'warn'
+        logLevel: 'warn',
       });
     }
 
     return new ApplicationError({
       code: 'PDF_UNKNOWN',
       message: `PDF processing failed: ${error.message}`,
-      userMessage: 'Unable to process this document. Please contact support if this continues.',
+      userMessage:
+        'Unable to process this document. Please contact support if this continues.',
       shouldRetry: false,
-      logLevel: 'error'
+      logLevel: 'error',
     });
   },
 
@@ -64,7 +81,7 @@ const errorHandler = {
         message: `AI service rate limited: ${error.message}`,
         userMessage: 'Too many requests. Please wait a moment and try again.',
         shouldRetry: true,
-        logLevel: 'warn'
+        logLevel: 'warn',
       });
     }
 
@@ -72,18 +89,20 @@ const errorHandler = {
       return new ApplicationError({
         code: 'AI_QUOTA_EXCEEDED',
         message: `AI service quota exceeded: ${error.message}`,
-        userMessage: 'Service temporarily unavailable. We are working to restore full capacity.',
+        userMessage:
+          'Service temporarily unavailable. We are working to restore full capacity.',
         shouldRetry: false,
-        logLevel: 'error'
+        logLevel: 'error',
       });
     }
 
     return new ApplicationError({
       code: 'AI_SERVICE_ERROR',
       message: `AI service error: ${error.message}`,
-      userMessage: 'Document analysis is temporarily unavailable. Please try again later.',
+      userMessage:
+        'Document analysis is temporarily unavailable. Please try again later.',
       shouldRetry: true,
-      logLevel: 'error'
+      logLevel: 'error',
     });
   },
 
@@ -92,9 +111,10 @@ const errorHandler = {
       return new ApplicationError({
         code: 'FILE_TOO_LARGE',
         message: `File too large: ${error.message}`,
-        userMessage: 'File size exceeds the 10MB limit. Please upload a smaller file.',
+        userMessage:
+          'File size exceeds the 10MB limit. Please upload a smaller file.',
         shouldRetry: false,
-        logLevel: 'info'
+        logLevel: 'info',
       });
     }
 
@@ -102,9 +122,10 @@ const errorHandler = {
       return new ApplicationError({
         code: 'FILE_INVALID_TYPE',
         message: `Invalid file type: ${error.message}`,
-        userMessage: 'Only PDF files are supported. Please upload a PDF document.',
+        userMessage:
+          'Only PDF files are supported. Please upload a PDF document.',
         shouldRetry: false,
-        logLevel: 'info'
+        logLevel: 'info',
       });
     }
 
@@ -113,32 +134,36 @@ const errorHandler = {
       message: `File upload failed: ${error.message}`,
       userMessage: 'Upload failed. Please check your connection and try again.',
       shouldRetry: true,
-      logLevel: 'warn'
+      logLevel: 'warn',
     });
   },
 
   logError: vi.fn(),
-  
+
   shouldShowToUser: (error: ApplicationError): boolean => {
     return !['AI_QUOTA_EXCEEDED', 'PDF_UNKNOWN'].includes(error.code);
-  }
+  },
 };
 
 // Mock error boundary component behavior
 const mockErrorBoundary = {
-  state: { hasError: false, error: null, errorInfo: null },
-  
+  state: {
+    hasError: false,
+    error: null as Error | null,
+    errorInfo: null as { componentStack: string } | null,
+  },
+
   resetError: vi.fn(() => {
     mockErrorBoundary.state = { hasError: false, error: null, errorInfo: null };
   }),
-  
+
   simulateError: (error: Error) => {
     mockErrorBoundary.state = {
       hasError: true,
       error,
-      errorInfo: { componentStack: 'Component stack trace...' }
+      errorInfo: { componentStack: 'Component stack trace...' },
     };
-  }
+  },
 };
 
 describe('Error Handling - Critical for Demos', () => {
@@ -151,19 +176,21 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles malformed PDF gracefully', () => {
       const originalError = new Error('PDF malformed: invalid header');
       const appError = errorHandler.handlePDFProcessingError(originalError);
-      
+
       expect(appError.code).toBe('PDF_MALFORMED');
-      expect(appError.userMessage).toMatch(/corrupted.*try uploading a different PDF/i);
+      expect(appError.userMessage).toMatch(PDF_CORRUPTED_REGEX);
       expect(appError.shouldRetry).toBe(false);
       expect(appError.logLevel).toBe('error');
     });
 
     test('handles PDF processing timeout with retry option', () => {
-      const originalError = new Error('PDF processing timeout after 30 seconds');
+      const originalError = new Error(
+        'PDF processing timeout after 30 seconds'
+      );
       const appError = errorHandler.handlePDFProcessingError(originalError);
-      
+
       expect(appError.code).toBe('PDF_TIMEOUT');
-      expect(appError.userMessage).toMatch(/taking longer.*try again/i);
+      expect(appError.userMessage).toMatch(PDF_TIMEOUT_REGEX);
       expect(appError.shouldRetry).toBe(true);
       expect(appError.logLevel).toBe('warn');
     });
@@ -171,20 +198,22 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles unknown PDF errors with fallback message', () => {
       const originalError = new Error('Unexpected PDF processing error');
       const appError = errorHandler.handlePDFProcessingError(originalError);
-      
+
       expect(appError.code).toBe('PDF_UNKNOWN');
-      expect(appError.userMessage).toMatch(/contact support/i);
+      expect(appError.userMessage).toMatch(CONTACT_SUPPORT_REGEX);
       expect(appError.shouldRetry).toBe(false);
     });
   });
 
   describe('AI Service Error Handling', () => {
     test('handles rate limiting with appropriate user message', () => {
-      const originalError = new Error('Rate limit exceeded: 60 requests per minute');
+      const originalError = new Error(
+        'Rate limit exceeded: 60 requests per minute'
+      );
       const appError = errorHandler.handleAIServiceError(originalError);
-      
+
       expect(appError.code).toBe('AI_RATE_LIMITED');
-      expect(appError.userMessage).toMatch(/too many requests.*wait.*try again/i);
+      expect(appError.userMessage).toMatch(AI_RATE_LIMITED_REGEX);
       expect(appError.shouldRetry).toBe(true);
       expect(appError.logLevel).toBe('warn');
     });
@@ -192,9 +221,9 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles quota exceeded without retry', () => {
       const originalError = new Error('Monthly quota exceeded');
       const appError = errorHandler.handleAIServiceError(originalError);
-      
+
       expect(appError.code).toBe('AI_QUOTA_EXCEEDED');
-      expect(appError.userMessage).toMatch(/temporarily unavailable.*working to restore/i);
+      expect(appError.userMessage).toMatch(AI_QUOTA_EXCEEDED_REGEX);
       expect(appError.shouldRetry).toBe(false);
       expect(appError.logLevel).toBe('error');
     });
@@ -202,9 +231,9 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles general AI service errors with retry', () => {
       const originalError = new Error('OpenAI API connection failed');
       const appError = errorHandler.handleAIServiceError(originalError);
-      
+
       expect(appError.code).toBe('AI_SERVICE_ERROR');
-      expect(appError.userMessage).toMatch(/temporarily unavailable.*try again later/i);
+      expect(appError.userMessage).toMatch(AI_SERVICE_ERROR_REGEX);
       expect(appError.shouldRetry).toBe(true);
     });
   });
@@ -213,9 +242,9 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles file size limit errors', () => {
       const originalError = new Error('File size exceeds 10MB limit');
       const appError = errorHandler.handleFileUploadError(originalError);
-      
+
       expect(appError.code).toBe('FILE_TOO_LARGE');
-      expect(appError.userMessage).toMatch(/exceeds.*10MB.*smaller file/i);
+      expect(appError.userMessage).toMatch(FILE_TOO_LARGE_REGEX);
       expect(appError.shouldRetry).toBe(false);
       expect(appError.logLevel).toBe('info');
     });
@@ -223,18 +252,18 @@ describe('Error Handling - Critical for Demos', () => {
     test('handles invalid file type errors', () => {
       const originalError = new Error('Invalid file type: application/msword');
       const appError = errorHandler.handleFileUploadError(originalError);
-      
+
       expect(appError.code).toBe('FILE_INVALID_TYPE');
-      expect(appError.userMessage).toMatch(/only PDF files.*upload a PDF/i);
+      expect(appError.userMessage).toMatch(FILE_INVALID_TYPE_REGEX);
       expect(appError.shouldRetry).toBe(false);
     });
 
     test('handles general upload failures with retry option', () => {
       const originalError = new Error('Network connection failed');
       const appError = errorHandler.handleFileUploadError(originalError);
-      
+
       expect(appError.code).toBe('FILE_UPLOAD_FAILED');
-      expect(appError.userMessage).toMatch(/check.*connection.*try again/i);
+      expect(appError.userMessage).toMatch(FILE_UPLOAD_FAILED_REGEX);
       expect(appError.shouldRetry).toBe(true);
     });
   });
@@ -246,7 +275,7 @@ describe('Error Handling - Critical for Demos', () => {
         message: 'Internal error',
         userMessage: 'User-friendly message',
         shouldRetry: false,
-        logLevel: 'error'
+        logLevel: 'error',
       });
 
       const hiddenError = new ApplicationError({
@@ -254,7 +283,7 @@ describe('Error Handling - Critical for Demos', () => {
         message: 'Internal quota error',
         userMessage: 'Should not show specific quota details',
         shouldRetry: false,
-        logLevel: 'error'
+        logLevel: 'error',
       });
 
       expect(errorHandler.shouldShowToUser(visibleError)).toBe(true);
@@ -267,16 +296,19 @@ describe('Error Handling - Critical for Demos', () => {
         message: 'PDF processing timeout',
         userMessage: 'Document taking too long',
         shouldRetry: true,
-        logLevel: 'warn'
+        logLevel: 'warn',
       });
 
-      errorHandler.logError(error, { userId: 'user-123', documentId: 'doc-456' });
+      errorHandler.logError(error, {
+        userId: 'user-123',
+        documentId: 'doc-456',
+      });
 
       expect(errorHandler.logError).toHaveBeenCalledWith(
         error,
         expect.objectContaining({
           userId: 'user-123',
-          documentId: 'doc-456'
+          documentId: 'doc-456',
         })
       );
     });
@@ -285,9 +317,9 @@ describe('Error Handling - Critical for Demos', () => {
   describe('Error Boundary Behavior', () => {
     test('error boundary catches component errors', () => {
       const componentError = new Error('Component failed to render');
-      
+
       mockErrorBoundary.simulateError(componentError);
-      
+
       expect(mockErrorBoundary.state.hasError).toBe(true);
       expect(mockErrorBoundary.state.error).toBe(componentError);
       expect(mockErrorBoundary.state.errorInfo).toBeDefined();
@@ -296,7 +328,7 @@ describe('Error Handling - Critical for Demos', () => {
     test('error boundary can be reset after error', () => {
       mockErrorBoundary.simulateError(new Error('Test error'));
       expect(mockErrorBoundary.state.hasError).toBe(true);
-      
+
       mockErrorBoundary.resetError();
       expect(mockErrorBoundary.state.hasError).toBe(false);
       expect(mockErrorBoundary.state.error).toBe(null);
@@ -309,10 +341,10 @@ describe('Error Handling - Critical for Demos', () => {
       const demoErrors = [
         new Error('PDF malformed: corrupted during upload'),
         new Error('AI service rate limit exceeded'),
-        new Error('Network timeout during analysis')
+        new Error('Network timeout during analysis'),
       ];
 
-      const handledErrors = demoErrors.map(error => {
+      const handledErrors = demoErrors.map((error) => {
         if (error.message.includes('PDF')) {
           return errorHandler.handlePDFProcessingError(error);
         }
@@ -323,14 +355,14 @@ describe('Error Handling - Critical for Demos', () => {
       });
 
       // All errors should have user-friendly messages
-      handledErrors.forEach(error => {
+      for (const error of handledErrors) {
         expect(error.userMessage).toBeTruthy();
         expect(error.userMessage.length).toBeGreaterThan(10);
-        expect(error.userMessage).not.toMatch(/undefined|null|error/i);
-      });
+        expect(error.userMessage).not.toMatch(UNDEFINED_NULL_ERROR_REGEX);
+      }
 
       // At least one should be retryable
-      const retryableErrors = handledErrors.filter(e => e.shouldRetry);
+      const retryableErrors = handledErrors.filter((e) => e.shouldRetry);
       expect(retryableErrors.length).toBeGreaterThan(0);
     });
 
@@ -338,19 +370,19 @@ describe('Error Handling - Critical for Demos', () => {
       const criticalErrors = [
         errorHandler.handlePDFProcessingError(new Error('PDF malformed')),
         errorHandler.handleAIServiceError(new Error('Service unavailable')),
-        errorHandler.handleFileUploadError(new Error('File too large'))
+        errorHandler.handleFileUploadError(new Error('File too large')),
       ];
 
-      criticalErrors.forEach(error => {
+      for (const error of criticalErrors) {
         // User messages should provide clear next steps
-        expect(error.userMessage).toMatch(/(try|upload|wait|contact|check)/i);
-        
+        expect(error.userMessage).toMatch(RECOVERY_INSTRUCTIONS_REGEX);
+
         // Should not expose technical details
-        expect(error.userMessage).not.toMatch(/(api|service|internal|debug)/i);
-        
+        expect(error.userMessage).not.toMatch(NO_TECHNICAL_JARGON_REGEX);
+
         // Should be professional for procurement audience
-        expect(error.userMessage).not.toMatch(/(oops|uh oh|broken|crashed)/i);
-      });
+        expect(error.userMessage).not.toMatch(NO_UNPROFESSIONAL_LANGUAGE_REGEX);
+      }
     });
   });
-}); 
+});

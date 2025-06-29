@@ -1,18 +1,18 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  createLegacyTestMessage,
+  MIGRATION_CHECKLIST,
   createLegacyTestDocument,
+  createLegacyTestMessage,
+  createMockFile,
+  generateCompatibilityReport,
   validateChatAdapterAPI,
   validateDocumentProcessorAPI,
   validateMessageIntegrationAPI,
-  generateCompatibilityReport,
-  createMockFile,
-  MIGRATION_CHECKLIST
 } from '../../app/(authenticated)/chat/testing/migration-test-helpers';
 
 /**
  * Phase 2 Migration Integration Tests
- * 
+ *
  * Validates that the migration layer provides 100% backward compatibility
  * with existing chat hook interfaces while internally using Phase 1 architecture.
  */
@@ -26,24 +26,24 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
   describe('Legacy Message Format Compatibility', () => {
     it('should create legacy messages with correct structure', () => {
       const message = createLegacyTestMessage('1', 'user', 'Hello world');
-      
+
       expect(message).toEqual({
         id: '1',
         role: 'user',
         content: 'Hello world',
-        parts: [{ type: 'text', text: 'Hello world' }]
+        parts: [{ type: 'text', text: 'Hello world' }],
       });
     });
 
     it('should create legacy document context with correct structure', () => {
       const document = createLegacyTestDocument('test.pdf', 5, 2500);
-      
+
       expect(document).toMatchObject({
         fileName: 'test.pdf',
         pages: 5,
         characters: 2500,
         documentId: expect.stringMatching(/^doc-\d+$/),
-        documentUrl: expect.stringContaining('test.pdf')
+        documentUrl: expect.stringContaining('test.pdf'),
       });
     });
   });
@@ -57,11 +57,11 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         handleSubmit: vi.fn(),
         isLoading: false,
         error: null,
-        setMessages: vi.fn()
+        setMessages: vi.fn(),
       };
 
       const result = validateChatAdapterAPI(mockChatAdapter);
-      
+
       expect(result.hasAllRequiredMethods).toBe(true);
       expect(result.hasCorrectReturnTypes).toBe(true);
       expect(result.missingMethods).toEqual([]);
@@ -76,14 +76,14 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
       };
 
       const result = validateChatAdapterAPI(incompleteChatAdapter);
-      
+
       expect(result.hasAllRequiredMethods).toBe(false);
       expect(result.missingMethods).toEqual([
         'handleInputChange',
-        'handleSubmit', 
+        'handleSubmit',
         'isLoading',
         'error',
-        'setMessages'
+        'setMessages',
       ]);
     });
 
@@ -96,11 +96,11 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         documentMessages: [],
         processDocument: vi.fn(),
         removeDocument: vi.fn(),
-        clearMessages: vi.fn()
+        clearMessages: vi.fn(),
       };
 
       const result = validateDocumentProcessorAPI(mockDocumentProcessor);
-      
+
       expect(result.hasAllRequiredMethods).toBe(true);
       expect(result.hasCorrectReturnTypes).toBe(true);
       expect(result.missingMethods).toEqual([]);
@@ -110,11 +110,11 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
     it('should validate message integration API structure', () => {
       const mockMessageIntegration = {
         integrateMessages: vi.fn(),
-        clearDocumentMessages: vi.fn()
+        clearDocumentMessages: vi.fn(),
       };
 
       const result = validateMessageIntegrationAPI(mockMessageIntegration);
-      
+
       expect(result.hasAllRequiredMethods).toBe(true);
       expect(result.hasCorrectReturnTypes).toBe(true);
       expect(result.missingMethods).toEqual([]);
@@ -131,7 +131,7 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         handleSubmit: vi.fn(),
         isLoading: false,
         error: null,
-        setMessages: vi.fn()
+        setMessages: vi.fn(),
       };
 
       const mockDocumentProcessor = {
@@ -142,12 +142,12 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         documentMessages: [],
         processDocument: vi.fn(),
         removeDocument: vi.fn(),
-        clearMessages: vi.fn()
+        clearMessages: vi.fn(),
       };
 
       const mockMessageIntegration = {
         integrateMessages: vi.fn(),
-        clearDocumentMessages: vi.fn()
+        clearDocumentMessages: vi.fn(),
       };
 
       const report = generateCompatibilityReport(
@@ -186,14 +186,20 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
 
       expect(report.overallCompatibility).toBe(false);
       expect(report.compatibilityScore).toBe(0);
-      expect(report.summary).toContain('❌ Migration compatibility issues found');
+      expect(report.summary).toContain(
+        '❌ Migration compatibility issues found'
+      );
     });
   });
 
   describe('Migration Testing Utilities', () => {
     it('should create mock files for testing', () => {
-      const mockFile = createMockFile('test-document.pdf', 'application/pdf', 1024);
-      
+      const mockFile = createMockFile(
+        'test-document.pdf',
+        'application/pdf',
+        1024
+      );
+
       expect(mockFile).toBeInstanceOf(File);
       expect(mockFile.name).toBe('test-document.pdf');
       expect(mockFile.type).toBe('application/pdf');
@@ -204,40 +210,52 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
       expect(MIGRATION_CHECKLIST).toHaveProperty('legacyAPIs');
       expect(MIGRATION_CHECKLIST).toHaveProperty('integration');
       expect(MIGRATION_CHECKLIST).toHaveProperty('safety');
-      
-      expect(MIGRATION_CHECKLIST.legacyAPIs).toContain('useCustomChat interface maintained');
-      expect(MIGRATION_CHECKLIST.integration).toContain('Legacy adapters delegate to new Phase 1 infrastructure');
-      expect(MIGRATION_CHECKLIST.safety).toContain('Components can be migrated one at a time');
+
+      expect(MIGRATION_CHECKLIST.legacyAPIs).toContain(
+        'useCustomChat interface maintained'
+      );
+      expect(MIGRATION_CHECKLIST.integration).toContain(
+        'Legacy adapters delegate to new Phase 1 infrastructure'
+      );
+      expect(MIGRATION_CHECKLIST.safety).toContain(
+        'Components can be migrated one at a time'
+      );
     });
   });
 
   describe('Backward Compatibility Requirements', () => {
     it('should maintain exact message format compatibility', () => {
-      const legacyMessage = createLegacyTestMessage('123', 'assistant', 'Response text');
-      
+      const legacyMessage = createLegacyTestMessage(
+        '123',
+        'assistant',
+        'Response text'
+      );
+
       // Legacy message format must match existing useCustomChat Message interface exactly
       expect(legacyMessage).toHaveProperty('id');
       expect(legacyMessage).toHaveProperty('role');
       expect(legacyMessage).toHaveProperty('content');
       expect(legacyMessage).toHaveProperty('parts');
-      
+
       // Parts array structure must match
-      expect(legacyMessage.parts).toEqual([{
-        type: 'text',
-        text: 'Response text'
-      }]);
+      expect(legacyMessage.parts).toEqual([
+        {
+          type: 'text',
+          text: 'Response text',
+        },
+      ]);
     });
 
     it('should maintain exact document context format compatibility', () => {
       const legacyDocument = createLegacyTestDocument();
-      
+
       // Legacy document format must match existing useDocumentProcessor DocumentContext interface exactly
       expect(legacyDocument).toHaveProperty('fileName');
       expect(legacyDocument).toHaveProperty('pages');
       expect(legacyDocument).toHaveProperty('characters');
       expect(legacyDocument).toHaveProperty('documentId');
       expect(legacyDocument).toHaveProperty('documentUrl');
-      
+
       // Types must be correct
       expect(typeof legacyDocument.fileName).toBe('string');
       expect(typeof legacyDocument.pages).toBe('number');
@@ -251,7 +269,7 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
     it('should provide type-safe adapter interfaces', () => {
       // This test validates that TypeScript compilation works correctly
       // for the migration layer adapters
-      
+
       const testChatAdapter = (adapter: any) => {
         expect(typeof adapter.handleSubmit).toBe('function');
         expect(typeof adapter.handleInputChange).toBe('function');
@@ -274,7 +292,7 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         handleSubmit: vi.fn(),
         isLoading: false,
         error: null,
-        setMessages: vi.fn()
+        setMessages: vi.fn(),
       };
 
       const mockDocumentAdapter = {
@@ -285,11 +303,11 @@ describe('Phase 2: Migration Layer Integration Tests', () => {
         documentMessages: [],
         processDocument: vi.fn(),
         removeDocument: vi.fn(),
-        clearMessages: vi.fn()
+        clearMessages: vi.fn(),
       };
 
       expect(() => testChatAdapter(mockChatAdapter)).not.toThrow();
       expect(() => testDocumentAdapter(mockDocumentAdapter)).not.toThrow();
     });
   });
-}); 
+});

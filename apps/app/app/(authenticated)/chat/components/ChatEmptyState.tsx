@@ -19,7 +19,7 @@ export function ChatEmptyState({ onPromptSelect }: ChatEmptyStateProps) {
         <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
           <Lightbulb className="h-6 w-6 text-primary-600" />
         </div>
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2 className="font-bold text-2xl tracking-tight sm:text-3xl">
           Unlock Document Insights
         </h2>
         <p className="mt-2 text-base text-muted-foreground">
@@ -41,4 +41,4 @@ export function ChatEmptyState({ onPromptSelect }: ChatEmptyStateProps) {
       </div>
     </div>
   );
-} 
+}
