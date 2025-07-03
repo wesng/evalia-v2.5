@@ -42,7 +42,7 @@ export class RobustCitationParser {
     if (markdownOutcome.citations.length > 0 || markdownOutcome.content !== content) {
       // Either parsed citations or at least removed a malformed block
       return markdownOutcome;
-    }
+      }
 
     // 2. Direct JSON formats - use more sophisticated matching
     const labelPatterns = [
@@ -50,7 +50,7 @@ export class RobustCitationParser {
       /Citations:\s*/i,
       /SOURCES:\s*/i,
       /Sources:\s*/i,
-    ];
+      ];
 
     for (const labelPattern of labelPatterns) {
       const labelMatch = content.match(labelPattern);
@@ -66,19 +66,19 @@ export class RobustCitationParser {
         
         try {
           const parsed = JSON.parse(jsonString);
-          let citations: CitationMetadata[] = [];
+      let citations: CitationMetadata[] = [];
 
-          if (parsed.citations && Array.isArray(parsed.citations)) {
-            citations = parsed.citations;
-          } else if (Array.isArray(parsed)) {
-            citations = parsed;
-          } else if (parsed.sources && Array.isArray(parsed.sources)) {
-            citations = parsed.sources;
-          }
+      if (parsed.citations && Array.isArray(parsed.citations)) {
+        citations = parsed.citations;
+      } else if (Array.isArray(parsed)) {
+        citations = parsed;
+      } else if (parsed.sources && Array.isArray(parsed.sources)) {
+        citations = parsed.sources;
+      }
 
-          const validCitations = citations
-            .filter(RobustCitationParser.isValidCitation)
-            .map(RobustCitationParser.normalizeCitation);
+      const validCitations = citations
+        .filter(RobustCitationParser.isValidCitation)
+        .map(RobustCitationParser.normalizeCitation);
 
           const cleanContent = content.replace(fullMatch, '').trim();
           return { content: cleanContent, citations: validCitations };
@@ -142,7 +142,7 @@ export class RobustCitationParser {
           json: content.substring(jsonStart, i + 1),
           endIndex: i + 1
         };
-      }
+    }
     }
     
     return null;

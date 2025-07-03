@@ -214,8 +214,15 @@ model DocumentCache {
   characters     Int
   
   // Processing metadata
-  parseSource    String // "extracted", "fallback", etc.
+  parseSource    String // "extracted", "fallback", "ocr", "error"
   parseTimestamp DateTime @default(now())
+  
+  // OCR-specific fields (optional for backward compatibility)
+  ocrText               String? @db.Text // OCR extracted text
+  ocrConfidence         Float? // OCR confidence score (0.0-1.0)
+  ocrBoundingBoxes      String? @db.Text // JSON stringified BoundingBox[]
+  ocrProcessingTimeMs   Int? // OCR processing duration
+  ocrCost               Float? // OCR API cost in USD
   
   // Cache management
   createdAt      DateTime @default(now())
@@ -227,6 +234,7 @@ model DocumentCache {
   @@index([organizationId, documentId]) // Primary lookup pattern
   @@index([organizationId, lastAccessedAt(sort: Desc)]) // Cache cleanup queries
   @@index([organizationId, createdAt(sort: Desc)]) // Recent documents
+  @@index([parseSource, organizationId]) // Filter by processing method
   @@map("document_cache")
 }
 

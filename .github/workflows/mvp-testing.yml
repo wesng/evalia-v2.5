@@ -37,10 +37,29 @@ jobs:
           npm run typecheck
 
       - name: Run Tests with Coverage
-        run: npm test -- --coverage
+        run: npm test -- --coverage --reporter=json --reporter=default
         env:
+          CI: true
           NODE_ENV: test
           VITEST_POOL_ID: ${{ github.run_id }}-${{ strategy.job-index }}
+
+      - name: Check for Skipped Tests
+        run: |
+          # Check for skipped tests in JSON output
+          if [ -f "test-results.json" ]; then
+            SKIPPED_COUNT=$(jq '.numSkippedTests // 0' test-results.json)
+            if [ "$SKIPPED_COUNT" -gt 0 ]; then
+              echo "Error: Found $SKIPPED_COUNT skipped tests. All tests must run in CI."
+              jq -r '.testResults[] | select(.status == "skipped") | .name' test-results.json || true
+              exit 1
+            fi
+          else
+            echo "Warning: test-results.json not found, checking for .skip patterns..."
+            if grep -r "\.skip\|describe\.skip\|test\.skip\|it\.skip" __tests__/ apps/*/test* apps/*/__tests__/ 2>/dev/null; then
+              echo "Error: Found skipped tests in source code"
+              exit 1
+            fi
+          fi
 
       - name: Verify Coverage Threshold (70% Branches)
         run: |
@@ -48,6 +67,20 @@ jobs:
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
+
+      - name: Start Storybook for Visual Tests
+        run: |
+          cd apps/storybook
+          npm run build-storybook
+          npx serve storybook-static -p 6006 &
+          npx wait-on http://localhost:6006
+        env:
+          NODE_ENV: production
+
+      - name: Run Visual Regression Tests
+        run: npm run test:visual
+        env:
+          NODE_ENV: test
 
       - name: Run E2E Tests (Critical)
         run: npm run test:e2e -- --grep="@critical"

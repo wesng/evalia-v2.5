@@ -44,7 +44,7 @@ const MockChatInterface = ({ mode }: { mode?: string }) => {
 
   const handleFileUpload = async (file: File) => {
     setIsUploading(true);
-    mockFileUpload(file);
+    await mockFileUpload(file);
     setUploadedDoc({ name: file.name, id: 'test-doc-123' });
     setIsUploading(false);
   };
@@ -248,10 +248,17 @@ describe('Chat Interface - Revenue Critical Component', () => {
       () => new Promise((resolve) => setTimeout(resolve, 100))
     );
 
-    await user.upload(fileInput, testFile);
+    // Start upload but don't await it immediately
+    const uploadPromise = user.upload(fileInput, testFile);
 
-    expect(screen.getByTestId('uploading-indicator')).toBeInTheDocument();
-    expect(screen.getByText('Uploading...')).toBeInTheDocument();
+    // Check uploading state appears
+    await waitFor(() => {
+      expect(screen.getByTestId('uploading-indicator')).toBeInTheDocument();
+      expect(screen.getByText('Uploading...')).toBeInTheDocument();
+    });
+
+    // Wait for upload to complete
+    await uploadPromise;
   });
 
   test('enables message input only after document upload', async () => {
@@ -366,8 +373,14 @@ describe('Chat Interface - Revenue Critical Component', () => {
     const messageInput = screen.getByTestId('message-input');
     await user.type(messageInput, 'Test message');
 
-    const sendButton = screen.getByTestId('send-button');
-    expect(sendButton).not.toBeDisabled();
+    // Verify input value changed
+    expect(messageInput).toHaveValue('Test message');
+
+    // Wait for the button state to update
+    await waitFor(() => {
+      const sendButton = screen.getByTestId('send-button');
+      expect(sendButton).not.toBeDisabled();
+    });
   });
 
   test('handles form submission with Enter key', async () => {

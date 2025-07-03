@@ -10,7 +10,7 @@ This document tracks conscious technical and architectural trade-offs made for t
 
 ### **CRITICAL TESTING INFRASTRUCTURE ISSUES**
 
-## 23. NEW: E2E Test Infrastructure Completely Broken ❌
+## 1. NEW: E2E Test Infrastructure Completely Broken ❌
 
 **Discovery**: E2E tests cannot run due to configuration conflicts and authentication blocking.
 
@@ -46,7 +46,7 @@ EVIDENCE: <h1>Welcome back</h1> + <h1>Sign in to My Application</h1>
 
 ---
 
-## 24. NEW: CI/CD Pipeline Fragmented and Disconnected ❌
+## 2. NEW: CI/CD Pipeline Fragmented and Disconnected ❌
 
 **Discovery**: GitHub Actions workflows exist but are disconnected from actual test results and implementation.
 
@@ -145,7 +145,7 @@ When adding new technical debt:
 
 ### 🔍 POST-REFACTOR DISCOVERED DEBT (Chat Service)
 
-### 25. Insufficient API Error & Status Semantics 🟡
+### 3. Insufficient API Error & Status Semantics 🟡
 **Severity:** 🟡 **Medium** - Data Integrity & Client Experience
 
 **What**: The document status API (`/api/documents/status`) has two semantic gaps:
@@ -164,7 +164,7 @@ When adding new technical debt:
 **Revisit Milestone**: Next feature sprint (UX improvement)
 
 ---
-### 26. Inconsistent Naming in API Logs 🟡
+### 4. Inconsistent Naming in API Logs 🟡
 **Severity:** 🟡 **Low** - Developer Experience & Maintainability
 
 **What**: The route `/api/documents/upload/upload-token/route.ts` was renamed from `/upload/webhook`, but internal `console.log` statements and comments still use the term "[Webhook]".
@@ -176,21 +176,3 @@ When adding new technical debt:
 2.  Change all instances of `[Webhook]` in log messages to a more accurate `[UploadToken]`.
 
 **Revisit Milestone**: Next maintenance sprint
-
-## 25. Optional Stream Smoothing Configuration 🟡
-
-**Severity:** 🟡 **Low** – UX polish & provider-agnostic flexibility
-
-**Discovery**: The recent UX refactor removed the `smoothStream()` transform for security reasons (JSON buffering). While this fixed buffering, it also removed our ability to fine-tune chunk size / frequency via server-side transforms. Extremely verbose models (e.g. GPT-4o) can now stream at 40–60 tokens /sec, which may overwhelm low-power clients.
-
-**Immediate Impact**:
-- Minor jerkiness on very fast connections (too many DOM updates)
-- Mobile battery impact for extremely long answers
-- No provider-agnostic mechanism to throttle stream rate
-
-**Resolution Path**:
-1. Re-introduce a *configurable* stream transform wrapper that only performs rate-limiting (no JSON buffering).  
-2. Allow per-request overrides via `?chunkDelay=` or headers for A/B testing.  
-3. Benchmark client CPU/battery impact across models and tune sensible defaults (e.g. 15–25 ms per word).
-
-**Revisit Milestone**: Next UX polish sprint (post-deployment)

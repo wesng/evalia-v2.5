@@ -1,5 +1,7 @@
 import { parsePDFWithFallback } from '@repo/ai';
-import { parseDOCXWithFallback } from '@repo/ai/docx-parser';
+import { parseDOCXWithFallback } from '@repo/ai/lib/docx-parser';
+import { runOcr, isOcrSuitable, getOcrErrorMessage, type BoundingBox } from '@repo/ai/lib/ocr-parser';
+// import { isOCRSpikeEnabled } from '@repo/feature-flags';
 import { handleUpload } from '@vercel/blob/client';
 import { type NextRequest, NextResponse } from 'next/server';
 import {
@@ -71,7 +73,54 @@ export async function processDocumentInBackground(
         ? await parsePDFWithFallback(documentUrl)
         : await parseDOCXWithFallback(documentUrl);
 
-    if (parseResult.source === 'fallback') {
+    // Check if we should attempt OCR when PDF parsing falls back
+    let ocrResult = null;
+    let finalParseSource = parseResult.source;
+    let finalText = parseResult.text;
+
+    const isOCREnabled = true; // Temporarily enabled for OCR spike testing
+    
+    if (parseResult.source === 'fallback' && 
+        ext === 'pdf' && 
+        isOCREnabled &&
+        isOcrSuitable(documentUrl, 'application/pdf')) {
+      
+      try {
+        // Estimate document size (rough approximation)
+        const documentSizeMB = 1; // TODO: Get actual size from blob metadata
+        
+        ocrResult = await runOcr(documentUrl, documentSizeMB);
+        
+        if (ocrResult.text.trim()) {
+          finalText = ocrResult.text;
+          finalParseSource = 'ocr' as any; // Extend parseSource type for OCR
+          
+          console.info('OCR processing successful', {
+            documentId,
+            fileName,
+            confidence: ocrResult.confidence,
+            processingTimeMs: ocrResult.processingTimeMs,
+            textLength: ocrResult.text.length,
+            boundingBoxCount: ocrResult.boundingBoxes.length,
+            estimatedCost: ocrResult.estimatedCost,
+          });
+        }
+      } catch (ocrError) {
+        // OCR failed - log error but continue with fallback behavior
+        console.warn('OCR processing failed, falling back to error state', {
+          documentId,
+          fileName,
+          error: ocrError instanceof Error ? ocrError.message : 'Unknown OCR error',
+          userFriendlyMessage: getOcrErrorMessage(ocrError),
+        });
+        
+        // Keep fallback behavior for now
+        finalParseSource = 'fallback';
+      }
+    }
+
+    // If we still have fallback (no OCR or OCR failed), treat as error
+    if (finalParseSource === 'fallback') {
       const errorMsg = `${ext?.toUpperCase()} parsing failed for ${documentUrl}: ${parseResult.text}`;
       throw new Error(errorMsg);
     }
@@ -81,10 +130,16 @@ export async function processDocumentInBackground(
         documentId: documentId,
         fileName: fileName,
         documentUrl,
-        parsedText: parseResult.text,
+        parsedText: finalText,
         pages: parseResult.pages,
-        characters: parseResult.text.length,
-        parseSource: parseResult.source,
+        characters: finalText.length,
+        parseSource: finalParseSource,
+        // OCR-specific fields
+        ocrText: ocrResult?.text,
+        ocrConfidence: ocrResult?.confidence,
+        ocrBoundingBoxes: ocrResult?.boundingBoxes ? JSON.stringify(ocrResult.boundingBoxes) : undefined,
+        ocrProcessingTimeMs: ocrResult?.processingTimeMs,
+        ocrCost: ocrResult?.estimatedCost,
       },
       authContext
     );

@@ -1,0 +1,138 @@
+<interaction_flow>
+| Step | User Action | UI Element | Handler Function | File / Component Path | Output / Next Step | Notes |
+|------|-------------|------------|------------------|-----------------------|--------------------|-------|
+| 1 | Navigate to `/chat` | N/A (route visit) | `ChatPage()` (default export) | apps/app/app/(authenticated)/chat/page.tsx | Chat interface rendered | Entry point |
+| 2 | Click "Attach File" icon | `<Button aria-label="Attach File">` | DropdownMenuTrigger (internal) | apps/app/app/(authenticated)/chat/page.tsx | Attachment menu opens | — |
+| 3 | Select "Upload from Device" | `<DropdownMenuItem>Upload from Device</DropdownMenuItem>` | `handleDeviceUpload()` | apps/app/app/(authenticated)/chat/page.tsx | Triggers hidden file input click | — |
+| 4 | Choose scanned contract PDF | `<input type="file" hidden>` | `handleFileSelect()` | apps/app/app/(authenticated)/chat/page.tsx | Calls `handleFileUpload(file)` | File captured |
+| 5 | — | — | `handleFileUpload()` | apps/app/app/(authenticated)/chat/page.tsx | Invokes `ChatOperationsService.uploadDocument()` | Shows toast "File is processing…" |
+| 6 | Upload document to Vercel Blob | — | `ChatOperationsService.uploadDocument()` | apps/app/app/(authenticated)/chat/services/ChatOperationsService.ts | POST `/api/documents/process`, start `startPollingForCompletion()` | Returns `documentId`, sets status `processing` |
+| 7 | Kick-off background processing | — | `POST /api/documents/process` route | apps/app/app/api/documents/process/route.ts | Calls `processDocumentInBackground()` asynchronously | — |
+| 8 | Process document | — | `processDocumentInBackground()` | apps/app/app/api/documents/upload/upload-token/route.ts | Chooses parser based on extension | — |
+| 9 | Extract text (initial pass) | — | `parsePDFWithFallback()` | packages/ai/lib/pdf-parser.ts | Returns `PDFParseResult` | If `source === 'extracted'` skip to Step 12 |
+| 10 | Fallback branch (scanned PDF) | — | `runTesseract()` **(TBD)** | packages/ai/lib/ocr-parser.ts *(to be implemented)* | OCR text + bounding boxes | Future implementation |
+| 11 | Cache result & update DB | — | `cacheDocumentContent()` | apps/app/app/api/lib/document-cache.ts | Stores parsed text or error marker | Used by status polling |
+| 12 | Poll `/api/documents/status` | — | `startPollingForCompletion()` | apps/app/app/(authenticated)/chat/services/ChatOperationsService.ts | Receives `ready` or `error` | Updates document context or shows error |
+| 13 | Toast notification to user | Toast component | `toast.success` / `toast.error` | apps/app/app/(authenticated)/chat/page.tsx | Displays processing outcome | Repeat Steps 2-13 for 10 contracts |
+</interaction_flow>
+
+## User Story
+As a Compliance Analyst, I want to upload up to 10 scanned contract PDFs through the existing Chat interface so that the system can evaluate OCR accuracy (≥ 95 % character accuracy) and provide JSON bounding-box coordinates for later text-highlighting features.
+
+## Acceptance Criteria
+1. User can upload 1-10 scanned PDFs via the existing "Attach File → Upload from Device" flow.
+2. Each upload triggers the document pipeline and, when the initial `parsePDFWithFallback()` fails (`source === 'fallback'`), an OCR pass is executed.
+3. OCR output includes:
+   • Raw extracted text (UTF-8)
+   • `boundingBoxes.json` – array of `{ page, x, y, width, height, text }`
+   • `accuracy` – per-file character-level accuracy metric
+4. Pipeline stores results in the document cache (`apps/app/app/api/lib/document-cache.ts`).
+5. Status polling resolves to `ready` with OCR metrics or `error` with a descriptive message.
+6. No regressions to existing PDF/DOCX flows (all unit + e2e tests pass).
+
+## Components Involved (in addition to those in the interaction diagram)
+- `packages/ai/lib/ocr-parser.ts` *(NEW)* – wraps `tesseract.js`
+- `/api/documents/ocr/route.ts` *(NEW)* – serverless route for heavy OCR execution
+- `packages/ai/lib/bbox-utils.ts` *(NEW)* – converts Tesseract TSV to absolute PDF coordinates
+- `.env` – `TESSERACT_LANGS`, `OCR_TIMEOUT_MS`
+- `__tests__/integration/ocr-pipeline.integration.test.ts` – happy-path & failure coverage
+
+## Constraints
+- Vercel Function max 10 MB bundle & 10 s CPU → long-running OCR must stream or offload to background worker (Edge Function not suitable).
+- Memory-heavy Tesseract.js (~50 MB) must be imported dynamically.
+- Uploaded files limited to 20 MB each (Vercel Blob hard cap).
+
+## Architectural Hooks
+- `processDocumentInBackground()` will call `runTesseract()` when `parseResult.source === 'fallback'`.
+- Results cached with key `ocr:{documentId}` alongside existing `document:{documentId}` entry.
+- Use feature flag `featureFlags.isOCRSpikeEnabled()` (stubbed today) to gate behaviour.
+
+## Exit Criteria
+- All acceptance criteria satisfied in CI.
+- Spike report committed to `apps/app/app/(authenticated)/chat/feature-report.md` with accuracy numbers.
+- Go/no-go decision recorded in Linear story comment.
+
+## Hidden Knowledge
+- pdf2json cannot read image-only PDFs; we purposely rely on its failure signal (`fallback`).
+- Tesseract accuracy drops for rotated pages; we will auto-deskew via `tesseract.js` `rotate` option.
+
+## Unstated Edge Cases
+- User uploads encrypted PDF → treat as hard error, surface toast.
+- Mixed-content PDFs (some text pages, some scanned) → OCR only on pages without glyphs.
+- Concurrent uploads > 10 → throttle with `p-limit` (5 parallel max).
+- Mobile Safari file-picker may return HEIC images; reject non-PDF.
+
+## Assumptions
+- Tesseract language data for `eng` is present in `/public/tessdata/` at build time.
+- No additional UI needed; backend toggles suffice.
+- Accuracy ground truth will be manually curated; comparison script in `scripts/ocr/score-accuracy.ts`.
+
+## Suggested Implementation Sequence
+1. **Scaffold OCR parser** – `packages/ai/lib/ocr-parser.ts` export `runTesseract(buffer|url)` returning `{ text, boxes, accuracy }`.
+2. **Serverless OCR route** – `/api/documents/ocr/route.ts` accepts `{ documentId, url }`, streams OCR, caches result.
+3. **Integrate into background processor** – in `processDocumentInBackground()` detect fallback and fetch `/api/documents/ocr`.
+4. **Bounding box utility** – parse Tesseract TSV, convert to PDF coordinate space (needs PDF meta from pdf2json pages).
+5. **Feature flag & config** – add `isOCRSpikeEnabled` to `packages/feature-flags`.
+6. **Tests** – unit for `ocr-parser`, integration for full pipeline using `test-fixtures/scanned-contracts/*.pdf`.
+7. **Spike execution script** – `pnpm ts-node scripts/ocr/run-batch.ts ./test-fixtures/scanned-contracts` uploads files sequentially and logs metrics.
+8. **Documentation & report** – generate `ocr-spike-report.md` with accuracy table.
+
+## Expected Inputs / Environments / Sample Data
+- **Sample docs**: `test-fixtures/scanned-contracts/contract-01.pdf` … `contract-10.pdf`
+- **Env vars** (add to `apps/app/.env.local`):
+  ```bash
+  TESSERACT_LANGS="eng+osd"
+  OCR_TIMEOUT_MS=90000
+  ```
+- **Shell command** to run spike locally:
+  ```bash
+  pnpm --filter app dev &  # start Next.js
+  pnpm ts-node scripts/ocr/run-batch.ts ./test-fixtures/scanned-contracts
+  ```
+
+## Success / Failure Paths (beyond diagram)
+- **Success:** `status === 'ready'` and cache entry `parseSource === 'ocr'`, `accuracy >= 0.95`.
+- **Soft-Fail:** `accuracy >= 0.90` but < 0.95 → spike outcome recorded as "defer full integration".
+- **Hard-Fail:** OCR throws or times out → `status === 'error'`, toast shows "OCR processing failed".
+
+## 📜 Engineering Implementation Risk Checklist
+
+Every feature or refactor **must** be preceded by a risk-oriented design review using this checklist. These are **non-negotiable engineering standards** for all production-bound work in enterprise software.
+
+Paste and answer these questions in your implementation plan or PR description.
+
+### ✅ Pre-Implementation Risk Questions
+
+1. **Impact of Failure**  
+   If this feature misbehaves in prod, who bleeds and how bad is the bleed?
+2. **Testability in Isolation**  
+   What can we verify in isolation before ever wiring it up to the real world?
+3. **Dependency Management**  
+   What are we binding ourselves to — third-party APIs, SDKs, internal models — and how do we protect against change?
+4. **Business Logic Location**  
+   Is the logic testable without spinning up the UI, a DB, or the network?
+5. **Testing Pyramid Balance**  
+   How are we balancing unit tests, integration tests, and end-to-end checks?
+6. **Observability & Debuggability**  
+   How observable is this feature when it breaks at 2AM?
+7. **Future Replaceability**  
+   How easy is it to rip this out or replace it in 6 months?
+
+### 🔍 Additional Questions (Advanced Maturity - Not now)
+
+8. **Blast Radius Containment**  
+   If something fails, how do we make sure it doesn't bring down unrelated systems?
+9. **Rollback Plan**  
+   What's our escape hatch if this feature must be disabled quickly?
+10. **Compliance & Auditability**  
+    Are changes traceable in logs, and do they meet our SOC2/ISO standards?
+11. **Non-Functional Impact**  
+    How does this affect latency, load, scalability, and client experience?
+12. **Versioning & Compatibility**  
+    Are we introducing any changes that will break consumers, APIs, or stored data formats?
+
+### 🛑 Mandatory Discipline
+
+- If a question is not applicable, state why explicitly.
+- Work that skips this process will be rejected in review.
+
