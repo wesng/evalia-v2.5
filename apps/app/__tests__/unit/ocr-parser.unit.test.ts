@@ -61,6 +61,13 @@ describe('OCR Parser', () => {
         ],
       };
 
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)), // Mock PDF data
+      });
+      
+      // Mock Vision API response second
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
@@ -96,11 +103,10 @@ describe('OCR Parser', () => {
       });
 
       expect(mockFetch).toHaveBeenCalledWith(
-        'https://vision.googleapis.com/v1/images:annotate',
+        `https://vision.googleapis.com/v1/images:annotate?key=test-api-key`,
         expect.objectContaining({
           method: 'POST',
           headers: {
-            'Authorization': 'Bearer test-api-key',
             'Content-Type': 'application/json',
           },
           body: expect.stringContaining('DOCUMENT_TEXT_DETECTION'),
@@ -113,6 +119,13 @@ describe('OCR Parser', () => {
         responses: [{}], // No fullTextAnnotation
       };
 
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Mock Vision API response second
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
@@ -159,6 +172,13 @@ describe('OCR Parser', () => {
     });
 
     it('should handle 401 authentication error', async () => {
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Mock Vision API 401 response second
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 401,
@@ -171,6 +191,13 @@ describe('OCR Parser', () => {
     });
 
     it('should handle 429 quota exceeded error', async () => {
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Mock Vision API 429 response second
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 429,
@@ -193,6 +220,13 @@ describe('OCR Parser', () => {
         ],
       };
 
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Mock Vision API error response second
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
@@ -204,7 +238,13 @@ describe('OCR Parser', () => {
     });
 
     it('should handle timeout properly', async () => {
-      // Simulate AbortError that would occur on timeout
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Simulate AbortError on Vision API call
       mockFetch.mockImplementationOnce(() => {
         const error = new Error('Request aborted');
         error.name = 'AbortError';
@@ -249,6 +289,13 @@ describe('OCR Parser', () => {
         ],
       };
 
+      // Mock document download first
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+      });
+      
+      // Mock Vision API response second
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),

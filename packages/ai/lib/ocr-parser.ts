@@ -117,13 +117,21 @@ export async function runOcr(
       abortController.abort();
     }, OCR_LIMITS.MAX_PROCESSING_TIME_MS);
 
-    // Call Google Cloud Vision API
+    // First, download the document and convert to base64
+    const documentResponse = await fetch(documentUrl);
+    if (!documentResponse.ok) {
+      throw new Error(`Failed to download document: ${documentResponse.statusText}`);
+    }
+    
+    const documentBuffer = await documentResponse.arrayBuffer();
+    const base64Content = Buffer.from(documentBuffer).toString('base64');
+
+    // Call Google Cloud Vision API with API key in URL and base64 content
     const response = await fetch(
-      'https://vision.googleapis.com/v1/images:annotate',
+      `https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
         signal: abortController.signal,
@@ -131,9 +139,7 @@ export async function runOcr(
           requests: [
             {
               image: {
-                source: {
-                  imageUri: documentUrl,
-                },
+                content: base64Content,
               },
               features: [
                 {
