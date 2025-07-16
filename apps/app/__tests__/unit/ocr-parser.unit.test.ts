@@ -151,8 +151,8 @@ describe('OCR Parser', () => {
     });
 
     it('should throw error for document too large', async () => {
-      await expect(runOcr('https://example.com/large.pdf', 25)).rejects.toThrow(
-        'Document too large: 25MB > 20MB limit'
+      await expect(runOcr('https://example.com/large.pdf', 150)).rejects.toThrow(
+        'Document too large: 150MB > 100MB limit'
       );
     });
 
@@ -164,7 +164,7 @@ describe('OCR Parser', () => {
       
       // We'll test this scenario by verifying the logic works
       // In practice, cost overrun would happen with very large documents
-      const largeDocumentSize = 67; // Would cost ~$0.10 which exceeds $0.10 limit by rounding
+      const largeDocumentSize = 334; // Would cost ~$0.50 which exceeds $0.50 limit by rounding
       
       await expect(runOcr('https://example.com/expensive.pdf', largeDocumentSize)).rejects.toThrow(
         'Estimated cost too high'
@@ -252,7 +252,7 @@ describe('OCR Parser', () => {
       });
 
       await expect(runOcr('https://example.com/document.pdf')).rejects.toThrow(
-        'OCR processing timeout after 8000ms'
+        'OCR processing timeout after 30000ms'
       );
     });
 
@@ -350,14 +350,14 @@ describe('OCR Parser', () => {
     });
 
     it('should return size message for size errors', () => {
-      const error = new Error('Document too large: 25MB > 20MB limit');
+      const error = new Error('Document too large: 150MB > 100MB limit');
       expect(getOcrErrorMessage(error)).toBe(
         'Document is too large for processing. Please try with a smaller file.'
       );
     });
 
     it('should return cost message for cost errors', () => {
-      const error = new Error('Estimated cost too high: $0.15 > $0.10 limit');
+      const error = new Error('Estimated cost too high: $0.60 > $0.50 limit');
       expect(getOcrErrorMessage(error)).toBe(
         'Document is too complex for processing. Please try with a simpler document.'
       );
@@ -367,6 +367,13 @@ describe('OCR Parser', () => {
       const error = new Error('Unknown API error');
       expect(getOcrErrorMessage(error)).toBe(
         'Unable to extract text from document. The document may be encrypted or corrupted.'
+      );
+    });
+
+    it('should return specific message for bad image data errors', () => {
+      const error = new Error('Google Vision API error: Bad image data.');
+      expect(getOcrErrorMessage(error)).toBe(
+        'Unable to extract text. PDF is encrypted, corrupt, or contains unsupported image data. Only upload clean, scanned image-based PDFs (no encryption, no password, basic encoding).'
       );
     });
 

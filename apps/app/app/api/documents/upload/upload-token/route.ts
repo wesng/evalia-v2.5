@@ -86,8 +86,17 @@ export async function processDocumentInBackground(
         isOcrSuitable(documentUrl, 'application/pdf')) {
       
       try {
-        // Estimate document size (rough approximation)
-        const documentSizeMB = 1; // TODO: Get actual size from blob metadata
+        // Get actual document size for cost/timeout estimation
+        const sizeResponse = await fetch(documentUrl, { method: 'HEAD' });
+        const contentLength = sizeResponse.headers.get('content-length');
+        const documentSizeMB = contentLength ? parseInt(contentLength) / (1024 * 1024) : 1;
+        
+        console.info('Starting OCR processing', {
+          documentId,
+          fileName,
+          documentSizeMB: documentSizeMB.toFixed(2),
+          documentUrl: documentUrl.substring(0, 50) + '...',
+        });
         
         ocrResult = await runOcr(documentUrl, documentSizeMB);
         

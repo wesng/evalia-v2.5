@@ -31,9 +31,9 @@ export interface OcrError {
 
 // Performance and cost limits
 const OCR_LIMITS = {
-  MAX_PROCESSING_TIME_MS: 8000,
-  MAX_COST_PER_DOCUMENT_USD: 0.10,
-  MAX_DOCUMENT_SIZE_MB: 20,
+  MAX_PROCESSING_TIME_MS: 30000, // 30s - safe in background worker context
+  MAX_COST_PER_DOCUMENT_USD: 0.50, // Increased for large documents like SOC2 reports
+  MAX_DOCUMENT_SIZE_MB: 100, // Reasonable limit for business documents (SOC2, contracts)
   GOOGLE_VISION_COST_PER_PAGE: 0.0015, // Current pricing
 } as const;
 
@@ -290,6 +290,9 @@ export function getOcrErrorMessage(error: unknown): string {
     }
     if (error.message.includes('cost too high')) {
       return 'Document is too complex for processing. Please try with a simpler document.';
+    }
+    if (error.message.includes('Bad image data') || error.message.includes('Invalid image')) {
+      return 'Unable to extract text. PDF is encrypted, corrupt, or contains unsupported image data. Only upload clean, scanned image-based PDFs (no encryption, no password, basic encoding).';
     }
   }
   

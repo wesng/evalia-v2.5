@@ -154,19 +154,19 @@ pnpm ts-node scripts/tech-debt/mock-workspace-upload.ts
 **Why it was done**: Focused on fixing immediate streaming parser issues without implementing comprehensive error recovery. Added basic error feedback but no retry infrastructure.
 
 **Immediate Impact**:
-- **Poor user experience** - Network hiccups cause permanent failures
-- **No retry queue** - Users must manually retry failed operations
-- **Silent failures** - Some error conditions still not surfaced to users
-- **Production reliability** - No resilience against transient network issues
+- **Partial resilience only** – A single automatic retry is attempted for 5xx/429 errors; other transient failures (e.g., offline, 4xx, DNS) still cause permanent drops.
+- **User friction** – Users still need to retry manually for most network hiccups.
+- **Silent failures** – Some error conditions remain un-surfaced.
+- **Production reliability** – Limited auto-retries mean overall resilience is still below target.
 
 **Technical Details**:
 ```typescript
-// Basic error handling without retry:
-catch (err) {
-  setError(errorObj);
-  console.error('[CustomChat] Error:', errorObj);
-  // No retry mechanism, user must manually retry
+// Simplistic retry: one additional attempt for certain errors
+if (retryOnFailure && chatError.retryable) {
+  await delay(retryDelay);
+  return sendMessage({ ...options, retryOnFailure: false }, ...);
 }
+// No exponential back-off and no handling for offline/drop scenarios.
 ```
 
 **Suggested Resolution Path**:
@@ -198,7 +198,7 @@ pnpm ts-node scripts/tech-debt/network-fault-injector.ts --url http://localhost:
 
 ---
 
-## 7. ~~Correlation ID & Observability Gaps~~ ✅ **RESOLVED IN API LAYER**
+## 7. Correlation ID & Observability Gaps 🟡
 
 **UPDATE**: Backend correlation ID implementation completed in API layer
 
@@ -241,20 +241,91 @@ pnpm ts-node scripts/tech-debt/correlation-check.ts
 
 ---
 
+## 12. Oversized Text Input Field 🟡
+
+**What**: The chat message textarea has excessive padding/margins and a fixed minimum height, wasting vertical space and limiting visible conversation context.
+
+**Why it was done**: Initial design prioritised a spacious input but did not account for viewport height on smaller laptops.
+
+**Immediate Impact**:
+- Reduces the number of messages visible above the fold.
+- Creates unnecessary scroll friction when reviewing prior context.
+
+**Suggested Resolution Path**:
+1. Reduce internal padding/margins.
+2. Lower the default min-height (e.g., 2 rem) and rely on `autoGrow` as the user types.
+3. Decrease border thickness to 1 px.
+4. Validate accessibility (contrast, focus outline).
+
+**Revisit Milestone**: Phase 3 – UX Enhancements
+
+### 🔍 Reproduction Steps
+1. Navigate to `/chat` on a 13-inch laptop.
+2. Observe that only ~6 messages are visible before scrolling.
+3. Compare after shrinking the textarea via DevTools – chat history visibility increases.
+
+### 📂 Code Locations
+- `packages/design-system/components/ui/textarea.tsx` – padding & min-height.
+- `apps/app/app/(authenticated)/chat/page.tsx` – textarea variant usage.
+
+### ✅ Acceptance / Validation
+- Textarea starts at ≤ 2 rem height on page load.
+- At least 20 % more chat messages visible compared to current production.
+- Auto-expands smoothly when content exceeds one line.
+
+### 🛠️ Quick Commands
+```bash
+pnpm storybook --docs --open "Textarea/Compact"
+```
+
+---
+
+## 13. Prompt Library Button Size Discrepancy 🟡
+
+**What**: The "Prompt Library" button is disproportionately large relative to its usage frequency.
+
+**Why it was done**: Button reused default primary sizing without a compact variant.
+
+**Immediate Impact**:
+- Consumes horizontal space next to helper text.
+- Visual imbalance in the input toolbar.
+
+**Suggested Resolution Path**:
+1. Measure current dimensions.
+2. Introduce a compact style (icon-only at ≥ 44 × 44 px to satisfy WCAG touch target).
+3. Add tooltip and visually-hidden label for screen-reader discoverability.
+
+**Revisit Milestone**: Phase 3 – UX Enhancements
+
+### 🔍 Reproduction Steps
+1. Open `/chat` and focus on the toolbar below the textarea.
+2. Note button occupies ~80 px width.
+3. Inspect via DevTools – confirm 48 px+ height.
+
+### 📂 Code Locations
+- `apps/app/app/(authenticated)/components/prompt-library/simple-prompt-library.tsx` – button markup.
+- `apps/app/app/(authenticated)/chat/page.tsx` – button placement.
+
+### ✅ Acceptance / Validation
+- Button footprint ≤ 44 × 44 px on all breakpoints while remaining accessible.
+- Tooltip appears on hover/focus and announces via screen reader.
+
+### 🛠️ Quick Commands
+```bash
+pnpm storybook --docs --open "PromptLibrary/Button Size"
+```
+
+---
+
 ### **🟡 MEDIUM (Future Enhancements)**
 - **#4** Mock Workspace Integration
-- **#7** Frontend Correlation ID Integration ✅ **Backend Complete**
+- **#7** Frontend Correlation ID Integration
 - **Timeline**: Post-core completion
 
 ---
 
 ### **❌ What Needs Attention**
 - **Edge Case Testing**: Comprehensive testing of stress scenarios and edge cases
-
-### **✅ Recently Resolved**
-- **Unit Test Quality Gate** ✅ - Fixed all 23 unit tests, CI quality gate restored
-- **SecureTextRenderer Coverage** ✅ - Added comprehensive citation filtering tests
-- **Test Isolation Issues** ✅ - Implemented proper test containerization
 
 ### **📊 Current Impact Assessment**
 - **Platform Benefits**: 100% achieved - Architecture stable and in production
@@ -381,31 +452,33 @@ pnpm ts-node scripts/tech-debt/regex-bench.ts
 ```
 
 ---
+
 ### New Tech-Debt Surfaced (Post-Implementation)
-2. **Feed-Ready Flicker** – `NotificationsTrigger` disappears briefly while 
-`isFeedReady` toggles. Add a skeleton or keep the icon disabled until ready to 
+2. **Feed-Ready Flicker** – `NotificationsTrigger` disappears briefly while \
+`isFeedReady` toggles. Add a skeleton or keep the icon disabled until ready to \
 avoid layout shift.
-3. **Unnecessary Re-renders in NotificationsProvider** – The `onUserTokenExpiring` 
-callback passed to `KnockProvider` is re-created on every render of 
-`NotificationsProvider`. This can cause unnecessary re-renders of the 
-`KnockProvider` and its children when auth state changes, even if the user token 
+3. **Unnecessary Re-renders in NotificationsProvider** – The `onUserTokenExpiring` \
+callback passed to `KnockProvider` is re-created on every render of \
+`NotificationsProvider`. This can cause unnecessary re-renders of the \
+`KnockProvider` and its children when auth state changes, even if the user token \
 remains the same. The callback should be memoized with `useCallback`.
-4. **Env Safety in Preview Builds (Not debt)** – `KNOCK_SIGNING_KEY` is now 
-required. Preview/CI environments must either supply a stub value or set 
+4. **Env Safety in Preview Builds (Not debt)** – `KNOCK_SIGNING_KEY` is now \
+required. Preview/CI environments must either supply a stub value or set \
 `SKIP_ENV_VALIDATION=true` to prevent build failures.
-5. **Singleton Service & State Collision** – `ChatOperationsService` is a 
-module-level singleton. Multiple browser tabs will share the same instance, causing 
-`abortController` and polling timers to collide. An action in one tab can cancel an 
+5. **Singleton Service & State Collision** – `ChatOperationsService` is a \
+module-level singleton. Multiple browser tabs will share the same instance, causing \
+`abortController` and polling timers to collide. An action in one tab can cancel an \
 action in another.
-6. **Polling Memory Leak** – The polling mechanism in `ChatOperationsService` is 
-never cleaned up on component unmount, leading to memory leaks and stray network 
+6. **Polling Memory Leak** – The polling mechanism in `ChatOperationsService` is \
+never cleaned up on component unmount, leading to memory leaks and stray network \
 requests when navigating away from the chat page.
-7. **Stale Hook Dependencies** – `useCallback` hooks in 
-`use-unified-chat-operations.ts` are missing `dispatch` in their dependency arrays, 
+7. **Stale Hook Dependencies** – `useCallback` hooks in \
+`use-unified-chat-operations.ts` are missing `dispatch` in their dependency arrays, \
 creating a risk of stale closures, flagged by ESLint's `exhaustive-deps` rule.
-8. **Divergent State APIs** – The feature has two ways to access state: the 
-low-level `useUnifiedChat` hook and the high-level `useUnifiedChatOperations` hook. 
+8. **Divergent State APIs** – The feature has two ways to access state: the \
+low-level `useUnifiedChat` hook and the high-level `useUnifiedChatOperations` hook. \
 This bypasses the service layer, creating an ambiguous and unsafe API surface.
+
 ---
 
 ## Debt Logging Best Practice
