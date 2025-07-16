@@ -18,6 +18,12 @@ export interface DocumentCacheEntry {
   parseTimestamp: Date;
   accessCount: number;
   lastAccessedAt: Date;
+  // OCR-specific fields (optional for backward compatibility)
+  ocrText?: string;
+  ocrConfidence?: number;
+  ocrBoundingBoxes?: string; // JSON stringified BoundingBox[]
+  ocrProcessingTimeMs?: number;
+  ocrCost?: number;
 }
 
 export interface CacheableDocument {
@@ -28,6 +34,12 @@ export interface CacheableDocument {
   pages: number;
   characters: number;
   parseSource: string;
+  // OCR-specific fields (optional)
+  ocrText?: string;
+  ocrConfidence?: number;
+  ocrBoundingBoxes?: string; // JSON stringified BoundingBox[]
+  ocrProcessingTimeMs?: number;
+  ocrCost?: number;
 }
 
 /**
@@ -54,6 +66,12 @@ export async function cacheDocumentContent(
         parseTimestamp: new Date(),
         accessCount: 0,
         lastAccessedAt: new Date(),
+        // OCR fields
+        ocrText: document.ocrText,
+        ocrConfidence: document.ocrConfidence,
+        ocrBoundingBoxes: document.ocrBoundingBoxes,
+        ocrProcessingTimeMs: document.ocrProcessingTimeMs,
+        ocrCost: document.ocrCost,
       },
       update: {
         // Update content if document was re-processed
@@ -62,6 +80,12 @@ export async function cacheDocumentContent(
         characters: document.characters,
         parseSource: document.parseSource,
         parseTimestamp: new Date(),
+        // Update OCR fields
+        ocrText: document.ocrText,
+        ocrConfidence: document.ocrConfidence,
+        ocrBoundingBoxes: document.ocrBoundingBoxes,
+        ocrProcessingTimeMs: document.ocrProcessingTimeMs,
+        ocrCost: document.ocrCost,
         // Preserve access analytics
         lastAccessedAt: new Date(),
       },

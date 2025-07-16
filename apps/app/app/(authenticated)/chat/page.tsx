@@ -381,10 +381,10 @@ function ChatPageContent() {
                     size="icon"
                     className="h-8 w-8 opacity-50 hover:opacity-100"
                     onClick={() =>
-                      handleCopyMessage(message.id, message.content)
+                      message.id && handleCopyMessage(message.id, message.content)
                     }
                   >
-                    {copiedMessageId === message.id ? (
+                    {message.id && copiedMessageId === message.id ? (
                       <Check size={16} />
                     ) : (
                       <Copy size={16} />
@@ -426,7 +426,7 @@ function ChatPageContent() {
         )}
 
         {/* Chat input area */}
-        <div className="border-t bg-background p-4">
+        <div className="border-t bg-background p-3 lg:p-4">
           <div className="relative mx-auto max-w-4xl">
             {/* ATTACHMENT CHIP GOES HERE */}
             {document && (
@@ -444,11 +444,12 @@ function ChatPageContent() {
             <form onSubmit={handleSubmit} className="relative">
               <Textarea
                 ref={textareaRef}
+                variant="compact"
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholderText}
-                className="min-h-[48px] w-full resize-none rounded-md border-border bg-input px-12 py-3 pr-20 shadow-sm"
+                className="w-full resize-none pl-12 pr-20"
               />
               <div className="-translate-y-1/2 absolute top-1/2 left-3">
                 <DropdownMenu>

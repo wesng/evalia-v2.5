@@ -98,8 +98,8 @@ export const MessageWithCitations = ({
                 />
               ))}
             </div>
-          </div>
-        )}
+            </div>
+          )}
       </div>
     </CitationErrorBoundary>
   );

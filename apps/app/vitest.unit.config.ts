@@ -18,8 +18,10 @@ export default defineConfig({
       '**/dist/**',
       '**/*.integration.test.{ts,tsx}',
       '**/*.e2e.test.{ts,tsx}',
+      '**/*.visual.test.{ts,tsx}',
     ],
     setupFiles: ['../../test-setup/unit.setup.ts'],
+    reporters: process.env.CI ? ['json', 'default'] : ['default'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

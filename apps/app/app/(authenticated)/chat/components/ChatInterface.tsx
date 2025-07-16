@@ -259,6 +259,7 @@ export function ChatInterface({
             size="icon"
             disabled={isLoading || !input.trim()}
             className="shrink-0"
+            aria-label="Send message"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
