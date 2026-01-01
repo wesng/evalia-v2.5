@@ -216,7 +216,7 @@ jobs:
 
       - name: Upload E2E Test Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: e2e-test-results
           path: |
@@ -348,7 +348,7 @@ jobs:
           cat audit-log.txt
 
       - name: Store Audit Trail
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: soc2-audit-trail-${{ github.sha }}
           path: audit-log.txt
